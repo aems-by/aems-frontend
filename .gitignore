@@ -1,0 +1,14 @@
+node_modules/
+build/
+.idea/
+.env
+**/.DS_Store
+.vscode/
+
+# backups and local junk
+.env.bak*
+*.bak
+*.log
+serve.log
+to_delete.txt
+

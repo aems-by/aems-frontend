@@ -1,0 +1,43 @@
+import { Typography, Flex } from "antd";
+import { validateDescription } from "@/utils";
+import FormItem from "antd/es/form/FormItem";
+import { useTranslation } from "react-i18next";
+import TextEditor from "@/modules/textEditor/TextEditor";
+
+import "./sass/events.scss";
+
+function EventDescription({ name, value, form, onChange: onChangeBase }) {
+  const { t } = useTranslation();
+
+  const onChange = (newValue) => {
+    onChangeBase({
+      [name]: newValue,
+    });
+
+    form.setFieldsValue({ [name]: newValue });
+  };
+
+  return (
+    <FormItem
+      name={name}
+      hasFeedback
+      validateFirst
+      rules={[
+        {
+          required: true,
+          message: t("RULES.PLEASE_ENTER_EVENT_DESCRIPTION"),
+        },
+        {
+          validator: (_, value) => validateDescription(value, t),
+        },
+      ]}
+    >
+      <Flex vertical>
+        <Typography.Text>{t("EVENTS.EVENT_DESCRIPTION")}</Typography.Text>
+        <TextEditor value={value} onChange={onChange} />
+      </Flex>
+    </FormItem>
+  );
+}
+
+export default EventDescription;

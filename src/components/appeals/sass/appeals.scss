@@ -1,0 +1,47 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
+.appeals {
+  width: 100%;
+
+  &__header {
+    margin-bottom: 8px;
+    gap: 16px;
+  }
+
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__message {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &--author {
+      background-color: #f6f8fa;
+      border-left: 4px solid #3679ff;
+    }
+
+    &--admin,
+    &--judge {
+      background-color: #f0f7ee;
+      border-left: 4px solid #52c41a;
+    }
+  }
+}
+
+.dark-theme .appeals__message--author {
+  background-color: #2a2f3a;
+}
+
+.dark-theme .appeals__message--admin,
+.dark-theme .appeals__message--judge {
+  background-color: #26311f;
+}
