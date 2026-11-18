@@ -16,7 +16,8 @@ import TextArea from "antd/es/input/TextArea";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { appealApi } from "@/api";
-import { APPEAL_STATUS, Locale } from "@/const";
+import { APPEAL_STATUS, Locale, tableLocale, paginationLocale } from "@/const";
+import { getTranslation } from "@/utils";
 import { getUserSelector } from "@/store/users";
 import { useSelector } from "react-redux";
 
@@ -130,38 +131,46 @@ function AppealsManage() {
       title: t("APPEALS.TOPIC"),
       dataIndex: "topic",
       key: "topic",
+      width: 220,
+      ellipsis: true,
       sorter: (a, b) => a.topic.localeCompare(b.topic),
     },
     {
       title: t("APPEALS.RECIPIENT"),
       key: "recipient",
+      width: 180,
+      ellipsis: true,
       render: (_, appeal) => recipientLabel(appeal),
     },
     {
       title: t("APPEALS.AUTHOR"),
       dataIndex: "full_name",
       key: "full_name",
+      width: 180,
+      ellipsis: true,
     },
     {
       title: t("APPEALS.STATUS"),
       dataIndex: "status",
       key: "status",
-      render: (status) => (
-        <Tag color={STATUS_TAGS[status]?.color || "default"}>
-          {statusLabel(status)}
-        </Tag>
-      ),
+      width: 130,
       filters: [
         { text: t("APPEALS.STATUS_NEW"), value: APPEAL_STATUS.NEW },
         { text: t("APPEALS.STATUS_ANSWERED"), value: APPEAL_STATUS.ANSWERED },
         { text: t("APPEALS.STATUS_CLOSED"), value: APPEAL_STATUS.CLOSED },
       ],
       onFilter: (value, appeal) => appeal.status === value,
+      render: (status) => (
+        <Tag color={STATUS_TAGS[status]?.color || "default"}>
+          {statusLabel(status)}
+        </Tag>
+      ),
     },
     {
       title: t("APPEALS.DATE"),
       dataIndex: "created_at",
       key: "created_at",
+      width: 150,
       render: (createdAt) =>
         createdAt
           ? dayjs(createdAt).format(Locale.dateTimeFormat)
@@ -172,9 +181,15 @@ function AppealsManage() {
     {
       title: "",
       key: "actions",
-      width: 110,
+      width: 100,
       render: (_, appeal) => (
-        <Button size="small" onClick={() => openAppeal(appeal.id)}>
+        <Button
+          size="small"
+          onClick={(event) => {
+            event.stopPropagation();
+            openAppeal(appeal.id);
+          }}
+        >
           {t("COMMON.SEE")}
         </Button>
       ),
@@ -226,12 +241,21 @@ function AppealsManage() {
       <br />
 
       <Table
+        className="appeals__table"
         rowKey="id"
         loading={isLoading}
         columns={columns}
         dataSource={filteredAppeals}
-        pagination={{ pageSize: 10, showSizeChanger: false }}
-        locale={{ emptyText: <Empty description={t("APPEALS.NO_APPEALS")} /> }}
+        scroll={{ x: 1030 }}
+        pagination={{
+          pageSize: 10,
+          showSizeChanger: false,
+          locale: getTranslation(paginationLocale, t),
+        }}
+        locale={{
+          ...getTranslation(tableLocale, t),
+          emptyText: <Empty description={t("APPEALS.NO_APPEALS")} />,
+        }}
         onRow={(appeal) => ({
           onClick: () => openAppeal(appeal.id),
           style: { cursor: "pointer" },

@@ -1,4 +1,4 @@
-import { InfoCircleOutlined, LinkOutlined } from "@ant-design/icons";
+import { InfoCircleOutlined, LinkOutlined, SendOutlined } from "@ant-design/icons";
 import { competenciesApi, eventApi, organizerApi } from "@/api";
 import noLogo from "@/assets/img/auth-background.png";
 import Loader from "@/components/loader/Loader";
@@ -7,6 +7,7 @@ import {
   extendedDateFormat,
   NOMINATIONS,
   ROUTES,
+  APPEAL_RECIPIENTS,
   yaShareLink,
   API_URL,
 } from "@/const";
@@ -18,6 +19,7 @@ import {
   Col,
   Divider,
   message,
+  Modal,
   Row,
   Space,
   Table,
@@ -29,6 +31,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import EventPhotoGallery from "@/modules/judgment/events/EventPhotoGallery";
+import AppealForm from "@/components/appeals/AppealForm";
 import { useSelector } from "react-redux";
 
 import "./sass/event-information.scss";
@@ -42,6 +45,7 @@ function EventInformation() {
   const { eventID } = useParams();
   const navigate = useNavigate();
   const user = useSelector(getUserSelector);
+  const [isAppealOpen, setIsAppealOpen] = useState(false);
 
   const columns = [
     {
@@ -158,21 +162,38 @@ function EventInformation() {
   return (
     <div className="events__event-information__container">
       <Loader show={isLoading} />
-      <Flex justify="space-between" align="center">
-        <Typography.Title level={2}>
+      <Flex justify="space-between" align="center" wrap gap={12}>
+        <Typography.Title level={2} style={{ marginBottom: 0 }}>
           {t("EVENTS.INFO_ABOUT_EVENT")}
         </Typography.Title>
-        {!user.data && (
-          <Button
-            type="primary"
-            onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
-          >
-            {t("COMMON.LOGIN")}
-          </Button>
-        )}
+        <Space>
+          {!user.data && (
+            <Button
+              type="primary"
+              onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
+            >
+              {t("COMMON.LOGIN")}
+            </Button>
+          )}
+        </Space>
       </Flex>
       <Divider />
       <Breadcrumb items={items} />
+      <Modal
+        open={isAppealOpen}
+        title={t("APPEALS.CONTACT_ORGANIZERS")}
+        footer={null}
+        width={720}
+        destroyOnClose
+        onCancel={() => setIsAppealOpen(false)}
+      >
+        <AppealForm
+          embedded
+          presetRecipient={APPEAL_RECIPIENTS.EVENT}
+          presetEventId={Number(eventID)}
+          onSuccess={() => setIsAppealOpen(false)}
+        />
+      </Modal>
       <Row className="events__event-information__flex-container">
         <Col xs={24} sm={24} md={24} lg={10}>
           <img
@@ -335,14 +356,26 @@ function EventInformation() {
           }}
         />
       </Typography.Text>
-      <br />
-      <Button
-        className="events__event-information__regulation"
-        type="primary"
-        onClick={() => openPdf(dataEvent.event_rules)}
+      <Flex
+        className="events__event-information__actions"
+        gap="middle"
+        align="center"
+        wrap
       >
-        {t("COMMON.REGULATION")}
-      </Button>
+        <Button
+          type="primary"
+          onClick={() => openPdf(dataEvent.event_rules)}
+        >
+          {t("COMMON.REGULATION")}
+        </Button>
+        <Button
+          type="primary"
+          icon={<SendOutlined />}
+          onClick={() => setIsAppealOpen(true)}
+        >
+          {t("APPEALS.CONTACT_ORGANIZERS")}
+        </Button>
+      </Flex>
       <br />
       <Typography.Title level={3} className="event-settings__compitation-title">
         {t("COMMON.NOMINATIONS")}

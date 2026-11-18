@@ -1,7 +1,17 @@
 import { useState } from "react";
-import { Typography, Row, Col, Form, message, Button } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import {
+  Typography,
+  Row,
+  Col,
+  Form,
+  message,
+  Button,
+  Breadcrumb,
+  Flex,
+} from "antd";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { getUserSelector } from "@/store/users";
 import laptop from "@/assets/img/laptop-simple.png";
 import { supportMail, ROUTES } from "@/const";
 import FeedbackFirstnameInput from "@/modules/feedback/FeedbackFirstnameInput";
@@ -18,18 +28,11 @@ import "./sass/user-support.scss";
 function Feedback() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const user = useSelector(getUserSelector);
   const [isLoading, setIsLoading] = useState(false);
   const [file, setFile] = useState();
   const [form] = Form.useForm();
   const [isAgreeChecked, setIsAgreeChecked] = useState(false);
-
-  const goBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate(ROUTES.AUTHORIZATION.PATH);
-    }
-  };
 
   const onChangeFile = (fileData) => {
     setFile(fileData.file);
@@ -64,18 +67,30 @@ function Feedback() {
     message.error(t("MESSAGES.CHECK_FIELDS"));
   };
 
+  const breadcrumbItems = [
+    { title: t("EVENTS.EVENTS"), href: ROUTES.EVENTS.PATH },
+    { title: t("USER_SUPPORT.FEEDBACK") },
+  ];
+
   return (
     <div className="user-support">
-      <Button
-        icon={<ArrowLeftOutlined />}
-        onClick={goBack}
-        className="user-support__back-btn"
-      >
-        {t("COMMON.RETURN")}
-      </Button>
-      <Typography.Title level={2}>
-        {t("USER_SUPPORT.FEEDBACK")}
-      </Typography.Title>
+      <Breadcrumb
+        items={breadcrumbItems}
+        className="user-support__breadcrumb"
+      />
+      <Flex justify="space-between" align="center" wrap gap={12}>
+        <Typography.Title level={2} style={{ marginBottom: 0 }}>
+          {t("USER_SUPPORT.FEEDBACK")}
+        </Typography.Title>
+        {!user.data && (
+          <Button
+            type="primary"
+            onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
+          >
+            {t("COMMON.LOGIN")}
+          </Button>
+        )}
+      </Flex>
       <Typography.Text className="user-support__feedback__text">
         {t("USER_SUPPORT.THANKS_FOR_VISITING")}
         <br />
@@ -83,9 +98,6 @@ function Feedback() {
         <a href={`mailto:${supportMail}`}> {supportMail}</a>
         <br />
         <br />
-        <Typography.Link onClick={() => navigate(ROUTES.APPEALS.PATH)}>
-          {t("APPEALS.OPEN_FORM")}
-        </Typography.Link>
       </Typography.Text>
       <div className="user-support__feedback__warning-container">
         <Typography.Text className="user-support__feedback__text__white">

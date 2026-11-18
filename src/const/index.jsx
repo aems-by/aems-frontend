@@ -4,7 +4,7 @@ import GoldMedal from "@/assets/img/gold-medal.png";
 import SilverMedal from "@/assets/img/silver-medal.png";
 import NoData from "@/components/noData/NoData";
 
-export const SITE_URL = "https://b-cloud.xyz";
+export const SITE_URL = "https://aems.by";
 
 export const Roles = {
   ADMIN: "admin",
@@ -96,6 +96,12 @@ export const ROUTES = {
     TITLE: "USER_SUPPORT.ABOUT_SITE",
     PATH: "/about",
   },
+  AGREEMENT: { TITLE: "LEGAL.USER_AGREEMENT_TITLE", PATH: "/agreement" },
+  PERSONAL_DATA: {
+    TITLE: "LEGAL.PERSONAL_DATA_TITLE",
+    PATH: "/personal-data",
+  },
+  LEGAL_DOCUMENTS: { TITLE: "LEGAL.PAGE_TITLE", PATH: "/legal" },
   FEEDBACK: { TITLE: "USER_SUPPORT.FEEDBACK", PATH: "/feedback" },
   APPEALS: { TITLE: "APPEALS.TITLE", PATH: "/appeals" },
   APPEALS_MANAGE: { TITLE: "APPEALS.MANAGE_TITLE", PATH: "/appeals/manage" },
@@ -163,6 +169,9 @@ export const ROUTER_ROUTES = {
   USERS_CONTROL: "users",
   USER_SETTINGS: "settings",
   ABOUT_PROGRAM: "about",
+  AGREEMENT: "agreement",
+  PERSONAL_DATA: "personal-data",
+  LEGAL_DOCUMENTS: "legal",
   FEEDBACK: "feedback",
   APPEALS: "appeals",
   APPEALS_MANAGE: "appeals/manage",
@@ -321,7 +330,7 @@ export const PENDING_VERIFICATION_EMAIL_KEY = "pending_verification_email";
 // Локальные файлы (кладутся в championships-backend-dev/static/files/).
 // Пока файлов нет — ссылки будут отдавать 404.
 export const userGuide = "/backend/static/files/user_guide.pdf";
-export const cookiesPolicy = "/backend/static/files/cookies_policy.pdf";
+export const cookiesPolicy = "/legal?tab=cookies";
 export const participantsTemplate = "/backend/static/files/participants_template.xlsx";
 
 // система обращений

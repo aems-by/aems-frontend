@@ -1,16 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  getUsers,
-  getUnverifiedUsers,
-  getUsersByName,
-  getUsersSelector,
-  getUnverifiedUsersSelector,
-} from "@/store/users";
-import UsersVerificationModal from "@/components/usersControl/UnverifiedUsersTable";
+import { getUsers, getUsersByName, getUsersSelector } from "@/store/users";
 import Loader from "@/components/loader/Loader";
 import { ModalType } from "@/const";
-import { Button, Flex, Typography, Row, Col, Tabs } from "antd";
+import { Button, Flex, Typography, Row, Col } from "antd";
 import SearchInput from "@/modules/search/SearchInput";
 import { useTranslation } from "react-i18next";
 import UserModal from "./UserModal";
@@ -24,31 +17,17 @@ function UsersControl() {
   const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
   const [isSendNotificationModalOpen, setSendNotificationModalOpen] =
     useState(false);
-  const [isUserApprovalModalOpen, setIsUserApprovalModalOpen] = useState(false);
   const dispatch = useDispatch();
   const users = useSelector(getUsersSelector);
-  const unverifiedUsers = useSelector(getUnverifiedUsersSelector);
-  const [unverifiedUsersCount, setUnverifiedUsersCount] = useState(0);
   const { isLoading } = users;
 
-  const [activeTab, setActiveTab] = useState("1");
-
-  const onChange = (key) => {
-    setActiveTab(key);
-  };
-
   const updateUsersData = () => {
-    dispatch(getUnverifiedUsers());
     dispatch(getUsers());
   };
 
   useEffect(() => {
     updateUsersData();
   }, [dispatch]);
-
-  useEffect(() => {
-    setUnverifiedUsersCount(unverifiedUsers ? unverifiedUsers.data.length : 0);
-  }, [unverifiedUsers]);
 
   const findUser = (name) => {
     if (name) {
@@ -61,25 +40,6 @@ function UsersControl() {
     }
   };
 
-  const tabs = [
-    {
-      key: "1",
-      label: t("COMMON.USERS"),
-      children: <UsersTable />,
-    },
-    {
-      key: "2",
-      label: t("COMMON.USER_APPLICATIONS") + ` (${unverifiedUsersCount})`,
-      children: (
-        <UsersVerificationModal
-          dispatch={updateUsersData}
-          isOpen={isUserApprovalModalOpen}
-          onCancel={() => setIsUserApprovalModalOpen(false)}
-        />
-      ),
-    },
-  ];
-
   return (
     <>
       <Loader show={isLoading} />
@@ -90,31 +50,29 @@ function UsersControl() {
           </Typography.Title>
         </Col>
         <Col>
-          {activeTab === "1" && (
-            <Flex gap="middle" align="center">
-              <SearchInput
-                onChange={findUser}
-                placeholder={t("PARTICIPANTS.FIND") + "..."}
-              />
-              <Flex gap="middle">
-                <Button
-                  type="primary"
-                  onClick={() => setIsAddUserModalOpen(true)}
-                >
-                  {t("COMMON.CREATE_USER")}
-                </Button>
-                <Button
-                  type="primary"
-                  onClick={() => setSendNotificationModalOpen(true)}
-                >
-                  {t("COMMON.SEND_NOTIFICATION")}
-                </Button>
-              </Flex>
+          <Flex gap="middle" align="center">
+            <SearchInput
+              onChange={findUser}
+              placeholder={t("PARTICIPANTS.FIND") + "..."}
+            />
+            <Flex gap="middle">
+              <Button
+                type="primary"
+                onClick={() => setIsAddUserModalOpen(true)}
+              >
+                {t("COMMON.CREATE_USER")}
+              </Button>
+              <Button
+                type="primary"
+                onClick={() => setSendNotificationModalOpen(true)}
+              >
+                {t("COMMON.SEND_NOTIFICATION")}
+              </Button>
             </Flex>
-          )}
+          </Flex>
         </Col>
       </Row>
-      <Tabs items={tabs} onChange={onChange} />
+      <UsersTable />
       <UserModal
         type={ModalType.ADD}
         isOpen={isAddUserModalOpen}

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Upload, Button, message, Checkbox, Flex, Form } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
-import { participantExcelUpload } from "@/api";
+import { participantApi } from "@/api";
 import { participantsTemplate } from "@/const";
 import { useTranslation } from "react-i18next";
 

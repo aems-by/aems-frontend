@@ -28,7 +28,7 @@ import "@/modules/judgment/competencies/sass/competencies-criteria.scss";
 function CompetenciesTab() {
   const { t } = useTranslation();
   const { eventId, nominationId } = useParams();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [stageStatus, setStageStatus] = useState({});
   const [criteria, setCriteria] = useState([]);
   const [dataSource, setDataSource] = useState([]);
@@ -66,7 +66,7 @@ function CompetenciesTab() {
       await certificateApi.createCertificate(certificateData);
       message.success(t("CHECK_CERTIFICATE.SUCCESS"));
     } catch (error) {
-      message.error(t("CHECK_CERTIFICAET.ERROR"));
+      message.error(t("CHECK_CERTIFICATE.ERROR"));
     }
   };
 
@@ -264,7 +264,7 @@ function CompetenciesTab() {
           setIsDataLoaded(true);
         });
     }
-  }, [eventId, isDataLoaded, nominationId, stageStatus, isStageFinished]);
+  }, [eventId, nominationId, isDataLoaded]);
 
   const buttonsForUnfinishedStage = (
     <Flex gap="small">
@@ -322,9 +322,11 @@ function CompetenciesTab() {
         onChange={setActiveTabKey}
         items={items}
         tabBarExtraContent={{
-          right: isStageFinished
-            ? buttonsForFinishedStage
-            : buttonsForUnfinishedStage,
+          right: !isDataLoaded
+            ? null
+            : isStageFinished
+              ? buttonsForFinishedStage
+              : buttonsForUnfinishedStage,
         }}
       />
       {isStageFinished && <ReturnButton />}

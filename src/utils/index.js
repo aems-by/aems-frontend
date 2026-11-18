@@ -254,13 +254,17 @@ export const getClickHandler = (selector, handlers) => handlers[selector()];
 export const isAttemptDisqualified = (value) => value === defaultTime;
 
 export const getContentSectionWidth = () => {
-  const adminPanelWidth = document.getElementById("admin-panel").offsetWidth;
-  const adminPanelMenuWidth = document.getElementById("sidebar").offsetWidth;
+  const adminPanel = document.getElementById("admin-panel");
+  const adminPanelMenu = document.getElementById("sidebar");
   const adminPanelContent = document.getElementById("content");
+  // на некоторых страницах (например, судейство по критериям) сайдбара нет
+  if (!adminPanel || !adminPanelMenu || !adminPanelContent) {
+    return null;
+  }
   const adminPanelContentStyles = getComputedStyle(adminPanelContent);
   return (
-    adminPanelWidth -
-    adminPanelMenuWidth -
+    adminPanel.offsetWidth -
+    adminPanelMenu.offsetWidth -
     parseInt(adminPanelContentStyles.getPropertyValue("padding-left"), 10) -
     parseInt(adminPanelContentStyles.getPropertyValue("padding-right"), 10)
   );

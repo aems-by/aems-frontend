@@ -1,0 +1,95 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
+// Оформление страницы ввода кода — как у страницы восстановления пароля
+.code-verification {
+  &__body {
+    background-image: url("@/assets/img/auth-background.png");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .dark-theme &__body {
+    background-image: url("@/assets/img/auth-dark-background.png") !important;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+
+  &__window {
+    background-color: $white;
+    border-radius: 20px;
+    padding: 50px;
+    width: 400px;
+    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+    text-align: center;
+
+    @media (max-width: 767px) {
+      width: 90vw;
+      padding: 32px;
+    }
+
+    &__header {
+      width: calc(100% + 100px);
+      margin: -50px 0 0 -50px;
+      border-radius: 20px 20px 0 0;
+      height: 100px;
+      background-color: $dark-blue;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      @media (max-width: 767px) {
+        width: calc(100% + 64px);
+        margin: -32px 0 0 -32px;
+      }
+
+      &__logo {
+        width: 50px;
+      }
+    }
+
+    &__button {
+      width: 100%;
+      margin-top: 8px;
+    }
+  }
+
+  .dark-theme &__window {
+    background-color: $darkest-gray;
+  }
+
+  &__code-input {
+    max-width: 240px;
+    margin: 0 auto 8px auto;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 8px;
+  }
+
+  &__confirm {
+    margin-top: 16px;
+  }
+
+  &__resend {
+    margin-top: 4px;
+  }
+
+  &__success {
+    &__icon {
+      font-size: 56px;
+      color: $green;
+      margin-bottom: 8px;
+    }
+  }
+}

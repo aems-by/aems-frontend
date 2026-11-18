@@ -121,6 +121,7 @@ export const ERRORS = {
   "processing image error": "ERRORS.PROCESSING_IMAGE_ERROR",
   "exceeded image folder size (200 MB)": "ERRORS.EXCEEDED_IMAGE_FOLDER_SIZE",
   "teams not found": "ERRORS.TEAMS_NOT_FOUND",
+  ip_not_allowed: "ERRORS.IP_NOT_ALLOWED",
 
   getError(errorKey) {
     return i18n.t(this[errorKey]) || i18n.t("MESSAGES.ERROR");

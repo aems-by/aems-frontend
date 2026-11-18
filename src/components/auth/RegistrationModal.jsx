@@ -25,8 +25,9 @@ import FormItem from "antd/es/form/FormItem";
 import { useNavigate } from "react-router-dom";
 import { userApi } from "@/api";
 import { ROUTES, PENDING_VERIFICATION_EMAIL_KEY } from "@/const";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import Captcha from "@/components/auth/Captcha";
+import LegalDocumentModal from "@/components/userSupport/LegalDocumentModal";
 
 function RegistrationModal({ isOpen, onOk, onCancel }) {
   const { t } = useTranslation();
@@ -34,7 +35,9 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
   const [form] = Form.useForm();
   const [passwordToConfirm, setPasswordToConfirm] = useState();
   const [areTermsAccepted, setAreTermsAccepted] = useState(false);
+  const [isPdConsentAccepted, setIsPdConsentAccepted] = useState(false);
   const [areCaptchaAccepted, setAreCaptchaAccepted] = useState(false);
+  const [legalDoc, setLegalDoc] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -49,6 +52,9 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
       phone: form.getFieldValue("phone"),
       educational_institution: form.getFieldValue("organization"),
       password: form.getFieldValue("password"),
+      // юридические согласия (требования законодательства)
+      personal_data_consent: isPdConsentAccepted,
+      user_agreement_accepted: areTermsAccepted,
     };
 
     try {
@@ -76,11 +82,16 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
     setAreTermsAccepted(e.target.checked);
   };
 
+  const onPdConsentChange = (e) => {
+    setIsPdConsentAccepted(e.target.checked);
+  };
+
   const handleValidation = (status) => {
     setAreCaptchaAccepted(status);
   };
 
   return (
+    <>
     <Modal
       title={t("COMMON.REGISTRATION")}
       className="user-control__modal"
@@ -113,16 +124,47 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
         <Space>
           <FormItem>
             <Flex vertical gap="middle">
-              <Checkbox onChange={onCheckedChange}>
-                <Typography.Text align="" type="secondary">
-                  {t("COMMON.I_AGREE_WITH_USER_TERMS")}
+              <Checkbox checked={isPdConsentAccepted} onChange={onPdConsentChange}>
+                <Typography.Text type="secondary">
+                  <Trans
+                    i18nKey="COMMON.CONSENT_PD_LABEL"
+                    components={{
+                      link: (
+                        <Typography.Link
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            event.preventDefault();
+                            setLegalDoc("personal-data");
+                          }}
+                        />
+                      ),
+                    }}
+                  />
+                </Typography.Text>
+              </Checkbox>
+              <Checkbox checked={areTermsAccepted} onChange={onCheckedChange}>
+                <Typography.Text type="secondary">
+                  <Trans
+                    i18nKey="COMMON.ACCEPT_AGREEMENT_LABEL"
+                    components={{
+                      link: (
+                        <Typography.Link
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            event.preventDefault();
+                            setLegalDoc("agreement");
+                          }}
+                        />
+                      ),
+                    }}
+                  />
                 </Typography.Text>
               </Checkbox>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={isLoading}
-                disabled={!areTermsAccepted}
+                disabled={!areTermsAccepted || !isPdConsentAccepted}
               >
                 {t("COMMON.REQUEST_FOR_REGISTRATION")}
               </Button>
@@ -134,6 +176,12 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
         </Space>
       </Form>
     </Modal>
+    <LegalDocumentModal
+      open={!!legalDoc}
+      doc={legalDoc}
+      onClose={() => setLegalDoc(null)}
+    />
+    </>
   );
 }
 

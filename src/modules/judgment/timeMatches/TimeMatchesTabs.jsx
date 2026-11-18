@@ -101,7 +101,7 @@ export function TimeMatchesTabs() {
       await certificateApi.createCertificate(certificateData);
       message.success(t("CHECK_CERTIFICATE.SUCCESS"));
     } catch (error) {
-      message.error(t("CHECK_CERTIFICAET.ERROR"));
+      message.error(t("CHECK_CERTIFICATE.ERROR"));
     }
   };
 

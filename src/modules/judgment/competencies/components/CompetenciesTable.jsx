@@ -23,9 +23,14 @@ export const CompetenciesTable = ({
 
   useEffect(() => {
     const handleResize = () => {
-      setTableWidth(getContentSectionWidth());
+      const width = getContentSectionWidth();
+      if (width) {
+        setTableWidth(width);
+      }
     };
 
+    // ширина задаётся сразу при монтировании, а не только при ресайзе
+    handleResize();
     window.addEventListener("resize", handleResize);
 
     return () => {

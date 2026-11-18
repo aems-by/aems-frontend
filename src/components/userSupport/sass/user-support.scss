@@ -4,8 +4,17 @@
 .user-support {
   width: calc(100vw - 128px);
 
+  &__breadcrumb {
+    margin-bottom: 12px;
+  }
+
   &__back-btn {
     margin-bottom: 16px;
+  }
+
+  // компактный режим внутри модального окна
+  &--embedded {
+    width: 100%;
   }
 
   @media (max-width: 767px) {
@@ -77,6 +86,96 @@
       border-radius: 10px;
       padding: 18px 18px 18px 32px;
     }
+
+    // карточка с описанием портала
+    &__intro-card {
+      height: 100%;
+      border-radius: 10px;
+
+      .ant-card-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        height: 100%;
+        justify-content: center;
+      }
+    }
+
+    // градиентный блок с изображением
+    &__hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      height: 100%;
+      padding: 20px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, $dark-blue 0%, $light-blue 100%);
+    }
+
+    &__hero-img {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    &__advantages-title {
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+
+    // карточка преимущества
+    &__adv-card {
+      height: 100%;
+      border-radius: 10px;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+      &:hover {
+        box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.18);
+        transform: translateY(-2px);
+      }
+    }
+
+    &__adv-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: rgba(54, 121, 255, 0.12);
+      color: $dark-blue;
+      font-size: 18px;
+    }
+
+    &__adv-body {
+      min-width: 0;
+    }
+
+    &__adv-text {
+      margin-top: 4px;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
+  }
+
+  // страница «Правовые документы»: вкладки с документами
+  &__legal-tabs {
+    max-width: 960px;
+
+    .ant-tabs-nav {
+      margin-bottom: 16px;
+    }
+  }
+
+  // блок с текстом выбранного документа
+  &__legal-doc {
+    &__intro {
+      max-width: 920px;
+      font-size: 15px;
+      margin-bottom: 20px !important;
+    }
   }
   &__feedback {
     &__laptop-img {
@@ -104,5 +203,121 @@
       padding: 12px;
       margin-top: 32px;
     }
+  }
+}
+
+// тёмная тема для страницы «Правовые документы»
+.dark-theme .user-support__legal-tabs {
+  .ant-tabs-nav::before {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .ant-tabs-tab {
+    color: rgba(255, 255, 255, 0.65);
+
+    &.ant-tabs-tab-active .ant-tabs-tab-btn {
+      color: $light-blue;
+    }
+  }
+}
+
+// ===== Типографика текста правового документа =====
+.legal-text {
+  max-width: 920px;
+
+  &__paragraph {
+    font-size: 15px;
+    line-height: 1.75;
+    margin-bottom: 12px !important;
+  }
+
+  &__section {
+    margin-top: 22px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  &__section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(54, 121, 255, 0.18);
+  }
+
+  &__section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background-color: rgba(54, 121, 255, 0.12);
+    color: $dark-blue;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &__section-title {
+    font-size: 16.5px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.88);
+    line-height: 1.45;
+  }
+
+  &__item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(0, 0, 0, 0.78);
+    margin-bottom: 8px !important;
+
+    &:last-child {
+      margin-bottom: 0 !important;
+    }
+  }
+
+  &__item-num {
+    flex-shrink: 0;
+    color: $dark-blue;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__item-text {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+}
+
+// тёмная тема типографики документа
+.dark-theme .legal-text {
+  &__section-head {
+    border-bottom-color: rgba(126, 167, 249, 0.3);
+  }
+
+  &__section-num {
+    background-color: rgba(126, 167, 249, 0.15);
+    color: $light-blue;
+  }
+
+  &__section-title {
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  &__item {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  &__item-num {
+    color: $light-blue;
   }
 }

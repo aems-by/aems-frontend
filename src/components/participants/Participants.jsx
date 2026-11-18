@@ -90,13 +90,21 @@ function Participants() {
 
       <ParticipantModal
         isOpen={isAddParticipantModalOpen}
-        onOk={() => setIsAddParticipantModalOpen(false)}
+        onOk={() => {
+          setIsAddParticipantModalOpen(false);
+          // автообновление списка после создания участника
+          findParticipant();
+        }}
         onCancel={() => setIsAddParticipantModalOpen(false)}
       />
 
       <ParticipantExcelModal
         isOpen={isExcelModalOpen}
-        onClose={() => setIsExcelModalOpen(false)}
+        onClose={() => {
+          setIsExcelModalOpen(false);
+          // автообновление списка после импорта из Excel
+          findParticipant();
+        }}
       />
 
       <ParticipantsGlobalSearchModal

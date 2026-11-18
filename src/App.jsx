@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { store } from "@/store";
-import { ROUTER_ROUTES, Roles, API_URL } from "@/const";
+import { ROUTER_ROUTES, Roles, SITE_URL } from "@/const";
 import Auth from "@/components/auth/Auth";
 import FirstAuth from "@/components/auth/FirstAuth";
 import EventsRegistration from "@/components/eventRegistration/EventRegistration";
@@ -24,8 +24,9 @@ import Unauthorized from "@/components/unauthorized/Unauthorized";
 import UsersControl from "@/components/usersControl/UsersControl";
 import UserSettings from "@/components/userSettings/UserSettings";
 import AboutProgram from "@/components/userSupport/AboutProgram";
+import LegalDocument from "@/components/userSupport/LegalDocument";
+import LegalDocuments from "@/components/userSupport/LegalDocuments";
 import Feedback from "@/components/userSupport/Feedback";
-import AppealForm from "@/components/appeals/AppealForm";
 import AppealsManage from "@/components/appeals/AppealsManage";
 import UserSupport from "@/components/userSupport/UserSupport";
 import SettingsButton from "@/components/settingsButton/SettingsButton";
@@ -36,7 +37,6 @@ import TitleAndMeta from "@/components/titleAndMeta/TitleAndMeta";
 import CookiesNotification from "@/components/cookies/CookiesNotification";
 import EmailVerification from "@/components/verification/EmailVerification";
 import CodeVerification from "@/components/verification/CodeVerification";
-import PendingApproval from "@/components/pendingApproval/PendingApproval";
 import CheckCertificate from "@/components/checkCertificate/CheckCertificate";
 import AdminPanel from "@/components/adminPanel/AdminPanel";
 import Layout from "./Layout";
@@ -54,7 +54,7 @@ function App() {
           content={t("COMMON.META_DESCRIPTION")}
         />
         <meta property="og:image" content="./assets/icons/meta_icon.png" />
-        <meta property="og:url" content={API_URL} />
+        <meta property="og:url" content={SITE_URL} />
       </Helmet>
       <Layout>
         <BrowserRouter>
@@ -84,10 +84,6 @@ function App() {
             <Route
               path={ROUTER_ROUTES.VERIFY_EMAIL}
               element={<CodeVerification />}
-            />
-            <Route
-              path={ROUTER_ROUTES.PENDING_APPROVAL}
-              element={<PendingApproval />}
             />
             <Route path={ROUTER_ROUTES.ROOT}>
               <Route index element={<Auth />} />
@@ -140,7 +136,30 @@ function App() {
                   path={ROUTER_ROUTES.ABOUT_PROGRAM}
                   element={<AboutProgram />}
                 />
-                <Route path={ROUTER_ROUTES.APPEALS} element={<AppealForm />} />
+                <Route
+                  path={ROUTER_ROUTES.LEGAL_DOCUMENTS}
+                  element={<LegalDocuments />}
+                />
+                <Route
+                  path={ROUTER_ROUTES.AGREEMENT}
+                  element={
+                    <LegalDocument
+                      titleKey="LEGAL.USER_AGREEMENT_TITLE"
+                      introKey="LEGAL.USER_AGREEMENT_INTRO"
+                      bodyKey="LEGAL.USER_AGREEMENT"
+                    />
+                  }
+                />
+                <Route
+                  path={ROUTER_ROUTES.PERSONAL_DATA}
+                  element={
+                    <LegalDocument
+                      titleKey="LEGAL.PERSONAL_DATA_TITLE"
+                      introKey="LEGAL.PERSONAL_DATA_INTRO"
+                      bodyKey="LEGAL.PERSONAL_DATA"
+                    />
+                  }
+                />
                 <Route
                   path={ROUTER_ROUTES.APPEALS_MANAGE}
                   element={

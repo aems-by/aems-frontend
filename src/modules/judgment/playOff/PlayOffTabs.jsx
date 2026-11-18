@@ -35,8 +35,11 @@ export function PlayOffTabs() {
 
   const handleClickFinishGroupStage = (e) => {
     e.preventDefault();
+    // матчи с отсутствующей командой (проход/bye) не требуют судейства —
+    // так же их игнорирует бэкенд (is_all_matches_finished_db)
     const completed = matches.every(
-      ({ lastResultCreatorEmail }) => lastResultCreatorEmail !== null
+      ({ team1, team2, lastResultCreatorEmail }) =>
+        !team1?.id || !team2?.id || lastResultCreatorEmail !== null
     );
 
     if (!completed) {

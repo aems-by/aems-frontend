@@ -28,7 +28,14 @@ import "../userSupport/sass/user-support.scss";
 
 const PHONE_PATTERN = /^\+\d{3}\(\d{2}\)\d{3}-\d{2}-\d{2}$/;
 
-function AppealForm() {
+// presetRecipient/presetEventId — предзаполнение (обращение организатору
+// мероприятия со страницы события); embedded — компактный режим для модального окна.
+function AppealForm({
+  presetRecipient,
+  presetEventId,
+  embedded = false,
+  onSuccess,
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useSelector(getUserSelector);
@@ -77,7 +84,7 @@ function AppealForm() {
         recipient: values.recipient,
         event_id:
           values.recipient === APPEAL_RECIPIENTS.EVENT
-            ? values.event_id
+            ? presetEventId ?? values.event_id
             : null,
         topic: isOtherTopic ? values.custom_topic : t(topic),
         full_name: values.full_name,
@@ -88,6 +95,7 @@ function AppealForm() {
       message.success(t("APPEALS.SUCCESS_CREATED"));
       form.resetFields();
       setIsAgreeChecked(false);
+      onSuccess?.();
     } catch {
       message.error(t("MESSAGES.ERROR"));
     }
@@ -104,20 +112,34 @@ function AppealForm() {
   }));
 
   return (
-    <div className="user-support">
-      <Button
-        icon={<ArrowLeftOutlined />}
-        onClick={goBack}
-        className="user-support__back-btn"
-      >
-        {t("COMMON.RETURN")}
-      </Button>
-      <Typography.Title level={2}>{t("APPEALS.TITLE")}</Typography.Title>
-      <Typography.Text className="user-support__feedback__text">
-        {t("APPEALS.INTRO")}
-      </Typography.Text>
-      <br />
-      <br />
+    <div
+      className={
+        embedded ? "user-support user-support--embedded" : "user-support"
+      }
+    >
+      {!embedded && (
+        <Button
+          icon={<ArrowLeftOutlined />}
+          onClick={goBack}
+          className="user-support__back-btn"
+        >
+          {t("COMMON.RETURN")}
+        </Button>
+      )}
+      {!embedded && (
+        <Typography.Title level={2}>{t("APPEALS.TITLE")}</Typography.Title>
+      )}
+      {!embedded && (
+        <Typography.Text className="user-support__feedback__text">
+          {t("APPEALS.INTRO")}
+        </Typography.Text>
+      )}
+      {!embedded && (
+        <>
+          <br />
+          <br />
+        </>
+      )}
       <Form
         name="appeal"
         form={form}
@@ -125,34 +147,41 @@ function AppealForm() {
         requiredMark="optional"
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
-        initialValues={{ recipient: APPEAL_RECIPIENTS.ADMIN }}
+        initialValues={{
+          recipient: presetRecipient ?? APPEAL_RECIPIENTS.ADMIN,
+          ...(presetEventId ? { event_id: presetEventId } : {}),
+        }}
         style={{ maxWidth: 560 }}
       >
-        <Typography.Title level={3}>{t("APPEALS.TITLE")}</Typography.Title>
+        {!embedded && (
+          <Typography.Title level={3}>{t("APPEALS.TITLE")}</Typography.Title>
+        )}
 
-        <Form.Item
-          name="recipient"
-          label={t("APPEALS.RECIPIENT")}
-          rules={[{ required: true, message: t("APPEALS.CHOOSE_RECIPIENT") }]}
-        >
-          <Select
-            options={[
-              {
-                value: APPEAL_RECIPIENTS.ADMIN,
-                label: t("APPEALS.RECIPIENT_ADMIN"),
-              },
-              {
-                value: APPEAL_RECIPIENTS.EVENT,
-                label: t("APPEALS.RECIPIENT_EVENT"),
-              },
-            ]}
-            onChange={() =>
-              form.resetFields(["topic", "custom_topic", "event_id"])
-            }
-          />
-        </Form.Item>
+        {!presetRecipient && (
+          <Form.Item
+            name="recipient"
+            label={t("APPEALS.RECIPIENT")}
+            rules={[{ required: true, message: t("APPEALS.CHOOSE_RECIPIENT") }]}
+          >
+            <Select
+              options={[
+                {
+                  value: APPEAL_RECIPIENTS.ADMIN,
+                  label: t("APPEALS.RECIPIENT_ADMIN"),
+                },
+                {
+                  value: APPEAL_RECIPIENTS.EVENT,
+                  label: t("APPEALS.RECIPIENT_EVENT"),
+                },
+              ]}
+              onChange={() =>
+                form.resetFields(["topic", "custom_topic", "event_id"])
+              }
+            />
+          </Form.Item>
+        )}
 
-        {recipient === APPEAL_RECIPIENTS.EVENT && (
+        {!presetEventId && recipient === APPEAL_RECIPIENTS.EVENT && (
           <Form.Item
             name="event_id"
             label={t("APPEALS.EVENT")}
@@ -244,13 +273,17 @@ function AppealForm() {
           >
             {t("COMMON.SEND")}
           </Button>
-          <Button onClick={goBack}>{t("COMMON.RETURN")}</Button>
+          {!embedded && <Button onClick={goBack}>{t("COMMON.RETURN")}</Button>}
         </Flex>
       </Form>
-      <br />
-      <Typography.Text type="secondary">
-        * - {t("COMMON.REQUIRED_FIELD")}
-      </Typography.Text>
+      {!embedded && (
+        <>
+          <br />
+          <Typography.Text type="secondary">
+            * - {t("COMMON.REQUIRED_FIELD")}
+          </Typography.Text>
+        </>
+      )}
     </div>
   );
 }

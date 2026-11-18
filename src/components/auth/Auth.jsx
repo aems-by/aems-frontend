@@ -1,5 +1,6 @@
 import "./sass/auth.scss";
-import { Form, message, Button, Typography, Flex } from "antd";
+import { Form, message, Button, Typography, Flex, Alert } from "antd";
+import { GlobalOutlined } from "@ant-design/icons";
 import FormItem from "antd/es/form/FormItem";
 import { useEffect, useState } from "react";
 import logo from "@/assets/img/logo-white.png";
@@ -28,6 +29,8 @@ function Auth() {
   const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] =
     useState(false);
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
+  // вход запрещён с не-белорусского IP
+  const [isIpBlocked, setIsIpBlocked] = useState(false);
 
   const navigate = useNavigate();
 
@@ -39,10 +42,7 @@ function Auth() {
     if (isLoading) {
       try {
         const profile = await userApi.getProfile();
-        // до одобрения администратором открыт только личный кабинет
-        if (profile?.is_approved === false) {
-          navigate(ROUTES.USER_SETTINGS.PATH);
-        } else {
+        if (profile) {
           navigate(ROUTES.EVENTS.PATH);
         }
       } catch {
@@ -62,17 +62,12 @@ function Auth() {
     );
 
     try {
-      const response = await authApi.setLogin({
+      await authApi.setLogin({
         email,
         password: encrypedPassword,
       });
 
-      // до одобрения администратором доступен только личный кабинет
-      if (response?.data?.is_approved === false) {
-        navigate(ROUTES.USER_SETTINGS.PATH);
-      } else {
-        navigate(ROUTES.EVENTS.PATH);
-      }
+      navigate(ROUTES.EVENTS.PATH);
     } catch (error) {
       // почта ещё не подтверждена одноразовым кодом —
       // отправляем на страницу ввода кода
@@ -80,6 +75,13 @@ function Auth() {
       if (errorKey === "email not verified") {
         localStorage.setItem(PENDING_VERIFICATION_EMAIL_KEY, email);
         navigate(ROUTES.VERIFY_EMAIL.PATH);
+      }
+
+      // вход с недопустимого (не белорусского) IP
+      if (errorKey === "ip_not_allowed") {
+        setIsIpBlocked(true);
+      } else {
+        setIsIpBlocked(false);
       }
     }
 
@@ -125,6 +127,15 @@ function Auth() {
             </div>
           </div>
           <div className="auth__body">
+            {isIpBlocked && (
+              <Alert
+                type="error"
+                showIcon
+                icon={<GlobalOutlined style={{ color: "#ff4d4f" }} />}
+                message={t("ERRORS.IP_NOT_ALLOWED")}
+                style={{ marginBottom: 16 }}
+              />
+            )}
             <Form
               layout="vertical"
               requiredMark="Default"

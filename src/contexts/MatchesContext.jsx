@@ -36,13 +36,13 @@ export function MatchesProvider({ eventId, nominationId, children, type }) {
           group_id: group.group_id,
           id: match.match_id,
           team1: {
-            id: match.team1.id,
-            name: match.team1.name,
+            id: match.team1?.id,
+            name: match.team1?.name ?? "—",
             score: match.team1_score,
           },
           team2: {
-            id: match.team2.id,
-            name: match.team2.name,
+            id: match.team2?.id,
+            name: match.team2?.name ?? "—",
             score: match.team2_score,
           },
           lastResultCreatorEmail: match.last_result_creator_email,
@@ -314,7 +314,9 @@ export function MatchesProvider({ eventId, nominationId, children, type }) {
         teams: passedTeamsIds,
       };
       await competenciesApi.startPlayoffStage(body);
-      fetchGroupStageData(eventId, nominationId);
+      // после старте плэй-офф перезагружаем все данные (включая сетку),
+      // иначе вкладки не обновятся до ручного обновления страницы
+      fetchData(eventId, nominationId, type);
     } catch {}
   };
 
@@ -328,7 +330,7 @@ export function MatchesProvider({ eventId, nominationId, children, type }) {
       await certificateApi.createCertificate(certificateData);
       message.success(t("CHECK_CERTIFICATE.SUCCESS"));
     } catch (error) {
-      message.error(t("CHECK_CERTIFICAET.ERROR"));
+      message.error(t("CHECK_CERTIFICATE.ERROR"));
     }
   };
 
@@ -339,7 +341,7 @@ export function MatchesProvider({ eventId, nominationId, children, type }) {
       await competenciesApi.finishPlayoffStage(body);
       message.info(t("MESSAGES.EDITING_INFO"));
       await createCertificates(eventId, nominationId);
-      fetchData(eventId, nominationId);
+      fetchData(eventId, nominationId, type);
     } catch {}
     setIsLoading(false);
   };

@@ -1,3 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
-  <path fill="#111111" d="M3 5h18c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H3c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2zm9 7.2L4.6 6.8A.9.9 0 0 0 4 7v10h16V7a.9.9 0 0 0-.6-.8L12 12.2zm0-2.1L19.4 6H4.6L12 10.1z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 0 128 96">
+  <title>Envelope icon</title>
+  <g fill="none" stroke="#111111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="17" y="13" width="94" height="70" rx="11"/>
+    <path d="M20 20 L60.5 49.5 Q64 52.2 67.5 49.5 L108 20"/>
+  </g>
 </svg>

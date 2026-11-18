@@ -33,9 +33,9 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
       participantApi
         .getParticipantStats(body)
         .then((responce) => {
-          setExistingImagePath(responce.participant[0].photo_path);
+          setExistingImagePath(responce.participant?.photo_path ?? null);
         })
-        .catch((error) => {
+        .catch(() => {
           setExistingImagePath(null);
         });
     };
@@ -47,6 +47,8 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
       form.setFieldsValue({ ...data, birth_date: dayjs(data.birth_date) });
     } else {
       setValues({});
+      // при создании нового участника не показываем фото предыдущего
+      setExistingImagePath(null);
     }
   }, [data, form]);
 

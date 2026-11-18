@@ -1,4 +1,4 @@
-import { Typography } from "antd";
+import { Alert, Card, Descriptions, Skeleton, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { certificateApi } from "@/api";
 import { useTranslation } from "react-i18next";
@@ -17,12 +17,13 @@ function CheckCertificateInfo({ certificateId }) {
 
     const fetchCertificate = async () => {
       setIsLoading(true);
+      setCertificateData(null);
 
       try {
         const params = { certificate_id: certificateId };
         const result = await certificateApi.getCertificateById(params);
         setCertificateData(result);
-      } catch (error) {
+      } catch {
         setCertificateData(null);
       }
       setIsLoading(false);
@@ -31,50 +32,70 @@ function CheckCertificateInfo({ certificateId }) {
     fetchCertificate();
   }, [certificateId]);
 
+  // до первого поиска ничего не показываем
+  if (!certificateId) return null;
+
   if (isLoading)
     return (
-      <Typography.Paragraph>
-        {t("CHECK_CERTIFICATE.LOADING")}
-      </Typography.Paragraph>
+      <Card bordered={false} className={styles.content}>
+        <Skeleton active paragraph={{ rows: 3 }} />
+      </Card>
     );
 
-  if (!certificateData) return null;
+  if (!certificateData)
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        className={styles.content}
+        message={t("CHECK_CERTIFICATE.NOT_FOUND")}
+        description={t("CHECK_CERTIFICATE.NOT_FOUND_HINT")}
+      />
+    );
 
   const { event_name, event_start_date, event_end_date, participant_name, id } =
     certificateData;
 
   return (
-    <div className={styles.content}>
-      <div>
-        <Typography.Title level={5}>
-          {t("CHECK_CERTIFICATE.EVENT")}
-        </Typography.Title>
-        <Typography.Paragraph>{event_name}</Typography.Paragraph>
-      </div>
-      <div>
-        <Typography.Title level={5}>
-          {t("CHECK_CERTIFICATE.DATE")}
-        </Typography.Title>
-        <Typography.Paragraph>
-          {dayjs(event_start_date).format(Locale.dateFormat)}
-          {event_end_date
-            ? ` - ${dayjs(event_end_date).format(Locale.dateFormat)}`
-            : ""}
-        </Typography.Paragraph>
-      </div>
-      <div>
-        <Typography.Title level={5}>
-          {t("CHECK_CERTIFICATE.FULL_NAME")}
-        </Typography.Title>
-        <Typography.Paragraph>{participant_name}</Typography.Paragraph>
-      </div>
-      <div>
-        <Typography.Title level={5}>
-          {t("CHECK_CERTIFICATE.NUMBER")}
-        </Typography.Title>
-        <Typography.Paragraph>{id}</Typography.Paragraph>
-      </div>
-    </div>
+    <Card bordered={false} className={styles.content}>
+      <Typography.Title level={4} className={styles.heading}>
+        {t("CHECK_CERTIFICATE.TITLE")}
+      </Typography.Title>
+      <Descriptions
+        column={{ xs: 1, sm: 1, md: 2 }}
+        bordered
+        size="middle"
+        items={[
+          {
+            key: "event",
+            label: t("CHECK_CERTIFICATE.EVENT"),
+            children: event_name,
+          },
+          {
+            key: "date",
+            label: t("CHECK_CERTIFICATE.DATE"),
+            children: (
+              <>
+                {dayjs(event_start_date).format(Locale.dateFormat)}
+                {event_end_date
+                  ? ` — ${dayjs(event_end_date).format(Locale.dateFormat)}`
+                  : ""}
+              </>
+            ),
+          },
+          {
+            key: "name",
+            label: t("CHECK_CERTIFICATE.FULL_NAME"),
+            children: participant_name,
+          },
+          {
+            key: "number",
+            label: t("CHECK_CERTIFICATE.NUMBER"),
+            children: id,
+          },
+        ]}
+      />
+    </Card>
   );
 }
 

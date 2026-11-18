@@ -243,10 +243,16 @@ $transition: $timing ease all;
 
 .dark-theme .admin-panel__menu-link--event::before,
 .dark-theme .admin-panel__menu-link--users::before,
-.dark-theme .admin-panel__menu-link--appeals::before,
 .dark-theme .admin-panel__menu-link--judgment::before,
 .dark-theme .admin-panel__menu-link--add-participants::before,
 .dark-theme .admin-panel__menu-link--settings::before,
 .dark-theme .admin-panel__menu-link--logout::before {
   filter: invert(1);
+}
+
+// Иконка обращений: в тёмной теме используется белая версия
+// (без invert, чтобы не инвертировать в чёрный на синем фоне)
+.dark-theme .admin-panel__menu-link--appeals::before {
+  background-image: url("@/assets/img/mail-white.svg");
+  filter: none;
 }

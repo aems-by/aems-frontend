@@ -1,6 +1,7 @@
 import axios from "axios";
 import { ERRORS } from "@/errors";
 import { message } from "antd";
+import { GlobalOutlined } from "@ant-design/icons";
 import { API_URL } from "@/const";
 
 export * from "./auth";
@@ -41,7 +42,20 @@ instance.interceptors.response.use(
     if (requestUrl && !excludedUrls.some((url) => requestUrl.includes(url))) {
       if (error.response) {
         const ERROR_TEXT = error?.response?.data?.detail?.error;
-        message.error(ERRORS.getError(ERROR_TEXT));
+        // ошибка о запрете входа по IP — показываем с иконкой Ant Design
+        if (ERROR_TEXT === "ip_not_allowed") {
+          message.error({
+            content: (
+              <span>
+                <GlobalOutlined style={{ color: "#ff4d4f" }} />{" "}
+                {ERRORS.getError(ERROR_TEXT)}
+              </span>
+            ),
+            duration: 8,
+          });
+        } else {
+          message.error(ERRORS.getError(ERROR_TEXT));
+        }
       }
     }
 

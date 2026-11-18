@@ -4,7 +4,7 @@ import {
   QuestionCircleOutlined,
   CommentOutlined,
   FileTextOutlined,
-  MailOutlined,
+  FileProtectOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/const";
@@ -30,8 +30,8 @@ function UserSupport() {
     setOpen(false);
   };
 
-  const openAppeals = () => {
-    navigate(ROUTES.APPEALS.PATH);
+  const openLegalDocuments = () => {
+    navigate(ROUTES.LEGAL_DOCUMENTS.PATH);
     setOpen(false);
   };
 
@@ -68,8 +68,11 @@ function UserSupport() {
           <Tooltip placement="left" title={t("USER_SUPPORT.FEEDBACK")}>
             <FloatButton icon={<CommentOutlined />} onClick={openFeedback} />
           </Tooltip>
-          <Tooltip placement="left" title={t("APPEALS.TITLE")}>
-            <FloatButton icon={<MailOutlined />} onClick={openAppeals} />
+          <Tooltip placement="left" title={t("LEGAL.PAGE_TITLE")}>
+            <FloatButton
+              icon={<FileProtectOutlined />}
+              onClick={openLegalDocuments}
+            />
           </Tooltip>
         </FloatButton.Group>
       </div>

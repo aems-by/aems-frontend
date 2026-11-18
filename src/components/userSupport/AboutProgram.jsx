@@ -1,110 +1,151 @@
-import { Typography, Row, Col, Button } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import {
+  Typography,
+  Row,
+  Col,
+  Button,
+  Card,
+  Breadcrumb,
+  Space,
+  Flex,
+} from "antd";
+import {
+  BookOutlined,
+  ClockCircleOutlined,
+  ControlOutlined,
+  GlobalOutlined,
+  SettingOutlined,
+  FileTextOutlined,
+} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { getUserSelector } from "@/store/users";
 import laptop from "@/assets/img/laptop.png";
 import { useTranslation } from "react-i18next";
 import { userGuide, ROUTES } from "@/const";
 
 import "./sass/user-support.scss";
 
+const ADVANTAGES = [
+  {
+    icon: <ClockCircleOutlined />,
+    titleKey: "USER_SUPPORT.CONVENIENCE",
+    textKey: "USER_SUPPORT.ONLINE_REGISTRATION",
+  },
+  {
+    icon: <ControlOutlined />,
+    titleKey: "USER_SUPPORT.CONTROL",
+    textKey: "USER_SUPPORT.EASY_CONTROL",
+  },
+  {
+    icon: <GlobalOutlined />,
+    titleKey: "USER_SUPPORT.COVERAGE",
+    textKey: "USER_SUPPORT.EASY_ACCESS",
+  },
+  {
+    icon: <SettingOutlined />,
+    titleKey: "USER_SUPPORT.FLEXIBILITY",
+    textKey: "USER_SUPPORT.CUSTOMIZATION_FOR_TOURNAMENT_NEEDS",
+  },
+  {
+    icon: <FileTextOutlined />,
+    titleKey: "USER_SUPPORT.REPORTING",
+    textKey: "USER_SUPPORT.AUTO_GENERATION",
+  },
+];
+
 function AboutProgram() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const user = useSelector(getUserSelector);
 
-  const goBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate(ROUTES.AUTHORIZATION.PATH);
-    }
-  };
+  const breadcrumbItems = [
+    { title: t("EVENTS.EVENTS"), href: ROUTES.EVENTS.PATH },
+    { title: t("USER_SUPPORT.ABOUT_SITE") },
+  ];
 
   return (
     <div className="user-support">
-      <Button
-        icon={<ArrowLeftOutlined />}
-        onClick={goBack}
-        className="user-support__back-btn"
-      >
-        {t("COMMON.RETURN")}
-      </Button>
-      <Typography.Title level={2}>
-        {t("USER_SUPPORT.ABOUT_SITE")}
-      </Typography.Title>
-      <Typography.Text className="user-support__about__text">
-        <Typography.Text className="user-support__about__text__blue">
-          {t("USER_SUPPORT.RESURS")}
-        </Typography.Text>
-        {" - "}
-        {t("USER_SUPPORT.RESURS_IS")}
-        <br /> <br />
-        <Typography.Link href={userGuide} target="_blank">
-          {t("USER_SUPPORT.USER_GUIDE")}
-        </Typography.Link>
-      </Typography.Text>
-      <Row align="middle">
-        <Col xs={24} sm={24} md={24} lg={9}>
-          <img src={laptop} className="user-support__about__laptop-img" />
+      <Breadcrumb
+        items={breadcrumbItems}
+        className="user-support__breadcrumb"
+      />
+      <Flex justify="space-between" align="center" wrap gap={12}>
+        <Typography.Title level={2} style={{ marginBottom: 0 }}>
+          {t("USER_SUPPORT.ABOUT_SITE")}
+        </Typography.Title>
+        {!user.data && (
+          <Button
+            type="primary"
+            onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
+          >
+            {t("COMMON.LOGIN")}
+          </Button>
+        )}
+      </Flex>
+
+      <Row gutter={[24, 24]}>
+        <Col xs={24} lg={14}>
+          <Card className="user-support__about__intro-card">
+            <Typography.Paragraph className="user-support__about__text">
+              <Typography.Text
+                strong
+                className="user-support__about__text__blue"
+              >
+                {t("USER_SUPPORT.RESURS")}
+              </Typography.Text>
+              {" — "}
+              {t("USER_SUPPORT.RESURS_IS")}
+            </Typography.Paragraph>
+            <Button
+              type="primary"
+              icon={<BookOutlined />}
+              href={userGuide}
+              target="_blank"
+            >
+              {t("USER_SUPPORT.USER_GUIDE")}
+            </Button>
+          </Card>
         </Col>
-        <Col xs={24} sm={24} md={24} lg={15}>
-          <div className="user-support__about__advantages-container">
-            <Typography.Title
-              className="user-support__about__titles__advantages"
-              level={3}
-            >
-              {t("USER_SUPPORT.ADVANTAGES")}
-            </Typography.Title>
-            <Typography.Text
-              strong
-              className="user-support__about__text__advantages"
-            >
-              1. {t("USER_SUPPORT.CONVENIENCE")}:{" "}
-            </Typography.Text>
-            <Typography.Text className="user-support__about__text__advantages">
-              {t("USER_SUPPORT.ONLINE_REGISTRATION")}
-            </Typography.Text>
-            <br />
-            <Typography.Text
-              strong
-              className="user-support__about__text__advantages"
-            >
-              2. {t("USER_SUPPORT.CONTROL")}:{" "}
-            </Typography.Text>
-            <Typography.Text className="user-support__about__text__advantages">
-              {t("USER_SUPPORT.EASY_CONTROL")}
-            </Typography.Text>
-            <br />
-            <Typography.Text
-              strong
-              className="user-support__about__text__advantages"
-            >
-              3. {t("USER_SUPPORT.COVERAGE")}:{" "}
-            </Typography.Text>
-            <Typography.Text className="user-support__about__text__advantages">
-              {t("USER_SUPPORT.EASY_ACCESS")}
-            </Typography.Text>
-            <br />
-            <Typography.Text
-              strong
-              className="user-support__about__text__advantages"
-            >
-              4. {t("USER_SUPPORT.FLEXIBILITY")}:{" "}
-            </Typography.Text>
-            <Typography.Text className="user-support__about__text__advantages">
-              {t("USER_SUPPORT.CUSTOMIZATION_FOR_TOURNAMENT_NEEDS")}
-            </Typography.Text>
-            <br />
-            <Typography.Text
-              strong
-              className="user-support__about__text__advantages"
-            >
-              5. {t("USER_SUPPORT.REPORTING")}:{" "}
-            </Typography.Text>
-            <Typography.Text className="user-support__about__text__advantages">
-              {t("USER_SUPPORT.AUTO_GENERATION")}
-            </Typography.Text>
+        <Col xs={24} lg={10}>
+          <div className="user-support__about__hero">
+            <img
+              src={laptop}
+              alt={t("USER_SUPPORT.ABOUT_SITE")}
+              className="user-support__about__hero-img"
+            />
           </div>
         </Col>
+      </Row>
+
+      <Typography.Title
+        level={3}
+        className="user-support__about__advantages-title"
+      >
+        {t("USER_SUPPORT.ADVANTAGES")}
+      </Typography.Title>
+      <Row gutter={[16, 16]}>
+        {ADVANTAGES.map((advantage) => (
+          <Col xs={24} sm={12} lg={8} key={advantage.titleKey}>
+            <Card size="small" className="user-support__about__adv-card">
+              <Space align="start" size={12}>
+                <span className="user-support__about__adv-icon">
+                  {advantage.icon}
+                </span>
+                <div className="user-support__about__adv-body">
+                  <Typography.Text strong>
+                    {t(advantage.titleKey)}
+                  </Typography.Text>
+                  <Typography.Paragraph
+                    type="secondary"
+                    className="user-support__about__adv-text"
+                  >
+                    {t(advantage.textKey)}
+                  </Typography.Paragraph>
+                </div>
+              </Space>
+            </Card>
+          </Col>
+        ))}
       </Row>
     </div>
   );

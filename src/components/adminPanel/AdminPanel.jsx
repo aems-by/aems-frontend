@@ -1,33 +1,20 @@
 import { useEffect, useState } from "react";
-import { message, Alert } from "antd";
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { RESPONSE_STATUS } from "@/const";
 import { userApi } from "@/api/index.js";
 import AdminPanelNav from "./AdminPanelNav.jsx";
 import MobileAdminPanelNav from "./MobileAdminPanelNav.jsx";
 import AdminPanelLogo from "./AdminPanelLogo.jsx";
-import { useDispatch, useSelector } from "react-redux";
-import { getUserProfile, getUserSelector } from "@/store/users";
-import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
+import { getUserProfile } from "@/store/users";
 
 import "./sass/admin-panel.scss";
 import "./sass/mobile-admin-panel.scss";
-
-// разделы, доступные пользователю, чьи данные ещё не одобрены администратором
-const PENDING_APPROVAL_ALLOWED_PATHS = [
-  "/settings",
-  "/about",
-  "/feedback",
-  "/appeals",
-];
 
 function AdminPanel() {
   const [isLoading, setIsLoading] = useState(true);
   const [role, setRole] = useState("unauthorized");
   const dispatch = useDispatch();
-  const user = useSelector(getUserSelector);
-  const location = useLocation();
-  const { t } = useTranslation();
 
   document.addEventListener("DOMContentLoaded", function () {
     const menuList = document.querySelector(".admin-panel__menu-list");
@@ -65,17 +52,8 @@ function AdminPanel() {
     }
   }, [isLoading, role]);
 
-  // Пока администратор не одобрил данные пользователя, доступен
-  // только личный кабинет и разделы поддержки.
-  const isPendingApproval = user?.data && user.data.is_approved === false;
-  const isPathAllowed = PENDING_APPROVAL_ALLOWED_PATHS.some(
-    (path) =>
-      location.pathname === path || location.pathname.startsWith(`${path}/`)
-  );
-
-  if (isPendingApproval && !isPathAllowed) {
-    return <Navigate to="/pending-approval" replace />;
-  }
+  // Система одобрения данных администратором отключена: после
+  // регистрации и подтверждения почты доступны все разделы.
 
   return (
     <div id="admin-panel" className="admin-panel">
@@ -96,15 +74,6 @@ function AdminPanel() {
           role == "unauthorized" ? `__guest` : ``
         }`}
       >
-        {isPendingApproval && (
-          <Alert
-            type="info"
-            showIcon
-            banner
-            message={t("PENDING_APPROVAL.BANNER")}
-            style={{ marginBottom: 12 }}
-          />
-        )}
         <Outlet />
       </div>
     </div>

@@ -112,12 +112,17 @@
 
 .dark-theme .mobile-admin-panel__menu-link--event::before,
 .dark-theme .mobile-admin-panel__menu-link--users::before,
-.dark-theme .mobile-admin-panel__menu-link--appeals::before,
 .dark-theme .mobile-admin-panel__menu-link--judgment::before,
 .dark-theme .mobile-admin-panel__menu-link--add-participants::before,
 .dark-theme .mobile-admin-panel__menu-link--settings::before,
 .dark-theme .mobile-admin-panel__menu-link--logout::before {
   filter: invert(1);
+}
+
+// Иконка обращений: белая версия в тёмной теме (без invert)
+.dark-theme .mobile-admin-panel__menu-link--appeals::before {
+  background-image: url("@/assets/img/mail-white.svg");
+  filter: none;
 }
 
 .dark-theme .mobile-admin-panel__nav {
