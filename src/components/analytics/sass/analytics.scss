@@ -1,0 +1,36 @@
+.analytics-page {
+  width: calc(100vw - 128px);
+  max-width: 1200px;
+  padding-bottom: 24px;
+
+  @media (max-width: 767px) {
+    width: 100%;
+  }
+}
+
+.analytics-page__title {
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.analytics-page__hint {
+  margin-bottom: 16px;
+}
+
+.analytics-page__card {
+  border-radius: 10px;
+  text-align: center;
+
+  .ant-statistic-title {
+    font-size: 13px;
+  }
+
+  .ant-statistic-content {
+    font-size: 28px;
+  }
+}
+
+.analytics-page__table-card {
+  margin-top: 16px;
+  border-radius: 10px;
+}

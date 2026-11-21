@@ -118,6 +118,10 @@ export const ROUTES = {
     TITLE: "COMMON.EVENT_MANAGEMENT",
     PATH: "/judgment/events",
   },
+  ANALYTICS: {
+    TITLE: "ANALYTICS.TITLE",
+    PATH: "/analytics",
+  },
   JUDGMENT_CREATE: {
     TITLE: "EVENTS.CREATE_EVENT",
     PATH: "/judgment/events/create",
@@ -181,6 +185,7 @@ export const ROUTER_ROUTES = {
   EVENTS_REGISTRATION: ":eventID/registration",
   EVENTS_CHECK_CERTIFICATE: "check-certificate",
   JUDGMENT: "judgment/events",
+  ANALYTICS: "analytics",
   JUDGMENT_CREATE: "create",
   JUDGMENT_CREATE_TEST: "create/test",
   JUDGMENT_EVENT_SETTINGS: ":eventID/settings",

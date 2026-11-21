@@ -10,7 +10,6 @@ import UserPasswordInput from "@/modules/user/UserPasswordInput";
 import UserPatronymicInput from "@/modules/user/UserPatronymicInput";
 import UserPasswordConfirmationInput from "@/modules/user/UserPasswordConfirmationInput";
 import UserPhoneInput from "@/modules/user/UserPhoneInput";
-import ParticipantReCaptcha from "@/modules/participant/ParticipantReCaptcha";
 import {
   Button,
   Form,
@@ -36,7 +35,8 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
   const [passwordToConfirm, setPasswordToConfirm] = useState();
   const [areTermsAccepted, setAreTermsAccepted] = useState(false);
   const [isPdConsentAccepted, setIsPdConsentAccepted] = useState(false);
-  const [areCaptchaAccepted, setAreCaptchaAccepted] = useState(false);
+  // токен SmartCaptcha (проверяется на сервере при регистрации)
+  const [captchaToken, setCaptchaToken] = useState("");
   const [legalDoc, setLegalDoc] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -55,6 +55,7 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
       // юридические согласия (требования законодательства)
       personal_data_consent: isPdConsentAccepted,
       user_agreement_accepted: areTermsAccepted,
+      captcha_token: captchaToken || null,
     };
 
     try {
@@ -84,10 +85,6 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
 
   const onPdConsentChange = (e) => {
     setIsPdConsentAccepted(e.target.checked);
-  };
-
-  const handleValidation = (status) => {
-    setAreCaptchaAccepted(status);
   };
 
   return (
@@ -121,6 +118,9 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
         />
         <UserPhoneInput name="phone" />
         <UserOrganizationInput name="organization" />
+        <FormItem>
+          <Captcha onSuccess={setCaptchaToken} />
+        </FormItem>
         <Space>
           <FormItem>
             <Flex vertical gap="middle">

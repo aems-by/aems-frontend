@@ -1,19 +1,21 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { SmartCaptcha } from "@yandex/smart-captcha";
 import { CAPTCHA_TOKEN } from "@/const";
 
-function Captcha({ onSuccess: onSuccessBase }) {
+// Рендерит SmartCaptcha и отдаёт родителю токен проверки
+// (captcha_token уходит на бэкенд для серверной верификации)
+function Captcha({ onSuccess }) {
   const [token, setToken] = useState("");
 
-  const onSuccess = (value) => {
+  const handleSuccess = (value) => {
     setToken(value);
-    onSuccessBase();
+    if (onSuccess) onSuccess(value);
   };
 
   return (
     <SmartCaptcha
       sitekey={CAPTCHA_TOKEN}
-      onSuccess={onSuccess}
+      onSuccess={handleSuccess}
       token={token}
     />
   );

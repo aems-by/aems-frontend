@@ -31,6 +31,16 @@ function AdminPanelNav({ role }) {
             </li>
           </Tooltip>
         )}
+        {(role === Roles.ADMIN || role === Roles.JUDGE) && (
+          <Tooltip placement="right" title={t(ROUTES.ANALYTICS.TITLE)}>
+            <li className="admin-panel__item">
+              <NavLink
+                to={ROUTES.ANALYTICS.PATH}
+                className="admin-panel__menu-link admin-panel__menu-link--analytics"
+              />
+            </li>
+          </Tooltip>
+        )}
         {(role === Roles.ADMIN ||
           role === Roles.SPECIALIST ||
           role === Roles.JUDGE) && (

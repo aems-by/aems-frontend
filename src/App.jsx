@@ -38,6 +38,7 @@ import CookiesNotification from "@/components/cookies/CookiesNotification";
 import EmailVerification from "@/components/verification/EmailVerification";
 import CodeVerification from "@/components/verification/CodeVerification";
 import CheckCertificate from "@/components/checkCertificate/CheckCertificate";
+import JudgeAnalytics from "@/components/analytics/JudgeAnalytics";
 import AdminPanel from "@/components/adminPanel/AdminPanel";
 import Layout from "./Layout";
 import ProtectedRoute from "./ProtectedRoute";
@@ -132,6 +133,14 @@ function App() {
                   }
                 />
                 <Route path={ROUTER_ROUTES.FEEDBACK} element={<Feedback />} />
+                <Route
+                  path={ROUTER_ROUTES.ANALYTICS}
+                  element={
+                    <ProtectedRoute allowedRoles={[Roles.ADMIN, Roles.JUDGE]}>
+                      <JudgeAnalytics />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path={ROUTER_ROUTES.ABOUT_PROGRAM}
                   element={<AboutProgram />}

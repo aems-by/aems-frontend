@@ -21,6 +21,9 @@ export const userApi = {
   getJudges: () => {
     return fetchWithPagination(instance, `/user/judges`);
   },
+  // личная аналитика судьи (видит только свои метрики)
+  getMyAnalytics: () =>
+    instance.get(`/user/my_analytics`).then((response) => response.data),
   sendUserRegistrationNotice: (params) =>
     instance.post(`/system_notice/send_user_registration_notice`, null, {
       params,

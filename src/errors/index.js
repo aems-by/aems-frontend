@@ -122,6 +122,9 @@ export const ERRORS = {
   "exceeded image folder size (200 MB)": "ERRORS.EXCEEDED_IMAGE_FOLDER_SIZE",
   "teams not found": "ERRORS.TEAMS_NOT_FOUND",
   ip_not_allowed: "ERRORS.IP_NOT_ALLOWED",
+  "rate limit exceeded": "ERRORS.RATE_LIMIT",
+  "captcha required": "ERRORS.CAPTCHA_REQUIRED",
+  "captcha verification failed": "ERRORS.CAPTCHA_FAILED",
 
   getError(errorKey) {
     return i18n.t(this[errorKey]) || i18n.t("MESSAGES.ERROR");

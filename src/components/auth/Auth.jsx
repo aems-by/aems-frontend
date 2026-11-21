@@ -19,6 +19,7 @@ import { getEncryptedPassword } from "@/utils";
 import { useTranslation } from "react-i18next";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 import RegistrationModal from "@/components/auth/RegistrationModal";
+import Captcha from "@/components/auth/Captcha";
 
 function Auth() {
   const { t } = useTranslation();
@@ -31,6 +32,8 @@ function Auth() {
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
   // вход запрещён с не-белорусского IP
   const [isIpBlocked, setIsIpBlocked] = useState(false);
+  // токен SmartCaptcha (проверяется на сервере)
+  const [captchaToken, setCaptchaToken] = useState("");
 
   const navigate = useNavigate();
 
@@ -65,6 +68,7 @@ function Auth() {
       await authApi.setLogin({
         email,
         password: encrypedPassword,
+        captcha_token: captchaToken || null,
       });
 
       navigate(ROUTES.EVENTS.PATH);
@@ -144,6 +148,10 @@ function Auth() {
             >
               <AuthEmailInput value={email} onChange={setEmail} />
               <AuthPasswordInput value={password} onChange={setPassword} />
+
+              <FormItem className="auth__body__form-item">
+                <Captcha onSuccess={setCaptchaToken} />
+              </FormItem>
 
               <FormItem className="auth__body__form-item">
                 <Button

@@ -179,6 +179,10 @@ $transition: $timing ease all;
       background-image: url("@/assets/img/judge.png");
     }
 
+    &--analytics::before {
+      background-image: url("@/assets/img/analytics.svg");
+    }
+
     &--add-participants::before {
       background-image: url("@/assets/img/add-participants.png");
     }
@@ -244,6 +248,7 @@ $transition: $timing ease all;
 .dark-theme .admin-panel__menu-link--event::before,
 .dark-theme .admin-panel__menu-link--users::before,
 .dark-theme .admin-panel__menu-link--judgment::before,
+.dark-theme .admin-panel__menu-link--analytics::before,
 .dark-theme .admin-panel__menu-link--add-participants::before,
 .dark-theme .admin-panel__menu-link--settings::before,
 .dark-theme .admin-panel__menu-link--logout::before {

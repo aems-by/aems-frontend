@@ -4,7 +4,119 @@
   border-radius: 10px;
 }
 
+.header {
+  margin-bottom: 16px;
+}
+
 .heading {
   margin-top: 0;
-  margin-bottom: 16px;
+  margin-bottom: 0;
+}
+
+.badge {
+  font-size: 14px;
+  padding: 4px 12px;
+}
+
+.body {
+  align-items: stretch;
+}
+
+/* --- превью диплома --- */
+.preview {
+  flex: 1 1 300px;
+  min-width: 260px;
+}
+
+.previewFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  height: 100%;
+  min-height: 260px;
+  padding: 24px 16px;
+  border: 2px solid #d9d9d9;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #f7faff 0%, #eef3ff 100%);
+}
+
+.previewLabel {
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8c8c8c;
+}
+
+.previewName {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1d1d1d;
+  word-break: break-word;
+}
+
+.previewNomination {
+  font-size: 15px;
+  color: #3679ff;
+  word-break: break-word;
+}
+
+.previewNumber {
+  margin-top: auto;
+  font-size: 14px;
+  color: #8c8c8c;
+}
+
+/* --- поля справа --- */
+.details {
+  flex: 1 1 340px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fullName {
+  margin: 0 !important;
+  word-break: break-word;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.number {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.downloadButton {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+@media (max-width: 576px) {
+  .previewFrame {
+    min-height: 200px;
+  }
+
+  .downloadButton {
+    width: 100%;
+  }
 }
