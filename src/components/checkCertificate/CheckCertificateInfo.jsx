@@ -1,18 +1,5 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Flex,
-  Skeleton,
-  Tag,
-  Tooltip,
-  Typography,
-} from "antd";
-import {
-  CheckCircleFilled,
-  CopyOutlined,
-  DownloadOutlined,
-} from "@ant-design/icons";
+import { Alert, Button, Card, Flex, Skeleton, Tag, Tooltip, Typography } from "antd";
+import { CheckCircleFilled, CopyOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { certificateApi } from "@/api";
 import { useTranslation } from "react-i18next";
@@ -26,7 +13,6 @@ function CheckCertificateInfo({ certificateId }) {
   const [isNotFound, setIsNotFound] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const [isPdfLoading, setIsPdfLoading] = useState(false);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -57,24 +43,6 @@ function CheckCertificateInfo({ certificateId }) {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000);
     } catch {}
-  };
-
-  const handleDownloadPdf = async () => {
-    setIsPdfLoading(true);
-    try {
-      const blob = await certificateApi.getCertificatePdfById(
-        certificateData.id
-      );
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `diploma_${certificateData.id}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    } catch {}
-    setIsPdfLoading(false);
   };
 
   // до первого поиска ничего не показываем
@@ -118,13 +86,8 @@ function CheckCertificateInfo({ certificateId }) {
 
   return (
     <Card bordered={false} className={styles.content}>
-      <Flex
-        align="center"
-        justify="space-between"
-        wrap
-        gap="small"
-        className={styles.header}
-      >
+      {/* плашка под заголовком — на телефоне не вызывает переносов */}
+      <Flex vertical gap={6} align="start" className={styles.header}>
         <Typography.Title level={4} className={styles.heading}>
           {t("CHECK_CERTIFICATE.TITLE")}
         </Typography.Title>
@@ -133,105 +96,79 @@ function CheckCertificateInfo({ certificateId }) {
         </Tag>
       </Flex>
 
-      <Flex className={styles.body} gap="large" wrap>
-        {/* левая колонка — превью диплома */}
-        <div className={styles.preview}>
-          <div className={styles.previewFrame}>
-            <span className={styles.previewLabel}>
-              {t("CHECK_CERTIFICATE.PREVIEW_LABEL")}
-            </span>
-            <span className={styles.previewName}>{participant_name}</span>
-            <span className={styles.previewNomination}>{nomination_name}</span>
-            <span className={styles.previewNumber}>№ {id}</span>
-          </div>
+      <div className={styles.details}>
+        <div className={styles.nameBlock}>
+          <Typography.Text type="secondary" className={styles.fieldLabel}>
+            {t("CHECK_CERTIFICATE.FULL_NAME")}
+          </Typography.Text>
+          <Typography.Title level={3} className={styles.fullName}>
+            {participant_name}
+          </Typography.Title>
         </div>
 
-        {/* правая колонка — поля */}
-        <div className={styles.details}>
-          <div className={styles.nameBlock}>
-            <Typography.Text type="secondary" className={styles.fieldLabel}>
-              {t("CHECK_CERTIFICATE.FULL_NAME")}
-            </Typography.Text>
-            <Typography.Title level={3} className={styles.fullName}>
-              {participant_name}
-            </Typography.Title>
-          </div>
-
-          <div className={styles.field}>
-            <Typography.Text type="secondary" className={styles.fieldLabel}>
-              {t("CHECK_CERTIFICATE.NOMINATION")}
-            </Typography.Text>
-            <Typography.Text strong>{nomination_name}</Typography.Text>
-          </div>
-
-          <div className={styles.field}>
-            <Typography.Text type="secondary" className={styles.fieldLabel}>
-              {t("CHECK_CERTIFICATE.EVENT")}
-            </Typography.Text>
-            <Typography.Text strong>{event_name}</Typography.Text>
-            {dateRange && (
-              <Typography.Text type="secondary">{dateRange}</Typography.Text>
-            )}
-          </div>
-
-          {participant_educational_institution && (
-            <div className={styles.field}>
-              <Typography.Text type="secondary" className={styles.fieldLabel}>
-                {t("CHECK_CERTIFICATE.EDUCATIONAL_INSTITUTION")}
-              </Typography.Text>
-              <Typography.Text>
-                {participant_educational_institution}
-              </Typography.Text>
-            </div>
-          )}
-
-          <div className={styles.field}>
-            <Typography.Text type="secondary" className={styles.fieldLabel}>
-              {t("CHECK_CERTIFICATE.NUMBER")}
-            </Typography.Text>
-            <Flex align="center" gap="small">
-              <Typography.Text copyable={false} className={styles.number}>
-                {id}
-              </Typography.Text>
-              <Tooltip
-                title={
-                  isCopied
-                    ? t("CHECK_CERTIFICATE.COPIED")
-                    : t("CHECK_CERTIFICATE.COPY")
-                }
-              >
-                <Button
-                  size="small"
-                  type="text"
-                  icon={<CopyOutlined />}
-                  onClick={handleCopyNumber}
-                  aria-label={t("CHECK_CERTIFICATE.COPY")}
-                />
-              </Tooltip>
-            </Flex>
-          </div>
-
-          {Array.isArray(organizers) && organizers.length > 0 && (
-            <div className={styles.field}>
-              <Typography.Text type="secondary" className={styles.fieldLabel}>
-                {t("CHECK_CERTIFICATE.ORGANIZERS")}
-              </Typography.Text>
-              <Typography.Text>{organizers.join(", ")}</Typography.Text>
-            </div>
-          )}
-
-          <Button
-            type="primary"
-            size="large"
-            icon={<DownloadOutlined />}
-            loading={isPdfLoading}
-            onClick={handleDownloadPdf}
-            className={styles.downloadButton}
-          >
-            {t("CHECK_CERTIFICATE.DOWNLOAD_PDF")}
-          </Button>
+        <div className={styles.field}>
+          <Typography.Text type="secondary" className={styles.fieldLabel}>
+            {t("CHECK_CERTIFICATE.NOMINATION")}
+          </Typography.Text>
+          <Typography.Text strong>{nomination_name}</Typography.Text>
         </div>
-      </Flex>
+
+        <div className={styles.field}>
+          <Typography.Text type="secondary" className={styles.fieldLabel}>
+            {t("CHECK_CERTIFICATE.EVENT")}
+          </Typography.Text>
+          <Typography.Text strong>{event_name}</Typography.Text>
+          {dateRange && (
+            <Typography.Text type="secondary">{dateRange}</Typography.Text>
+          )}
+        </div>
+
+        {participant_educational_institution && (
+          <div className={styles.field}>
+            <Typography.Text type="secondary" className={styles.fieldLabel}>
+              {t("CHECK_CERTIFICATE.EDUCATIONAL_INSTITUTION")}
+            </Typography.Text>
+            <Typography.Text>
+              {participant_educational_institution}
+            </Typography.Text>
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <Typography.Text type="secondary" className={styles.fieldLabel}>
+            {t("CHECK_CERTIFICATE.NUMBER")}
+          </Typography.Text>
+          <Flex align="center" gap="small">
+            <Typography.Text copyable={false} className={styles.number}>
+              {id}
+            </Typography.Text>
+            <Tooltip
+              title={
+                isCopied
+                  ? t("CHECK_CERTIFICATE.COPIED")
+                  : t("CHECK_CERTIFICATE.COPY")
+              }
+            >
+              <Button
+                size="small"
+                type="text"
+                icon={<CopyOutlined />}
+                onClick={handleCopyNumber}
+                aria-label={t("CHECK_CERTIFICATE.COPY")}
+              />
+            </Tooltip>
+          </Flex>
+        </div>
+
+        {Array.isArray(organizers) && organizers.length > 0 && (
+          <div className={styles.field}>
+            <Typography.Text type="secondary" className={styles.fieldLabel}>
+              {t("CHECK_CERTIFICATE.ORGANIZERS")}
+            </Typography.Text>
+            <Typography.Text>{organizers.join(", ")}</Typography.Text>
+          </div>
+        )}
+      </div>
     </Card>
   );
 }

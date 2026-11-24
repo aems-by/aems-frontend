@@ -69,8 +69,12 @@ function JudgmentEvents() {
             {t("EVENTS.EVENTS_CONTOL")}
           </Typography.Title>
         </Col>
-        <Col gap="middle" align="center">
-          <Flex justify="flex-end">
+        <Col
+          gap="middle"
+          align="center"
+          className="page-header-controls-col"
+        >
+          <Flex justify="flex-end" wrap className="page-header-controls">
             <SearchInput
               onChange={getEvents}
               placeholder={t("COMMON.SEARCH") + "..."}

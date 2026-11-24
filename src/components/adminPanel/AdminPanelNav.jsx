@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { Tooltip } from "antd";
+import { BarChartOutlined } from "@ant-design/icons";
 import { ROUTES, Roles } from "@/const";
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +38,9 @@ function AdminPanelNav({ role }) {
               <NavLink
                 to={ROUTES.ANALYTICS.PATH}
                 className="admin-panel__menu-link admin-panel__menu-link--analytics"
-              />
+              >
+                <BarChartOutlined />
+              </NavLink>
             </li>
           </Tooltip>
         )}

@@ -35,8 +35,10 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
   const [passwordToConfirm, setPasswordToConfirm] = useState();
   const [areTermsAccepted, setAreTermsAccepted] = useState(false);
   const [isPdConsentAccepted, setIsPdConsentAccepted] = useState(false);
-  // токен SmartCaptcha (проверяется на сервере при регистрации)
+  // токен Cloudflare Turnstile (проверяется на сервере при регистрации)
   const [captchaToken, setCaptchaToken] = useState("");
+  // одноразовый токен: после каждой попытки сбрасываем виджет
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [legalDoc, setLegalDoc] = useState(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -68,6 +70,9 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
       navigate(ROUTES.VERIFY_EMAIL.PATH);
     } catch {}
 
+    // токен капчи одноразовый — готовим виджет к повторной попытке
+    setCaptchaToken("");
+    setCaptchaResetKey((key) => key + 1);
     setLoading(false);
   };
 
@@ -119,7 +124,11 @@ function RegistrationModal({ isOpen, onOk, onCancel }) {
         <UserPhoneInput name="phone" />
         <UserOrganizationInput name="organization" />
         <FormItem>
-          <Captcha onSuccess={setCaptchaToken} />
+          <Captcha
+            action="register"
+            onSuccess={setCaptchaToken}
+            resetKey={captchaResetKey}
+          />
         </FormItem>
         <Space>
           <FormItem>

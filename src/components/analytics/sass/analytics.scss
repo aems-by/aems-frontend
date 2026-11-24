@@ -1,5 +1,5 @@
 .analytics-page {
-  width: calc(100vw - 128px);
+  width: 100%;
   max-width: 1200px;
   padding-bottom: 24px;
 
@@ -15,6 +15,131 @@
 
 .analytics-page__hint {
   margin-bottom: 16px;
+}
+
+// выбор периода (Segmented)
+.analytics-page__period {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+// блок «Сравнение по срокам» (antd Progress)
+.analytics-page__compare-card {
+  margin-top: 16px;
+  border-radius: 10px;
+}
+
+.analytics-page__compare-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.analytics-page__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.analytics-page__legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+
+  &--current {
+    background: #1677ff;
+  }
+
+  &--previous {
+    background: #b0b7c3;
+  }
+}
+
+.analytics-page__compare-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 575px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+}
+
+.analytics-page__compare-label {
+  flex: 0 0 190px;
+  font-size: 14px;
+
+  @media (max-width: 575px) {
+    flex: none;
+    font-weight: 600;
+  }
+}
+
+.analytics-page__compare-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.analytics-page__compare-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .ant-progress {
+    flex: 1;
+    min-width: 0;
+    margin-right: 0;
+  }
+}
+
+.analytics-page__compare-value {
+  flex: 0 0 44px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &--previous {
+    color: rgba(0, 0, 0, 0.45);
+    font-weight: 400;
+  }
+}
+
+// тёмная тема
+.dark-theme {
+  .analytics-page__legend-item {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .analytics-page__compare-row {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .analytics-page__compare-value--previous {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .analytics-page__legend-dot--previous {
+    background: #5a6478;
+  }
 }
 
 .analytics-page__card {

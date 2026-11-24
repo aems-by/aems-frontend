@@ -23,14 +23,7 @@ function MobileAdminPanelNav({ role }) {
             />
           </li>
         )}
-        {(role === Roles.ADMIN || role === Roles.JUDGE) && (
-          <li className="mobile-admin-panel__item">
-            <NavLink
-              to={ROUTES.ANALYTICS.PATH}
-              className="mobile-admin-panel__menu-link mobile-admin-panel__menu-link--analytics"
-            />
-          </li>
-        )}
+        {/* Аналитика на телефонах скрыта — раздел доступен на десктопе */}
         {(role === Roles.ADMIN ||
           role === Roles.SPECIALIST ||
           role === Roles.JUDGE) && (

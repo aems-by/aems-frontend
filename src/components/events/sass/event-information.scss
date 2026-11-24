@@ -64,3 +64,28 @@
 .ant-typography p {
   margin: 0;
 }
+
+// Модальное окно положения о проведении (PDF в iframe).
+// antd Modal рендерится в portal — стили глобальные, без вложенности.
+.regulation-frame-modal {
+  .ant-modal-body {
+    padding: 0;
+    height: 68vh;
+    min-height: 320px;
+    overflow: hidden;
+    border-radius: 0 0 8px 8px;
+    background: #f6f7f9;
+  }
+}
+
+.regulation-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f6f7f9;
+}
+
+.dark-theme .regulation-frame-modal .ant-modal-body {
+  background: #1f1f1f;
+}

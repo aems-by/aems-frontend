@@ -327,14 +327,14 @@ export const ModalType = { ADD: "add", EDIT: "edit" };
 export const timeMatchEventEmitter = new EventEmitter();
 export const tabsButtonEventEmitter = new EventEmitter();
 
-export const supportMail = "info@b-cloud.xyz";
+export const supportMail = "info@aems.by";
 
 // email, ожидающий ввода одноразового кода подтверждения (регистрация)
 export const PENDING_VERIFICATION_EMAIL_KEY = "pending_verification_email";
 
 // Локальные файлы (кладутся в championships-backend-dev/static/files/).
 // Пока файлов нет — ссылки будут отдавать 404.
-export const userGuide = "/backend/static/files/user_guide.pdf";
+export const userGuide = "/user_guide.pdf";
 export const cookiesPolicy = "/legal?tab=cookies";
 export const participantsTemplate = "/backend/static/files/participants_template.xlsx";
 
@@ -406,4 +406,5 @@ export const PHOTO_FILE_PATH = `/backend/static/images/events/`;
 // env
 export const API_URL = process.env.REACT_APP_API_URL;
 export const PUBLIC_KEY = process.env.REACT_APP_PUBLIC_KEY;
-export const CAPTCHA_TOKEN = process.env.REACT_APP_CAPTCHA_TOKEN;
+// Cloudflare Turnstile (sitekey публичный, секретный — на бэкенде в .env)
+export const TURNSTILE_SITEKEY = "0x4AAAAAAGMM29GzFoNazC0z";

@@ -1,8 +1,12 @@
 import React, { useEffect } from "react";
-import { notification, Space, Button, Typography, Flex } from "antd";
+import { notification, Space, Button, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { splitByCookies } from "@/utils";
 import { cookiesPolicy } from "@/const";
+
+// Ключ решения пользователя о файлах cookie: "true" / "false"
+export const COOKIE_CONSENT_KEY = "cookiesAccepted";
+export const COOKIE_CONSENT_EVENT = "cookiesConsentChanged";
 
 function CookiesNotification() {
   const [api, contextHolder] = notification.useNotification();
@@ -10,19 +14,27 @@ function CookiesNotification() {
   const cookiesMessageParts = splitByCookies(t("COMMON.COOKIES_MESSAGE"));
 
   useEffect(() => {
-    const hasAcceptedCookies = localStorage.getItem("cookiesAccepted");
+    // решение уже принималось — уведомление не показываем
+    if (localStorage.getItem(COOKIE_CONSENT_KEY) !== null) return;
 
-    if (hasAcceptedCookies) return;
-
-    const handleAccept = () => {
-      localStorage.setItem("cookiesAccepted", "true");
+    const saveDecision = (value) => {
+      localStorage.setItem(COOKIE_CONSENT_KEY, value);
+      window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
       api.destroy();
     };
 
+    // Кнопки «Принять» и «Отклонить» оформлены одинаково и отображаются
+    // одновременно — без «тёмных паттернов» (требование Национального
+    // центра защиты персональных данных Республики Беларусь)
     const btn = (
-      <Button type="primary" size="small" onClick={handleAccept}>
-        {t("COMMON.AGREE")}
-      </Button>
+      <Space>
+        <Button size="small" onClick={() => saveDecision("true")}>
+          {t("COMMON.COOKIE_ACCEPT")}
+        </Button>
+        <Button size="small" onClick={() => saveDecision("false")}>
+          {t("COMMON.DECLINE")}
+        </Button>
+      </Space>
     );
 
     api.info({

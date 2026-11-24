@@ -70,7 +70,12 @@ function AboutProgram() {
         className="user-support__breadcrumb"
       />
       <Flex justify="space-between" align="center" wrap gap={12}>
-        <Typography.Title level={2} style={{ marginBottom: 0 }}>
+        {/* marginTop: 0 — иначе antd добавляет 0.83em и заголовок
+            оказывается ниже кнопки «Авторизоваться» */}
+        <Typography.Title
+          level={2}
+          style={{ marginTop: 0, marginBottom: 0 }}
+        >
           {t("USER_SUPPORT.ABOUT_SITE")}
         </Typography.Title>
         {!user.data && (

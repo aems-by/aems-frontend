@@ -9,15 +9,9 @@ import "./sass/user-support.scss";
 const DOCUMENTS = [
   {
     key: "personal-data",
-    titleKey: "LEGAL.TAB_PERSONAL_DATA",
-    introKey: "LEGAL.PERSONAL_DATA_INTRO",
-    bodyKey: "LEGAL.PERSONAL_DATA",
-  },
-  {
-    key: "privacy",
-    titleKey: "LEGAL.TAB_PRIVACY",
-    introKey: "LEGAL.PRIVACY_POLICY_INTRO",
-    bodyKey: "LEGAL.PRIVACY_POLICY",
+    titleKey: "LEGAL.TAB_POLICY",
+    introKey: "LEGAL.POLICY_INTRO",
+    bodyKey: "LEGAL.POLICY",
   },
   {
     key: "cookies",
@@ -25,7 +19,22 @@ const DOCUMENTS = [
     introKey: "LEGAL.COOKIES_INTRO",
     bodyKey: "LEGAL.COOKIES",
   },
+  {
+    key: "agreement",
+    titleKey: "LEGAL.USER_AGREEMENT_TITLE",
+    introKey: "LEGAL.USER_AGREEMENT_INTRO",
+    bodyKey: "LEGAL.USER_AGREEMENT",
+  },
+  {
+    key: "consent",
+    titleKey: "LEGAL.PERSONAL_DATA_TITLE",
+    introKey: "LEGAL.PERSONAL_DATA_INTRO",
+    bodyKey: "LEGAL.PERSONAL_DATA",
+  },
 ];
+
+// Старые адреса вкладок (?tab=privacy и т.п.) не должны ломаться
+const LEGACY_TABS = { privacy: "personal-data" };
 
 // Страница «Правовые документы»: заголовок, вкладки с документами
 // и текст выбранного документа (красивая типографика — LegalText).
@@ -33,7 +42,7 @@ function LegalDocuments() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const tabParam = searchParams.get("tab");
+  const tabParam = LEGACY_TABS[searchParams.get("tab")] ?? searchParams.get("tab");
   const activeKey = DOCUMENTS.some((doc) => doc.key === tabParam)
     ? tabParam
     : DOCUMENTS[0].key;

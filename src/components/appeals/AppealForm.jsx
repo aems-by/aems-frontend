@@ -44,7 +44,13 @@ function AppealForm({
   const [isAgreeChecked, setIsAgreeChecked] = useState(false);
   const [events, setEvents] = useState([]);
 
-  const recipient = Form.useWatch("recipient", form);
+  // в модальном окне со страницы мероприятия поле получателя не рендерится
+  // (presetRecipient), и useWatch возвращает undefined — темы становились
+  // пустыми и Select показывал «No data»
+  const recipient =
+    Form.useWatch("recipient", form) ??
+    presetRecipient ??
+    APPEAL_RECIPIENTS.ADMIN;
   const topic = Form.useWatch("topic", form);
 
   const goBack = () => {
@@ -80,11 +86,14 @@ function AppealForm({
     setIsLoading(true);
     try {
       const isOtherTopic = topic === APPEAL_TOPIC_OTHER;
+      // в модальном окне поле получателя не рендерится — в values его нет
+      const recipientValue =
+        values.recipient ?? presetRecipient ?? APPEAL_RECIPIENTS.ADMIN;
       await appealApi.createAppeal({
-        recipient: values.recipient,
+        recipient: recipientValue,
         event_id:
-          values.recipient === APPEAL_RECIPIENTS.EVENT
-            ? presetEventId ?? values.event_id
+          recipientValue === APPEAL_RECIPIENTS.EVENT
+            ? presetEventId ?? values.event_id ?? null
             : null,
         topic: isOtherTopic ? values.custom_topic : t(topic),
         full_name: values.full_name,

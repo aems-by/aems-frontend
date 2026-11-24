@@ -1,5 +1,20 @@
 .dark-theme .ant-breadcrumb {
   margin-bottom: 18px;
+
+  // Длинные названия не должны выходить за экран:
+  // крошки переносятся по словам
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 4px;
+
+  li {
+    max-width: 100%;
+  }
+
+  .ant-breadcrumb-link {
+    word-break: break-word;
+  }
+
   li:last-child {
     color: $dark-blue;
   }

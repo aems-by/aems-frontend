@@ -21,9 +21,12 @@ export const userApi = {
   getJudges: () => {
     return fetchWithPagination(instance, `/user/judges`);
   },
-  // личная аналитика судьи (видит только свои метрики)
-  getMyAnalytics: () =>
-    instance.get(`/user/my_analytics`).then((response) => response.data),
+  // личная аналитика судьи (видит только свои метрики);
+  // period: all | year | month — окна для сравнения по срокам
+  getMyAnalytics: (period = "all") =>
+    instance
+      .get(`/user/my_analytics`, { params: { period } })
+      .then((response) => response.data),
   sendUserRegistrationNotice: (params) =>
     instance.post(`/system_notice/send_user_registration_notice`, null, {
       params,

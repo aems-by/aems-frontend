@@ -1,6 +1,9 @@
 import { Provider } from "react-redux";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Helmet } from "react-helmet";
+import { ConfigProvider } from "antd";
+import ru_RU from "antd/es/locale/ru_RU";
+import by_BY from "antd/es/locale/by_BY";
 import { useTranslation } from "react-i18next";
 import { store } from "@/store";
 import { ROUTER_ROUTES, Roles, SITE_URL } from "@/const";
@@ -44,10 +47,15 @@ import Layout from "./Layout";
 import ProtectedRoute from "./ProtectedRoute";
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  // Локаль antd по языку интерфейса: подпись «(optional)» у
+  // необязательных полей формы должна быть на русском/белорусском
+  const antdLocale = i18n.language?.startsWith("by") ? by_BY : ru_RU;
 
   return (
     <Provider store={store}>
+      <ConfigProvider locale={antdLocale}>
       <Helmet>
         <meta property="og:title" content="aems.by" />
         <meta
@@ -227,21 +235,46 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
+                  {/* Судейские подразделы — только админ/судья */}
                   <Route
                     path={ROUTER_ROUTES.JUDGMENT_GROUP_STAGE}
-                    element={<JudgmentGroupStage />}
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={[Roles.ADMIN, Roles.JUDGE]}
+                      >
+                        <JudgmentGroupStage />
+                      </ProtectedRoute>
+                    }
                   />
                   <Route
                     path={ROUTER_ROUTES.JUDGMENT_PLAYOFF_STAGE}
-                    element={<JudgmentPlayOff />}
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={[Roles.ADMIN, Roles.JUDGE]}
+                      >
+                        <JudgmentPlayOff />
+                      </ProtectedRoute>
+                    }
                   />
                   <Route
                     path={ROUTER_ROUTES.JUDGMENT_TIME_MATCHES}
-                    element={<TimeMatches />}
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={[Roles.ADMIN, Roles.JUDGE]}
+                      >
+                        <TimeMatches />
+                      </ProtectedRoute>
+                    }
                   />
                   <Route
                     path={ROUTER_ROUTES.JUDGMENT_CRITERIA}
-                    element={<Competencies />}
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={[Roles.ADMIN, Roles.JUDGE]}
+                      >
+                        <Competencies />
+                      </ProtectedRoute>
+                    }
                   />
                 </Route>
               </Route>
@@ -251,6 +284,7 @@ function App() {
       </Layout>
       <YandexMetrika />
       <CookiesNotification />
+      </ConfigProvider>
     </Provider>
   );
 }

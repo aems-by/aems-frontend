@@ -7,6 +7,7 @@ import {
   extendedDateFormat,
   NOMINATIONS,
   ROUTES,
+  Roles,
   APPEAL_RECIPIENTS,
   yaShareLink,
   API_URL,
@@ -46,6 +47,22 @@ function EventInformation() {
   const navigate = useNavigate();
   const user = useSelector(getUserSelector);
   const [isAppealOpen, setIsAppealOpen] = useState(false);
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+
+  // положение о проведении: PDF открывается в модальном окне (iframe)
+  const rulesUrl =
+    dataEvent.event_rules && dataEvent.event_rules !== "/"
+      ? `${API_URL}/${dataEvent.event_rules}`
+      : null;
+
+  // Доступ к судейским разделам (иконка «Итоги» ведёт именно туда)
+  const canJudge =
+    user?.data?.role === Roles.ADMIN || user?.data?.role === Roles.JUDGE;
+  // Регистрация участников доступна только авторизованным ролям
+  const canRegister =
+    user?.data?.role === Roles.ADMIN ||
+    user?.data?.role === Roles.JUDGE ||
+    user?.data?.role === Roles.SPECIALIST;
 
   const columns = [
     {
@@ -72,15 +89,16 @@ function EventInformation() {
     {
       title: t("COMMON.RESULTS"),
       key: "results",
-      render: (record) => (
-        <Space>
-          <Button
-            onClick={() => onResultsClick(record)}
-            type="text"
-            icon={<InfoCircleOutlined />}
-          />
-        </Space>
-      ),
+      render: (record) =>
+        canJudge ? (
+          <Space>
+            <Button
+              onClick={() => onResultsClick(record)}
+              type="text"
+              icon={<InfoCircleOutlined />}
+            />
+          </Space>
+        ) : null,
     },
   ];
 
@@ -194,6 +212,40 @@ function EventInformation() {
           onSuccess={() => setIsAppealOpen(false)}
         />
       </Modal>
+      {/* положение о проведении — PDF в модальном окне */}
+      <Modal
+        open={isRulesOpen}
+        title={t("EVENTS.EVENT_REGULATION")}
+        width="min(960px, 96vw)"
+        className="regulation-frame-modal"
+        destroyOnClose
+        onCancel={() => setIsRulesOpen(false)}
+        footer={[
+          <Button
+            key="new-tab"
+            icon={<LinkOutlined />}
+            disabled={!rulesUrl}
+            onClick={() => openPdf(dataEvent.event_rules)}
+          >
+            {t("EVENTS.OPEN_IN_NEW_TAB")}
+          </Button>,
+          <Button key="close" onClick={() => setIsRulesOpen(false)}>
+            {t("COMMON.CLOSE")}
+          </Button>,
+        ]}
+      >
+        {rulesUrl ? (
+          <iframe
+            className="regulation-frame"
+            src={rulesUrl}
+            title={t("EVENTS.EVENT_REGULATION")}
+          />
+        ) : (
+          <Typography.Text type="secondary">
+            {t("EVENTS.REGULATION_MISSING")}
+          </Typography.Text>
+        )}
+      </Modal>
       <Row className="events__event-information__flex-container">
         <Col xs={24} sm={24} md={24} lg={10}>
           <img
@@ -305,18 +357,22 @@ function EventInformation() {
           >
             <Col xs={24} sm={24} md={12}>
               {finishDate > now && startDate < now ? (
-                <Flex gap="small" align="center">
-                  <Button
-                    onClick={() =>
-                      navigate(ROUTES.EVENTS_REGISTRATION.PATH(dataEvent.id))
-                    }
-                    type="primary"
-                  >
-                    {t("EVENTS.PARTICIPANT_REGISTRATION")}
-                  </Button>
-                  {t("EVENTS.TIME_UNTIL_PREPOSITION")}{" "}
-                  {finishDate.format(extendedDateFormat)}
-                </Flex>
+                canRegister ? (
+                  <Flex gap="small" align="center">
+                    <Button
+                      onClick={() =>
+                        navigate(
+                          ROUTES.EVENTS_REGISTRATION.PATH(dataEvent.id)
+                        )
+                      }
+                      type="primary"
+                    >
+                      {t("EVENTS.PARTICIPANT_REGISTRATION")}
+                    </Button>
+                    {t("EVENTS.TIME_UNTIL_PREPOSITION")}{" "}
+                    {finishDate.format(extendedDateFormat)}
+                  </Flex>
+                ) : null
               ) : finishDate > now ? (
                 <Typography.Text>
                   {t("EVENTS.REGISTRATION_NOT_STARTED")}
@@ -364,7 +420,7 @@ function EventInformation() {
       >
         <Button
           type="primary"
-          onClick={() => openPdf(dataEvent.event_rules)}
+          onClick={() => setIsRulesOpen(true)}
         >
           {t("COMMON.REGULATION")}
         </Button>

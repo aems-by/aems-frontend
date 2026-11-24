@@ -88,8 +88,9 @@
       background-image: url("@/assets/img/judge.png");
     }
 
-    &--analytics::before {
-      background-image: url("@/assets/img/analytics.svg");
+    // Аналитика на телефонах скрыта — иконка не используется
+    &--analytics {
+      display: none;
     }
 
     &--add-participants::before {
@@ -117,12 +118,13 @@
 .dark-theme .mobile-admin-panel__menu-link--event::before,
 .dark-theme .mobile-admin-panel__menu-link--users::before,
 .dark-theme .mobile-admin-panel__menu-link--judgment::before,
-.dark-theme .mobile-admin-panel__menu-link--analytics::before,
 .dark-theme .mobile-admin-panel__menu-link--add-participants::before,
 .dark-theme .mobile-admin-panel__menu-link--settings::before,
 .dark-theme .mobile-admin-panel__menu-link--logout::before {
   filter: invert(1);
 }
+
+// Аналитика на телефонах скрыта (см. MobileAdminPanelNav)
 
 // Иконка обращений: белая версия в тёмной теме (без invert)
 .dark-theme .mobile-admin-panel__menu-link--appeals::before {

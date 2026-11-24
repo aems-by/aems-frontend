@@ -48,8 +48,13 @@ function Participants() {
             {t("COMMON.PARTICIPANT_MANAGEMENT")}
           </Typography.Title>
         </Col>
-        <Col className="custom-col">
-          <Flex gap="middle" align="center">
+        <Col className="custom-col page-header-controls-col">
+          <Flex
+            gap="middle"
+            align="center"
+            wrap
+            className="page-header-controls"
+          >
             <SearchInput
               onChange={findParticipant}
               placeholder={t("PARTICIPANTS.FIND") + "..."}

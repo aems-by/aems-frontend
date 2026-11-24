@@ -49,13 +49,13 @@ function UsersControl() {
             {t("COMMON.USER_MANAGEMENT")}
           </Typography.Title>
         </Col>
-        <Col>
-          <Flex gap="middle" align="center">
+        <Col className="page-header-controls-col">
+          <Flex gap="middle" align="center" wrap className="page-header-controls">
             <SearchInput
               onChange={findUser}
               placeholder={t("PARTICIPANTS.FIND") + "..."}
             />
-            <Flex gap="middle">
+            <Flex gap="middle" wrap>
               <Button
                 type="primary"
                 onClick={() => setIsAddUserModalOpen(true)}

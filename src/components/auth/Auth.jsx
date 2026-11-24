@@ -32,8 +32,10 @@ function Auth() {
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
   // вход запрещён с не-белорусского IP
   const [isIpBlocked, setIsIpBlocked] = useState(false);
-  // токен SmartCaptcha (проверяется на сервере)
+  // токен Cloudflare Turnstile (проверяется на сервере)
   const [captchaToken, setCaptchaToken] = useState("");
+  // одноразовый токен: после каждой попытки входа сбрасываем виджет
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const navigate = useNavigate();
 
@@ -89,6 +91,9 @@ function Auth() {
       }
     }
 
+    // токен капчи одноразовый — готовим виджет к повторной попытке
+    setCaptchaToken("");
+    setCaptchaResetKey((key) => key + 1);
     setIsFormLoading(false);
   };
 
@@ -150,7 +155,11 @@ function Auth() {
               <AuthPasswordInput value={password} onChange={setPassword} />
 
               <FormItem className="auth__body__form-item">
-                <Captcha onSuccess={setCaptchaToken} />
+                <Captcha
+                  action="login"
+                  onSuccess={setCaptchaToken}
+                  resetKey={captchaResetKey}
+                />
               </FormItem>
 
               <FormItem className="auth__body__form-item">

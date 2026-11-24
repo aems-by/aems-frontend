@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./translations/translations";
 import "@/sass/lightTheme/index.scss";
 import "@/sass/darkTheme/index.scss";
+import "@/sass/responsive.scss";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App />);
