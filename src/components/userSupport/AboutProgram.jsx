@@ -21,7 +21,7 @@ import { useSelector } from "react-redux";
 import { getUserSelector } from "@/store/users";
 import laptop from "@/assets/img/laptop.png";
 import { useTranslation } from "react-i18next";
-import { userGuide, ROUTES } from "@/const";
+import { ROUTES } from "@/const";
 
 import "./sass/user-support.scss";
 
@@ -101,13 +101,10 @@ function AboutProgram() {
               {" — "}
               {t("USER_SUPPORT.RESURS_IS")}
             </Typography.Paragraph>
-            <Button
-              type="primary"
-              icon={<BookOutlined />}
-              href={userGuide}
-              target="_blank"
-            >
-              {t("USER_SUPPORT.USER_GUIDE")}
+            {/* Руководство пользователя временно недоступно:
+                вместо ссылки показываем подпись-заглушку */}
+            <Button disabled icon={<BookOutlined />}>
+              {t("USER_SUPPORT.RESOURCE_UNAVAILABLE")}
             </Button>
           </Card>
         </Col>

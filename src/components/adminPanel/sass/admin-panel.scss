@@ -179,22 +179,9 @@ $transition: $timing ease all;
       background-image: url("@/assets/img/judge.png");
     }
 
-    // Иконка аналитики — из ant.design (BarChartOutlined), не картинка
-    &--analytics {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      color: #5a6478;
-
-      &::before {
-        content: none;
-      }
-
-      &:hover,
-      &.active {
-        color: #fff;
-      }
+    // Иконка аналитики — тёмный SVG-глиф в стиле остальных пунктов меню
+    &--analytics::before {
+      background-image: url("@/assets/img/analytics.svg");
     }
 
     &--add-participants::before {
@@ -264,15 +251,13 @@ $transition: $timing ease all;
 .dark-theme .admin-panel__menu-link--users::before,
 .dark-theme .admin-panel__menu-link--judgment::before,
 .dark-theme .admin-panel__menu-link--add-participants::before,
+.dark-theme .admin-panel__menu-link--analytics::before,
 .dark-theme .admin-panel__menu-link--settings::before,
 .dark-theme .admin-panel__menu-link--logout::before {
   filter: invert(1);
 }
 
-// Аналитика (иконка antd, текстовая): в тёмной теме светлая
-.dark-theme .admin-panel__menu-link--analytics:not(:hover):not(.active) {
-  color: #d9d9d9;
-}
+// Аналитика в тёмной теме: тот же инвертированный глиф, что и у остальных иконок
 
 // Иконка обращений: в тёмной теме используется белая версия
 // (без invert, чтобы не инвертировать в чёрный на синем фоне)
