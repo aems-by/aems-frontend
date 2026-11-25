@@ -77,18 +77,6 @@ function AdminPanelNav({ role }) {
           role === Roles.JUDGE ||
           role === Roles.SPECIALIST) && (
           <li className="admin-panel__item">
-            <Tooltip placement="right" title={t(ROUTES.APPEALS.TITLE)}>
-              <NavLink
-                to={ROUTES.APPEALS.PATH}
-                className="admin-panel__menu-link admin-panel__menu-link--my-appeals"
-              />
-            </Tooltip>
-          </li>
-        )}
-        {(role === Roles.ADMIN ||
-          role === Roles.JUDGE ||
-          role === Roles.SPECIALIST) && (
-          <li className="admin-panel__item">
             <Tooltip placement="right" title={t(ROUTES.USER_SETTINGS.TITLE)}>
               <NavLink
                 to={ROUTES.USER_SETTINGS.PATH}

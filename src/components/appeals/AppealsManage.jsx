@@ -235,9 +235,10 @@ function AppealsManage() {
           />
         </Space>
       </Flex>
-      <Typography.Text type="secondary">
+
+      <Typography.Paragraph type="secondary" style={{ marginBottom: 16 }}>
         {role === "admin" ? t("APPEALS.ADMIN_DESC") : t("APPEALS.JUDGE_DESC")}
-      </Typography.Text>
+      </Typography.Paragraph>
 
       <Divider />
 
@@ -322,9 +323,7 @@ function AppealsManage() {
                     <Typography.Text type="secondary">
                       {msg.sender_role === "admin"
                         ? t("APPEALS.ROLE_ADMIN")
-                        : msg.sender_role === "author"
-                          ? t("APPEALS.AUTHOR")
-                          : t("APPEALS.ROLE_JUDGE")}
+                        : t("APPEALS.ROLE_JUDGE")}
                       {msg.sender_name ? ` (${msg.sender_name})` : ""} ·{" "}
                       {dayjs(msg.created_at).format(Locale.dateTimeFormat)}
                     </Typography.Text>

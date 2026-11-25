@@ -103,7 +103,7 @@ export const ROUTES = {
   },
   LEGAL_DOCUMENTS: { TITLE: "LEGAL.PAGE_TITLE", PATH: "/legal" },
   FEEDBACK: { TITLE: "USER_SUPPORT.FEEDBACK", PATH: "/feedback" },
-  APPEALS: { TITLE: "APPEALS.MY_TITLE", PATH: "/appeals" },
+  APPEALS: { TITLE: "APPEALS.TITLE", PATH: "/appeals" },
   APPEALS_MANAGE: { TITLE: "APPEALS.MANAGE_TITLE", PATH: "/appeals/manage" },
   EVENTS: { TITLE: "EVENTS.EVENTS", PATH: "/events" },
   EVENTS_DESCRIPTION: {

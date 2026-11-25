@@ -28,7 +28,6 @@ import { changeDateFormat, getTranslation } from "@/utils";
 import noPhoto from "@/assets/img/participant.jpg";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
-import ParticipantModal from "./ParticipantModal";
 
 import "./sass/participants.scss";
 
@@ -51,7 +50,6 @@ function ParticipantInformation() {
   const [certificates, setCertificates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
   const user = useSelector(getUserSelector);
   const profileIsLoading = user.isLoading;
   const { participantID } = useParams();
@@ -93,11 +91,6 @@ function ParticipantInformation() {
     getCard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [participantID]);
-
-  const onEditSuccess = () => {
-    setIsEditOpen(false);
-    getCard();
-  };
 
   const copyLink = async () => {
     try {
@@ -207,26 +200,21 @@ function ParticipantInformation() {
             </Button>
           )}
           {isAuthorized && (
-            <>
-              <Button type="primary" onClick={() => setIsEditOpen(true)}>
-                {t("COMMON.EDIT")}
-              </Button>
-              <Dropdown
-                menu={{
-                  items: [
-                    {
-                      key: "copy",
-                      icon: <CopyOutlined />,
-                      label: t("PARTICIPANTS.COPY_LINK"),
-                      onClick: copyLink,
-                    },
-                  ],
-                }}
-                trigger={["click"]}
-              >
-                <Button icon={<MoreOutlined />} />
-              </Dropdown>
-            </>
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: "copy",
+                    icon: <CopyOutlined />,
+                    label: t("PARTICIPANTS.COPY_LINK"),
+                    onClick: copyLink,
+                  },
+                ],
+              }}
+              trigger={["click"]}
+            >
+              <Button icon={<MoreOutlined />} />
+            </Dropdown>
           )}
         </Space>
       </Flex>
@@ -364,18 +352,6 @@ function ParticipantInformation() {
           </Card>
         </Col>
       </Row>
-
-      {/* модалька монтируется только для авторизованных: гость получает
-          401 на запрос фото внутри модалки и глобальный тост об ошибке */}
-      {isAuthorized && (
-        <ParticipantModal
-          isOpen={isEditOpen}
-          data={participantData}
-          isEdit
-          onOk={onEditSuccess}
-          onCancel={() => setIsEditOpen(false)}
-        />
-      )}
     </>
   );
 }

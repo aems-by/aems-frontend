@@ -37,7 +37,6 @@
     margin: 0;
     color: #fff;
     flex: 1;
-    min-width: 0; // пункт не распирает нижнюю панель при большом количестве иконок
     display: flex;
     justify-content: center;
     align-items: center;
@@ -46,7 +45,6 @@
   &__menu-link {
     display: block;
     width: 50px;
-    max-width: 100%;
     height: 50px;
     margin: 0 auto;
     border-top: 10px solid transparent;
@@ -86,11 +84,6 @@
       background-image: url("@/assets/img/mail.svg");
     }
 
-    // «Мои обращения» — карточка-реплика (пункт обычного пользователя)
-    &--my-appeals::before {
-      background-image: url("@/assets/img/my-appeals.svg");
-    }
-
     &--judgment::before {
       background-image: url("@/assets/img/judge.png");
     }
@@ -127,7 +120,6 @@
 .dark-theme .mobile-admin-panel__menu-link--judgment::before,
 .dark-theme .mobile-admin-panel__menu-link--add-participants::before,
 .dark-theme .mobile-admin-panel__menu-link--settings::before,
-.dark-theme .mobile-admin-panel__menu-link--my-appeals::before,
 .dark-theme .mobile-admin-panel__menu-link--logout::before {
   filter: invert(1);
 }
