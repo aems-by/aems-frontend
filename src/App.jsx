@@ -31,6 +31,7 @@ import LegalDocument from "@/components/userSupport/LegalDocument";
 import LegalDocuments from "@/components/userSupport/LegalDocuments";
 import Feedback from "@/components/userSupport/Feedback";
 import AppealsManage from "@/components/appeals/AppealsManage";
+import MyAppeals from "@/components/appeals/MyAppeals";
 import UserSupport from "@/components/userSupport/UserSupport";
 import SettingsButton from "@/components/settingsButton/SettingsButton";
 import SocialLinkButton from "@/components/socialLink/SocialLinkButton";
@@ -175,6 +176,20 @@ function App() {
                       introKey="LEGAL.PERSONAL_DATA_INTRO"
                       bodyKey="LEGAL.PERSONAL_DATA"
                     />
+                  }
+                />
+                <Route
+                  path={ROUTER_ROUTES.APPEALS}
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={[
+                        Roles.ADMIN,
+                        Roles.JUDGE,
+                        Roles.SPECIALIST,
+                      ]}
+                    >
+                      <MyAppeals />
+                    </ProtectedRoute>
                   }
                 />
                 <Route

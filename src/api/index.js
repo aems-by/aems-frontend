@@ -22,8 +22,13 @@ export * from "./certificates";
 
 // /user/profile — проверка авторизации при загрузке (401 для гостя — норма);
 // get_certificate_by_id — 404 показывается локальным блоком на странице
-// проверки, глобальный тост только дублировал бы сообщение
-const excludedUrls = ["/user/profile", "get_certificate_by_id"];
+// проверки, глобальный тост только дублировал бы сообщение;
+// public_card — карточка участника рисует своё состояние «не найден»
+const excludedUrls = [
+  "/user/profile",
+  "get_certificate_by_id",
+  "public_card",
+];
 
 export const instance = axios.create({
   baseURL: `${API_URL}/api`,

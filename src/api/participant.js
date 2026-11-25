@@ -62,6 +62,12 @@ export const participantApi = {
       .get(`/participant/get_participant_stats`, { params: body })
       .then((res) => res.data);
   },
+  // публичная карточка участника (без авторизации; email — только для своих)
+  getPublicCard: (participantId) => {
+    return instance
+      .get(`/participant/public_card`, { params: { participant_id: participantId } })
+      .then((res) => res.data);
+  },
   getParticipantsWithInfo: async (eventID, nominationID, competitionType) => {
     const response = await instance.get(
       `/nomination_event/team_participants_of_nomination_event?related=true`,

@@ -34,3 +34,59 @@
 .custom-col {
   min-height: 52px;
 }
+
+// --- публичная карточка участника ---------------------------------------
+.participant-card {
+  &__header {
+    gap: 16px;
+  }
+
+  &__breadcrumb {
+    margin-bottom: 20px;
+  }
+
+  &__card {
+    border-radius: 10px;
+  }
+
+  &__card + &__card {
+    margin-top: 24px;
+  }
+
+  &__photo-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  &__photo {
+    width: 100%;
+    max-width: 260px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 10px;
+    background-color: #f0f2f5;
+  }
+
+  &__name {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    text-align: center;
+    word-break: break-word;
+  }
+
+  &__status {
+    margin-bottom: 16px;
+  }
+
+  &__info {
+    .ant-descriptions-item-label {
+      color: #6a778e;
+    }
+  }
+}
+
+.dark-theme .participant-card__photo {
+  background-color: #2a2f3a;
+}
+

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Button,
+  Divider,
   Drawer,
   Empty,
   Flex,
@@ -190,7 +191,7 @@ function AppealsManage() {
             openAppeal(appeal.id);
           }}
         >
-          {t("COMMON.SEE")}
+          {t("COMMON.GO")}
         </Button>
       ),
     },
@@ -237,8 +238,8 @@ function AppealsManage() {
       <Typography.Text type="secondary">
         {role === "admin" ? t("APPEALS.ADMIN_DESC") : t("APPEALS.JUDGE_DESC")}
       </Typography.Text>
-      <br />
-      <br />
+
+      <Divider />
 
       <Table
         className="appeals__table"
@@ -321,7 +322,9 @@ function AppealsManage() {
                     <Typography.Text type="secondary">
                       {msg.sender_role === "admin"
                         ? t("APPEALS.ROLE_ADMIN")
-                        : t("APPEALS.ROLE_JUDGE")}
+                        : msg.sender_role === "author"
+                          ? t("APPEALS.AUTHOR")
+                          : t("APPEALS.ROLE_JUDGE")}
                       {msg.sender_name ? ` (${msg.sender_name})` : ""} ·{" "}
                       {dayjs(msg.created_at).format(Locale.dateTimeFormat)}
                     </Typography.Text>

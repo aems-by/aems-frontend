@@ -55,6 +55,16 @@ function MobileAdminPanelNav({ role }) {
           role === Roles.SPECIALIST) && (
           <li className="mobile-admin-panel__item">
             <NavLink
+              to={ROUTES.APPEALS.PATH}
+              className="mobile-admin-panel__menu-link mobile-admin-panel__menu-link--my-appeals"
+            />
+          </li>
+        )}
+        {(role === Roles.ADMIN ||
+          role === Roles.JUDGE ||
+          role === Roles.SPECIALIST) && (
+          <li className="mobile-admin-panel__item">
+            <NavLink
               to={ROUTES.USER_SETTINGS.PATH}
               className="mobile-admin-panel__menu-link mobile-admin-panel__menu-link--settings"
             />

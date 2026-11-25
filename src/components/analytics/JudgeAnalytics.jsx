@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Card,
   Col,
+  Divider,
   Empty,
   Progress,
   Row,
@@ -166,6 +167,8 @@ function JudgeAnalytics() {
       <Typography.Paragraph type="secondary" className="analytics-page__hint">
         {t("ANALYTICS.HINT")}
       </Typography.Paragraph>
+
+      <Divider />
 
       <div className="analytics-page__period">
         <Typography.Text type="secondary">
