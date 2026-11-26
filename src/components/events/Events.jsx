@@ -64,7 +64,11 @@ function Events() {
   return (
     <>
       <Loader show={isLoading} />
-      <Row align="middle" justify={"space-between"}>
+      <Row
+        align="middle"
+        justify={"space-between"}
+        className="page-header-row"
+      >
         <Col xs={24} sm={24} md={14}>
           <Typography.Title level={2}>{t("EVENTS.EVENTS")}</Typography.Title>
         </Col>
@@ -94,7 +98,7 @@ function Events() {
           </Button>
         )}
       </Row>
-      <Flex vertical gap={500}>
+      <Flex vertical>
         <Flex vertical={isMobile || isTablet} gap="large">
           <Tabs items={tabsitems} className="events__tabs" />
           <Flex vertical={!isTablet} gap={10}>

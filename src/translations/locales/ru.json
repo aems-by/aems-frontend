@@ -288,7 +288,7 @@
     "SEARCH": "Введите ФИО участника",
     "FIND": "Поиск участника",
     "CONTACTS": "Контакты",
-    "KEY_INDICATORS": "Ключевые показатели",
+    "KEY_INDICATORS": "Сводные показатели",
     "ACTIVITY": "Активность",
     "CERTIFICATES": "Сертификаты",
     "NO_CERTIFICATES": "Сертификаты отсутствуют",
@@ -297,11 +297,12 @@
     "NOT_VERIFIED": "Участник не подтверждён",
     "IND_PARTICIPATIONS": "Участий",
     "IND_EVENTS": "Мероприятий",
-    "IND_NOMINATIONS": "Номинаций",
+    "IND_NOMINATIONS": "Компетенций",
     "IND_CERTIFICATES": "Сертификатов",
     "PARTICIPANT_NOT_FOUND": "Участник не найден",
     "COPY_LINK": "Скопировать ссылку",
-    "LINK_COPIED": "Ссылка скопирована"
+    "LINK_COPIED": "Ссылка скопирована",
+    "DOWNLOAD_CERTIFICATE": "Скачать сертификат"
   },
   "USER_SETTINGS": {
     "USER_SETTINGS": "Настройки пользователя",

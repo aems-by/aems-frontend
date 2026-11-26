@@ -109,7 +109,7 @@ function EventsRegistration() {
   return (
     <>
       <Loader show={isLoading} />
-      <Row align="bottom">
+      <Row align="bottom" className="page-header-row">
         <Col>
           <Typography.Title level={2}>
             {t("EVENTS.PARTICIPANT_REGISTRATION")}

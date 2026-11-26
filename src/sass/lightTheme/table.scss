@@ -19,6 +19,13 @@
     color: #fff;
   }
 
+  // колонка с пустым заголовком (например, с кнопкой действия)
+  // рендерится antd как <td> — красим её в цвет шапки, как <th>
+  .ant-table-thead > tr > td {
+    background-color: $dark-blue;
+    color: #fff;
+  }
+
   .ant-table-thead {
     tr {
       th {

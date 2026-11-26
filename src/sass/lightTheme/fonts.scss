@@ -6,6 +6,12 @@
   margin-top: 0;
   margin-bottom: 24px;
   background: #b8babe;
+
+  // на телефоне шапка переносится в столбик и ложится вплотную к Divider —
+  // добавляем зазор сверху (см. responsive.scss, .page-header-row)
+  @media (max-width: 767px) {
+    margin-top: 16px;
+  }
 }
 
 h1.ant-typography,

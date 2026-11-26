@@ -39,7 +39,7 @@ function FeedbackFile({ name, onChange: onChangeBase }) {
           <Button icon={<UploadOutlined />}>{t("COMMON.UPLOAD")}</Button>
         </Upload>
       </Flex>
-      <Typography.Text type="secondary">
+      <Typography.Text type="secondary" className="feedback-file__hint">
         {t("COMMON.MAX_SIZE")} - {MAX_FILE_SIZE} {t("COMMON.MEGABYTES")}
       </Typography.Text>
     </FormItem>

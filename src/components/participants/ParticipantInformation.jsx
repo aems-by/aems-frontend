@@ -13,17 +13,21 @@ import {
   Space,
   Statistic,
   Table,
-  Tag,
   Typography,
   message,
 } from "antd";
-import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
+import {
+  CheckCircleOutlined,
+  CopyOutlined,
+  DownloadOutlined,
+  MoreOutlined,
+} from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserSelector } from "@/store/users";
 import { ROUTES, API_URL, Locale, tableLocale } from "@/const";
-import { participantApi } from "@/api";
+import { participantApi, certificateApi } from "@/api";
 import { changeDateFormat, getTranslation } from "@/utils";
 import noPhoto from "@/assets/img/participant.jpg";
 import { useTranslation } from "react-i18next";
@@ -101,6 +105,22 @@ function ParticipantInformation() {
     }
   };
 
+  const downloadCertificate = async (certificateId) => {
+    try {
+      const blob = await certificateApi.getCertificatePdfById(certificateId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `certificate_${certificateId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      message.error(t("TOURNAMENTS.COULDNT_DOWNLOAD_FILE"));
+    }
+  };
+
   if (isLoading || profileIsLoading) {
     return <Loader show />;
   }
@@ -113,11 +133,8 @@ function ParticipantInformation() {
         </Typography.Title>
         <Divider />
         <Empty description={t("PARTICIPANTS.PARTICIPANT_NOT_FOUND")}>
-          <Button
-            type="primary"
-            onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
-          >
-            {t("COMMON.TO_MAIN")}
+          <Button type="primary" onClick={() => navigate(ROUTES.EVENTS.PATH)}>
+            {t("EVENTS.EVENTS")}
           </Button>
         </Empty>
       </>
@@ -179,6 +196,20 @@ function ParticipantInformation() {
       render: (date) =>
         date ? dayjs(date).format(Locale.dateFormat || "DD.MM.YYYY") : "—",
     },
+    {
+      title: "",
+      key: "download",
+      width: 60,
+      align: "center",
+      render: (_, certificate) => (
+        <Button
+          type="text"
+          icon={<DownloadOutlined />}
+          title={t("PARTICIPANTS.DOWNLOAD_CERTIFICATE")}
+          onClick={() => downloadCertificate(certificate.id)}
+        />
+      ),
+    },
   ];
 
   return (
@@ -195,8 +226,8 @@ function ParticipantInformation() {
         </Typography.Title>
         <Space>
           {!isAuthorized && (
-            <Button onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}>
-              {t("COMMON.TO_MAIN")}
+            <Button onClick={() => navigate(ROUTES.EVENTS.PATH)}>
+              {t("EVENTS.EVENTS")}
             </Button>
           )}
           {isAuthorized && (
@@ -238,15 +269,13 @@ function ParticipantInformation() {
               />
             </div>
             <Typography.Title level={4} className="participant-card__name">
+              {participantData.is_verified && (
+                <CheckCircleOutlined
+                  style={{ color: "#52c41a", marginRight: 8 }}
+                />
+              )}
               {fullName}
             </Typography.Title>
-            <Flex justify="center" className="participant-card__status">
-              <Tag color={participantData.is_verified ? "green" : "default"}>
-                {participantData.is_verified
-                  ? t("PARTICIPANTS.VERIFIED")
-                  : t("PARTICIPANTS.NOT_VERIFIED")}
-              </Tag>
-            </Flex>
 
             <Descriptions
               column={1}
@@ -278,7 +307,9 @@ function ParticipantInformation() {
               )}
             </Descriptions>
           </Card>
+        </Col>
 
+        <Col xs={24} md={16}>
           <Card
             title={t("PARTICIPANTS.KEY_INDICATORS")}
             className="participant-card__card"
@@ -311,8 +342,10 @@ function ParticipantInformation() {
             </Row>
           </Card>
         </Col>
+      </Row>
 
-        <Col xs={24} md={16}>
+      <Row gutter={[24, 24]}>
+        <Col xs={24}>
           <Card title={t("PARTICIPANTS.ACTIVITY")} className="participant-card__card">
             <Table
               rowKey={(item, index) =>

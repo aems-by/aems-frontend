@@ -42,7 +42,7 @@ function Participants() {
   return (
     <>
       <Loader show={isLoading} />
-      <Row align="bottom" justify="space-between">
+      <Row align="bottom" justify="space-between" className="page-header-row">
         <Col>
           <Typography.Title level={2}>
             {t("COMMON.PARTICIPANT_MANAGEMENT")}

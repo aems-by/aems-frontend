@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getUsers, getUsersByName, getUsersSelector } from "@/store/users";
 import Loader from "@/components/loader/Loader";
 import { ModalType } from "@/const";
-import { Button, Flex, Typography, Row, Col } from "antd";
+import { Button, Divider, Flex, Typography, Row, Col } from "antd";
 import SearchInput from "@/modules/search/SearchInput";
 import { useTranslation } from "react-i18next";
 import UserModal from "./UserModal";
@@ -43,7 +43,7 @@ function UsersControl() {
   return (
     <>
       <Loader show={isLoading} />
-      <Row align="middle" justify="space-between">
+      <Row align="middle" justify="space-between" className="page-header-row">
         <Col>
           <Typography.Title level={2}>
             {t("COMMON.USER_MANAGEMENT")}
@@ -72,6 +72,7 @@ function UsersControl() {
           </Flex>
         </Col>
       </Row>
+      <Divider />
       <UsersTable />
       <UserModal
         type={ModalType.ADD}

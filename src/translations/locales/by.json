@@ -282,7 +282,7 @@
     "SEARCH": "Увядзіце Прозвішча, імя, імя па бацьку",
     "FIND": "Пошук удзельніка",
     "CONTACTS": "Кантакты",
-    "KEY_INDICATORS": "Ключавыя паказчыкі",
+    "KEY_INDICATORS": "Зводныя паказчыкі",
     "ACTIVITY": "Актыўнасць",
     "CERTIFICATES": "Сэртыфікаты",
     "NO_CERTIFICATES": "Сэртыфікаты адсутнічаюць",
@@ -291,11 +291,12 @@
     "NOT_VERIFIED": "Удзельнік не пацверджаны",
     "IND_PARTICIPATIONS": "Удзелаў",
     "IND_EVENTS": "Мерапрыемстваў",
-    "IND_NOMINATIONS": "Намінацый",
+    "IND_NOMINATIONS": "Кампетэнцый",
     "IND_CERTIFICATES": "Сэртыфікатаў",
     "PARTICIPANT_NOT_FOUND": "Удзельнік не знойдзены",
     "COPY_LINK": "Скапіяваць спасылку",
-    "LINK_COPIED": "Спасылка скапіявана"
+    "LINK_COPIED": "Спасылка скапіявана",
+    "DOWNLOAD_CERTIFICATE": "Спампаваць сертыфікат"
   },
   "USER_SETTINGS": {
     "USER_SETTINGS": "Налады карыстальніка",

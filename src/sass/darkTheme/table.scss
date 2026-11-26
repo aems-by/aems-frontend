@@ -13,6 +13,13 @@
       color: #fff;
       border: none;
     }
+
+    // колонка с пустым заголовком (кнопка действия) antd рендерит как <td>
+    & > td {
+      background-color: $dark-blue;
+      color: #fff;
+      border: none;
+    }
   }
 
   .ant-table-tbody {

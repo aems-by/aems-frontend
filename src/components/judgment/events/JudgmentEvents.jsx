@@ -63,7 +63,11 @@ function JudgmentEvents() {
   return (
     <>
       <Loader show={isLoading} />
-      <Row align="bottom" justify="space-between">
+      <Row
+        align="bottom"
+        justify="space-between"
+        className="page-header-row"
+      >
         <Col xs={24} sm={24} md={14}>
           <Typography.Title level={2}>
             {t("EVENTS.EVENTS_CONTOL")}
@@ -74,7 +78,12 @@ function JudgmentEvents() {
           align="center"
           className="page-header-controls-col"
         >
-          <Flex justify="flex-end" wrap className="page-header-controls">
+          <Flex
+            justify="flex-end"
+            wrap
+            gap="middle"
+            className="page-header-controls"
+          >
             <SearchInput
               onChange={getEvents}
               placeholder={t("COMMON.SEARCH") + "..."}

@@ -69,7 +69,13 @@ function AboutProgram() {
         items={breadcrumbItems}
         className="user-support__breadcrumb"
       />
-      <Flex justify="space-between" align="center" wrap gap={12}>
+      <Flex
+        justify="space-between"
+        align="center"
+        wrap
+        gap={12}
+        className="user-support__header"
+      >
         {/* marginTop: 0 — иначе antd добавляет 0.83em и заголовок
             оказывается ниже кнопки «Авторизоваться» */}
         <Typography.Title

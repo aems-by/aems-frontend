@@ -78,7 +78,13 @@ function Feedback() {
         items={breadcrumbItems}
         className="user-support__breadcrumb"
       />
-      <Flex justify="space-between" align="center" wrap gap={12}>
+      <Flex
+        justify="space-between"
+        align="center"
+        wrap
+        gap={12}
+        className="user-support__header"
+      >
         <Typography.Title level={2} style={{ marginBottom: 0 }}>
           {t("USER_SUPPORT.FEEDBACK")}
         </Typography.Title>
