@@ -13,6 +13,7 @@ import FormItem from "antd/es/form/FormItem";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import UserPasswordModal from "./UserPasswordChange";
+import WebauthnKeys from "./WebauthnKeys";
 
 import "./sass/user-settings.scss";
 
@@ -122,6 +123,11 @@ function UsersSettings() {
           </Button>
         </FormItem>
       </Form>
+
+      <Divider />
+
+      <WebauthnKeys />
+
       <UserPasswordModal
         isOpen={isUserPasswordModalOpen}
         onOk={() => setIsUserPasswordModalOpen(false)}

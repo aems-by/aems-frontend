@@ -126,7 +126,21 @@ export const ERRORS = {
   "captcha required": "ERRORS.CAPTCHA_REQUIRED",
   "captcha verification failed": "ERRORS.CAPTCHA_FAILED",
 
+  // вход по ключу (WebAuthn / passkey)
+  "webauthn not available": "ERRORS.WEBAUTHN_NOT_AVAILABLE",
+  "webauthn verification failed": "ERRORS.WEBAUTHN_VERIFICATION_FAILED",
+  "webauthn challenge expired": "ERRORS.WEBAUTHN_CHALLENGE_EXPIRED",
+  "webauthn credential already registered":
+    "ERRORS.WEBAUTHN_CREDENTIAL_ALREADY_REGISTERED",
+  "webauthn credential not found": "ERRORS.WEBAUTHN_CREDENTIAL_NOT_FOUND",
+  "webauthn too many credentials": "ERRORS.WEBAUTHN_TOO_MANY_CREDENTIALS",
+
   getError(errorKey) {
-    return i18n.t(this[errorKey]) || i18n.t("MESSAGES.ERROR");
+    // всегда возвращаем строку: неизвестный ключ или неожиданный формат
+    // перевода не должны ломать рендер (Alert / message)
+    const message = this[errorKey] ? i18n.t(this[errorKey]) : "";
+    return typeof message === "string" && message
+      ? message
+      : i18n.t("MESSAGES.ERROR");
   },
 };

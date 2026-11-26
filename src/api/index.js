@@ -19,15 +19,18 @@ export * from "./appeal";
 export * from "./organizers";
 export * from "./notification";
 export * from "./certificates";
+export * from "./webauthn";
 
 // /user/profile — проверка авторизации при загрузке (401 для гостя — норма);
 // get_certificate_by_id — 404 показывается локальным блоком на странице
 // проверки, глобальный тост только дублировал бы сообщение;
-// public_card — карточка участника рисует своё состояние «не найден»
+// public_card — карточка участника рисует своё состояние «не найден»;
+// webauthn/login — вход по ключу рисует локальный Alert на странице входа
 const excludedUrls = [
   "/user/profile",
   "get_certificate_by_id",
   "public_card",
+  "webauthn/login",
 ];
 
 export const instance = axios.create({

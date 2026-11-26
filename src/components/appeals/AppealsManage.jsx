@@ -180,7 +180,7 @@ function AppealsManage() {
         new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
     },
     {
-      title: "",
+      title: t("COMMON.ACTIONS"),
       key: "actions",
       width: 100,
       render: (_, appeal) => (
@@ -211,7 +211,7 @@ function AppealsManage() {
         className="appeals__header"
         wrap
       >
-        <Typography.Title level={2} style={{ marginBottom: 0 }}>
+        <Typography.Title level={2} style={{ marginBottom: 0, marginTop: 0 }}>
           {t("APPEALS.MANAGE_TITLE")}
         </Typography.Title>
         <Space>

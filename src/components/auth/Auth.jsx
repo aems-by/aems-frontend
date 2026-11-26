@@ -1,6 +1,6 @@
 import "./sass/auth.scss";
 import { Form, message, Button, Typography, Flex, Alert } from "antd";
-import { GlobalOutlined } from "@ant-design/icons";
+import { GlobalOutlined, ScanOutlined } from "@ant-design/icons";
 import FormItem from "antd/es/form/FormItem";
 import { useEffect, useState } from "react";
 import logo from "@/assets/img/logo-white.png";
@@ -14,8 +14,15 @@ import {
   SITE_URL,
   PENDING_VERIFICATION_EMAIL_KEY,
 } from "@/const";
-import { userApi, authApi } from "@/api";
+import { userApi, authApi, webauthnApi } from "@/api";
+import { ERRORS } from "@/errors";
 import { getEncryptedPassword } from "@/utils";
+import {
+  isWebauthnSupported,
+  decodeRequestOptions,
+  encodeAssertionCredential,
+  isWebauthnCancelError,
+} from "@/utils/webauthn";
 import { useTranslation } from "react-i18next";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 import RegistrationModal from "@/components/auth/RegistrationModal";
@@ -36,6 +43,10 @@ function Auth() {
   const [captchaToken, setCaptchaToken] = useState("");
   // одноразовый токен: после каждой попытки входа сбрасываем виджет
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  // вход по ключу (Face ID / passkey)
+  const [isKeyLoading, setIsKeyLoading] = useState(false);
+  const [keyError, setKeyError] = useState("");
+  const [isKeySupported] = useState(() => isWebauthnSupported());
 
   const navigate = useNavigate();
 
@@ -99,6 +110,60 @@ function Auth() {
 
   const onFinish = () => {
     setIsFormLoading(false);
+  };
+
+  // Вход по ключу устройства (Face ID / Touch ID / passkey) — почта не
+  // нужна: с пустой почтой уходит usernameless-запрос, браузер сам
+  // покажет все ключи домена, сервер найдёт аккаунт по ключу.
+  const handleKeyLogin = async () => {
+    setKeyError("");
+    // если почта введена — браузер покажет только ключи этого аккаунта
+    const trimmedEmail = (email || "").trim().toLowerCase();
+
+    setIsKeyLoading(true);
+    try {
+      const { data } = await webauthnApi.loginOptions(trimmedEmail);
+      const credential = await navigator.credentials.get({
+        publicKey: decodeRequestOptions(data.publicKey),
+      });
+
+      await webauthnApi.loginVerify({
+        email: trimmedEmail,
+        response: encodeAssertionCredential(credential),
+      });
+
+      navigate(ROUTES.EVENTS.PATH);
+    } catch (error) {
+      // пользователь сам закрыл системный диалог — не показываем ошибку
+      if (isWebauthnCancelError(error)) {
+        setIsKeyLoading(false);
+        return;
+      }
+
+      const detail = error?.response?.data?.detail;
+      const errorKey = detail?.error;
+
+      if (errorKey === "email not verified") {
+        // при usernameless-входе почта приходит в ответе сервера —
+        // она нужна для страницы ввода кода подтверждения
+        const pendingEmail = detail?.email || trimmedEmail;
+        if (pendingEmail) {
+          localStorage.setItem(PENDING_VERIFICATION_EMAIL_KEY, pendingEmail);
+          navigate(ROUTES.VERIFY_EMAIL.PATH);
+          setIsKeyLoading(false);
+          return;
+        }
+        setKeyError(ERRORS.getError("email not verified"));
+      } else if (!errorKey) {
+        // браузер не смог получить ключ (отмена, несовпадение origin и т.п.)
+        setKeyError(t("ERRORS.WEBAUTHN_VERIFICATION_FAILED"));
+      } else if (errorKey === "webauthn not available") {
+        setKeyError(t("ERRORS.WEBAUTHN_NOT_AVAILABLE"));
+      } else {
+        setKeyError(ERRORS.getError(errorKey));
+      }
+    }
+    setIsKeyLoading(false);
   };
 
   const onFinishFailed = () => {
@@ -180,6 +245,38 @@ function Auth() {
                   {t("COMMON.LOGIN_AS_GUEST")}
                 </Button>
               </FormItem>
+
+              {isKeySupported && (
+                <>
+                  <div className="auth__divider">
+                    <span>{t("COMMON.OR")}</span>
+                  </div>
+
+                  {keyError && (
+                    <Alert
+                      type="error"
+                      showIcon
+                      message={keyError}
+                      style={{ marginBottom: 16, width: "100%" }}
+                    />
+                  )}
+
+                  <FormItem className="auth__body__form-item">
+                    <Button
+                      type="default"
+                      icon={<ScanOutlined style={{ fontSize: 18 }} />}
+                      loading={isKeyLoading}
+                      onClick={handleKeyLogin}
+                      className="auth__key-button"
+                    >
+                      {t("COMMON.LOGIN_BY_KEY")}
+                    </Button>
+                    <Typography.Text className="auth__key-hint">
+                      {t("COMMON.LOGIN_BY_KEY_HINT")}
+                    </Typography.Text>
+                  </FormItem>
+                </>
+              )}
               <FormItem className="auth__body__form-item">
                 <Flex justify="space-around">
                   <Typography.Text

@@ -24,6 +24,12 @@
     .ant-table-tbody > tr:hover > td {
       background-color: rgba(54, 121, 255, 0.05);
     }
+
+    // нумерация страниц — по центру
+    .ant-pagination {
+      display: flex;
+      justify-content: center;
+    }
   }
 
   &__detail {

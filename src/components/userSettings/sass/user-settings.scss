@@ -1,3 +1,6 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
 .user-settings {
   &__password-change-modal {
     top: 20;
@@ -20,4 +23,81 @@
 // antd FormItem даёт отступ только снизу. Фиксируем зазор сверху.
 .save-button {
   margin-top: 16px;
+}
+
+// Блок ключей устройства (Face ID / passkey) в настройках аккаунта
+.webauthn-keys {
+  margin-bottom: 24px;
+
+  &__title {
+    margin-bottom: 4px !important;
+  }
+
+  &__description {
+    margin-bottom: 16px !important;
+    color: #8c8c8c;
+    font-size: 13px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 16px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 10px 14px;
+
+    background-color: #fafafa;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+  }
+
+  &__item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__item-icon {
+    color: $dark-blue;
+    font-size: 20px;
+  }
+
+  &__item-name {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__item-date {
+    color: #8c8c8c;
+    font-size: 12px;
+  }
+
+  &__add-button {
+    @media (max-width: 767px) {
+      width: 100%;
+    }
+  }
+}
+
+.dark-theme .webauthn-keys {
+  &__item {
+    background-color: $darkest-gray;
+    border-color: $dark-gray;
+  }
+
+  &__description,
+  &__item-date {
+    color: $light-gray;
+  }
 }

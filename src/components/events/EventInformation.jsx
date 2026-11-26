@@ -180,8 +180,9 @@ function EventInformation() {
   return (
     <div className="events__event-information__container">
       <Loader show={isLoading} />
+      <Breadcrumb items={items} className="events__event-information__breadcrumbs" />
       <Flex justify="space-between" align="center" wrap gap={12}>
-        <Typography.Title level={2} style={{ marginBottom: 0 }}>
+        <Typography.Title level={2} style={{ marginBottom: 0, marginTop: 0 }}>
           {t("EVENTS.INFO_ABOUT_EVENT")}
         </Typography.Title>
         <Space>
@@ -196,7 +197,6 @@ function EventInformation() {
         </Space>
       </Flex>
       <Divider />
-      <Breadcrumb items={items} />
       <Modal
         open={isAppealOpen}
         title={t("APPEALS.CONTACT_ORGANIZERS")}

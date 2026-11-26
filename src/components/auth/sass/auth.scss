@@ -12,10 +12,16 @@
   display: flex;
 
   justify-content: center;
-  align-items: center;
 
   width: 100%;
   height: 100%;
+
+  // при появлении ошибки карточка становится выше вьюпорта: без
+  // прокрутки её верх (логотип) обрезался и «падал». overflow + margin
+  // auto центрирует при свободном месте и не обрезает при переполнении
+  overflow-y: auto;
+
+  padding: 24px 16px;
 
   background-image: url("@/assets/img/auth-background.png");
   background-repeat: no-repeat;
@@ -24,6 +30,9 @@
 
   &__container {
     width: 400px;
+    max-width: 100%;
+    margin: auto;
+
     background-color: #fff;
 
     border-radius: 20px;
@@ -89,5 +98,65 @@
   &__guest-button {
     width: 100%;
     margin-top: 14px;
+  }
+
+  // разделитель «или» перед кнопкой входа по ключу
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    margin: 4px 0 16px;
+
+    color: #8c8c8c;
+    font-size: 13px;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: #e5e5e5;
+    }
+  }
+
+  .dark-theme &__divider {
+    color: $light-gray;
+
+    &::before,
+    &::after {
+      background-color: $dark-gray;
+    }
+  }
+
+  // кнопка входа по ключу устройства (Face ID / passkey)
+  &__key-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    height: 44px;
+    font-size: 15px;
+
+    svg {
+      flex: none;
+    }
+  }
+
+  &__key-hint {
+    display: block;
+
+    margin-top: 10px;
+
+    color: #8c8c8c;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .dark-theme &__key-hint {
+    color: $light-gray;
   }
 }
