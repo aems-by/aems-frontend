@@ -31,7 +31,8 @@ function AdminPanelNav({ role }) {
             </li>
           </Tooltip>
         )}
-        {(role === Roles.ADMIN || role === Roles.JUDGE) && (
+        {/* Аналитика скрыта из навигации — раздел доступен по адресу /analytics */}
+        {(role === Roles.ADMIN || role === Roles.JUDGE) && false && (
           <Tooltip placement="right" title={t(ROUTES.ANALYTICS.TITLE)}>
             <li className="admin-panel__item">
               <NavLink

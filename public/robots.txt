@@ -1,0 +1,21 @@
+# aems.by — Автоматизированная система управления мероприятиями
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /logout
+Disallow: /reset_password
+Disallow: /verify-email
+Disallow: /pending-approval
+Disallow: /settings
+Disallow: /users
+Disallow: /judgment
+Disallow: /analytics
+Disallow: /appeals
+Disallow: /participants/
+Disallow: /401
+Disallow: /403
+
+# Яндекс: не индексировать адреса с параметрами кампаний
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid
+
+Sitemap: https://aems.by/sitemap.xml
