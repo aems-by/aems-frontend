@@ -56,6 +56,7 @@
   &__photo-wrap {
     display: flex;
     justify-content: center;
+    flex: 0 0 auto;
   }
 
   &__photo {
@@ -68,10 +69,29 @@
     background-color: #f0f2f5;
   }
 
+  // блок информации: фото слева, данные справа
+  &__info-row {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    @media (max-width: 575px) {
+      .participant-card__photo-wrap {
+        width: 100%;
+      }
+    }
+  }
+
+  &__info-body {
+    flex: 1;
+    min-width: 260px;
+  }
+
   &__name {
-    margin-top: 16px;
+    margin-top: 0;
     margin-bottom: 8px;
-    text-align: center;
+    text-align: left;
     word-break: break-word;
   }
 

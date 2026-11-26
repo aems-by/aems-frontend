@@ -255,85 +255,96 @@ function ParticipantInformation() {
       )}
 
       <Row gutter={[24, 24]}>
-        <Col xs={24} md={8}>
-          <Card className="participant-card__card">
-            <div className="participant-card__photo-wrap">
-              <img
-                src={
-                  participantData.photo_path
-                    ? `${API_URL}/${participantData.photo_path}`
-                    : noPhoto
-                }
-                alt={fullName}
-                className="participant-card__photo"
-              />
-            </div>
-            <Typography.Title level={4} className="participant-card__name">
-              {participantData.is_verified && (
-                <CheckCircleOutlined
-                  style={{ color: "#52c41a", marginRight: 8 }}
+        {/* 1. Блок информации */}
+        <Col xs={24}>
+          <Card
+            title={t("PARTICIPANTS.INFO")}
+            className="participant-card__card"
+          >
+            <div className="participant-card__info-row">
+              <div className="participant-card__photo-wrap">
+                <img
+                  src={
+                    participantData.photo_path
+                      ? `${API_URL}/${participantData.photo_path}`
+                      : noPhoto
+                  }
+                  alt={fullName}
+                  className="participant-card__photo"
                 />
-              )}
-              {fullName}
-            </Typography.Title>
+              </div>
+              <div className="participant-card__info-body">
+                <Typography.Title level={4} className="participant-card__name">
+                  {participantData.is_verified && (
+                    <CheckCircleOutlined
+                      style={{ color: "#52c41a", marginRight: 8 }}
+                    />
+                  )}
+                  {fullName}
+                </Typography.Title>
 
-            <Descriptions
-              column={1}
-              size="small"
-              layout="vertical"
-              className="participant-card__info"
-            >
-              {email && (
-                <Descriptions.Item label={t("COMMON.EMAIL")}>
-                  <Typography.Link href={`mailto:${email}`}>
-                    {email}
-                  </Typography.Link>
-                </Descriptions.Item>
-              )}
-              {participantData.birth_date && (
-                <Descriptions.Item label={t("COMMON.BIRTHDAY")}>
-                  {changeDateFormat(participantData.birth_date)}
-                </Descriptions.Item>
-              )}
-              {participantData.region && (
-                <Descriptions.Item label={t("COMMON.REGION")}>
-                  {participantData.region}
-                </Descriptions.Item>
-              )}
-              {educationalInstitution && (
-                <Descriptions.Item label={t("COMMON.EDUCATIONAL_INSTITUTION")}>
-                  {educationalInstitution}
-                </Descriptions.Item>
-              )}
-            </Descriptions>
+                <Descriptions
+                  column={{ xs: 1, md: 2, lg: 3 }}
+                  size="small"
+                  layout="vertical"
+                  className="participant-card__info"
+                >
+                  {email && (
+                    <Descriptions.Item label={t("COMMON.EMAIL")}>
+                      <Typography.Link href={`mailto:${email}`}>
+                        {email}
+                      </Typography.Link>
+                    </Descriptions.Item>
+                  )}
+                  {participantData.birth_date && (
+                    <Descriptions.Item label={t("COMMON.BIRTHDAY")}>
+                      {changeDateFormat(participantData.birth_date)}
+                    </Descriptions.Item>
+                  )}
+                  {participantData.region && (
+                    <Descriptions.Item label={t("COMMON.REGION")}>
+                      {participantData.region}
+                    </Descriptions.Item>
+                  )}
+                  {educationalInstitution && (
+                    <Descriptions.Item
+                      label={t("COMMON.EDUCATIONAL_INSTITUTION")}
+                    >
+                      {educationalInstitution}
+                    </Descriptions.Item>
+                  )}
+                </Descriptions>
+              </div>
+            </div>
           </Card>
         </Col>
 
-        <Col xs={24} md={16}>
+        {/* 2. Блок сводной информации */}
+        <Col xs={24}>
           <Card
             title={t("PARTICIPANTS.KEY_INDICATORS")}
             className="participant-card__card"
           >
             <Row gutter={[16, 16]}>
-              <Col span={12}>
+              <Col xs={12} md={6}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_PARTICIPATIONS")}
                   value={participation.length}
                 />
               </Col>
-              <Col span={12}>
+              <Col xs={12} md={6}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_EVENTS")}
                   value={uniqueEvents}
                 />
               </Col>
-              <Col span={12}>
+              <Col xs={12} md={6}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_NOMINATIONS")}
                   value={uniqueNominations}
                 />
               </Col>
-              <Col span={12}>
+              <Col xs={12} md={6}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_CERTIFICATES")}
                   value={certificates.length}
@@ -342,11 +353,13 @@ function ParticipantInformation() {
             </Row>
           </Card>
         </Col>
-      </Row>
 
-      <Row gutter={[24, 24]}>
+        {/* 3. Остальные данные: активность и сертификаты */}
         <Col xs={24}>
-          <Card title={t("PARTICIPANTS.ACTIVITY")} className="participant-card__card">
+          <Card
+            title={t("PARTICIPANTS.ACTIVITY")}
+            className="participant-card__card"
+          >
             <Table
               rowKey={(item, index) =>
                 `${item.event_name}-${item.nomination_name}-${index}`

@@ -8,6 +8,12 @@ import "./sass/user-support.scss";
 
 const DOCUMENTS = [
   {
+    key: "portal-rules",
+    titleKey: "LEGAL.TAB_RULES",
+    introKey: "LEGAL.RULES_INTRO",
+    bodyKey: "LEGAL.RULES",
+  },
+  {
     key: "personal-data",
     titleKey: "LEGAL.TAB_POLICY",
     introKey: "LEGAL.POLICY_INTRO",

@@ -168,8 +168,6 @@
 
   // страница «Правовые документы»: вкладки с документами
   &__legal-tabs {
-    max-width: 960px;
-
     .ant-tabs-nav {
       margin-bottom: 16px;
     }
@@ -178,7 +176,6 @@
   // блок с текстом выбранного документа
   &__legal-doc {
     &__intro {
-      max-width: 920px;
       font-size: 15px;
       margin-bottom: 20px !important;
     }
@@ -229,8 +226,6 @@
 
 // ===== Типографика текста правового документа =====
 .legal-text {
-  max-width: 920px;
-
   &__paragraph {
     font-size: 15px;
     line-height: 1.75;
