@@ -106,3 +106,41 @@
   background-color: #2a2f3a;
 }
 
+// экспорт карточки участника в PDF (печать браузера → «Сохранить как PDF»):
+// печатаем только карточку — без меню, шапки и плавающих кнопок
+@media print {
+  body {
+    height: auto !important;
+  }
+
+  #sidebar,
+  #mobile-menu,
+  .admin-panel__menu,
+  .mobile-admin-panel__menu,
+  .ant-float-btn-group,
+  .ant-float-btn,
+  .participant-card__header,
+  .participant-card__breadcrumb {
+    display: none !important;
+  }
+
+  .admin-panel__content {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .participant-card__card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .participant-card__photo {
+    max-width: 180px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+

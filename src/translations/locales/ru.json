@@ -291,7 +291,7 @@
     "SEARCH": "Введите ФИО участника",
     "FIND": "Поиск участника",
     "CONTACTS": "Контакты",
-    "KEY_INDICATORS": "Сводные показатели",
+    "KEY_INDICATORS": "Ключевые показатели",
     "ACTIVITY": "Активность",
     "CERTIFICATES": "Сертификаты",
     "NO_CERTIFICATES": "Сертификаты отсутствуют",
@@ -306,6 +306,8 @@
     "COPY_LINK": "Скопировать ссылку",
     "LINK_COPIED": "Ссылка скопирована",
     "DOWNLOAD_CERTIFICATE": "Скачать сертификат",
+    "DOWNLOAD": "Скачать",
+    "EXPORT_PDF": "Экспорт в PDF",
     "INFO": "Информация"
   },
   "USER_SETTINGS": {

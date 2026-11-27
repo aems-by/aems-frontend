@@ -285,7 +285,7 @@
     "SEARCH": "Увядзіце Прозвішча, імя, імя па бацьку",
     "FIND": "Пошук удзельніка",
     "CONTACTS": "Кантакты",
-    "KEY_INDICATORS": "Зводныя паказчыкі",
+    "KEY_INDICATORS": "Ключавыя паказчыкі",
     "ACTIVITY": "Актыўнасць",
     "CERTIFICATES": "Сэртыфікаты",
     "NO_CERTIFICATES": "Сэртыфікаты адсутнічаюць",
@@ -300,6 +300,8 @@
     "COPY_LINK": "Скапіяваць спасылку",
     "LINK_COPIED": "Спасылка скапіявана",
     "DOWNLOAD_CERTIFICATE": "Спампаваць сертыфікат",
+    "DOWNLOAD": "Спампаваць",
+    "EXPORT_PDF": "Экспарт у PDF",
     "INFO": "Інфармацыя"
   },
   "USER_SETTINGS": {

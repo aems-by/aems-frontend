@@ -17,10 +17,18 @@ import {
   message,
 } from "antd";
 import {
+  CalendarOutlined,
   CheckCircleOutlined,
   CopyOutlined,
+  DashboardOutlined,
   DownloadOutlined,
+  EnvironmentOutlined,
+  ExportOutlined,
+  MailOutlined,
   MoreOutlined,
+  ReadOutlined,
+  TrophyOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -34,17 +42,6 @@ import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 
 import "./sass/participants.scss";
-
-const PARTICIPANT_COLUMNS = [
-  {
-    key: "event",
-    dataIndex: "event_name",
-  },
-  {
-    key: "nomination",
-    dataIndex: "nomination_name",
-  },
-];
 
 function ParticipantInformation() {
   const { t } = useTranslation();
@@ -121,6 +118,11 @@ function ParticipantInformation() {
     }
   };
 
+  // экспорт карточки участника в PDF: печать браузера → «Сохранить как PDF»
+  const exportToPdf = () => {
+    window.print();
+  };
+
   if (isLoading || profileIsLoading) {
     return <Loader show />;
   }
@@ -154,20 +156,57 @@ function ParticipantInformation() {
       (certificate) => certificate.participant_educational_institution
     )?.participant_educational_institution || null;
 
-  const uniqueEvents = new Set(
-    participation.map((item) => item.event_name).filter(Boolean)
-  ).size;
   const uniqueNominations = new Set(
     participation.map((item) => item.nomination_name).filter(Boolean)
   ).size;
 
-  const participationColumns = PARTICIPANT_COLUMNS.map((column) => ({
-    ...column,
-    title:
-      column.key === "event"
-        ? t("EVENTS.EVENTS")
-        : t("COMMON.NOMINATIONS"),
-  }));
+  // даты проведения мероприятия (начало — конец)
+  const formatDateRange = (start, end) => {
+    if (!start) return "—";
+    const fmt = Locale.dateFormat || "DD.MM.YYYY";
+    const startFormatted = dayjs(start).format(fmt);
+    if (!end) return startFormatted;
+    const endFormatted = dayjs(end).format(fmt);
+    return startFormatted === endFormatted
+      ? startFormatted
+      : `${startFormatted} – ${endFormatted}`;
+  };
+
+  // название мероприятия — ссылкой, открывается в новом окне
+  const eventLink = (name, eventId) => {
+    if (!name) return "—";
+    if (!eventId) return name;
+    return (
+      <a
+        href={ROUTES.EVENTS_DESCRIPTION.PATH(eventId)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {name}
+      </a>
+    );
+  };
+
+  const participationColumns = [
+    {
+      title: t("EVENTS.EVENTS"),
+      dataIndex: "event_name",
+      key: "event_name",
+      render: (name, record) => eventLink(name, record.event_id),
+    },
+    {
+      title: t("COMMON.NOMINATIONS"),
+      dataIndex: "nomination_name",
+      key: "nomination_name",
+    },
+    {
+      title: t("APPEALS.DATE"),
+      key: "event_dates",
+      width: 170,
+      render: (_, record) =>
+        formatDateRange(record.event_start_date, record.event_end_date),
+    },
+  ];
 
   const certificateColumns = [
     {
@@ -181,6 +220,7 @@ function ParticipantInformation() {
       dataIndex: "event_name",
       key: "event_name",
       ellipsis: true,
+      render: (name, record) => eventLink(name, record.event_id),
     },
     {
       title: t("COMMON.NOMINATIONS"),
@@ -197,9 +237,9 @@ function ParticipantInformation() {
         date ? dayjs(date).format(Locale.dateFormat || "DD.MM.YYYY") : "—",
     },
     {
-      title: "",
+      title: t("PARTICIPANTS.DOWNLOAD"),
       key: "download",
-      width: 60,
+      width: 110,
       align: "center",
       render: (_, certificate) => (
         <Button
@@ -225,6 +265,9 @@ function ParticipantInformation() {
           {t("PARTICIPANTS.CARD_OF_PARTICIPANT")}
         </Typography.Title>
         <Space>
+          <Button icon={<ExportOutlined />} onClick={exportToPdf}>
+            {t("PARTICIPANTS.EXPORT_PDF")}
+          </Button>
           {!isAuthorized && (
             <Button onClick={() => navigate(ROUTES.EVENTS.PATH)}>
               {t("EVENTS.EVENTS")}
@@ -258,7 +301,12 @@ function ParticipantInformation() {
         {/* 1. Блок информации */}
         <Col xs={24}>
           <Card
-            title={t("PARTICIPANTS.INFO")}
+            title={
+              <Space size={8}>
+                <UserOutlined />
+                {t("PARTICIPANTS.INFO")}
+              </Space>
+            }
             className="participant-card__card"
           >
             <div className="participant-card__info-row">
@@ -275,40 +323,66 @@ function ParticipantInformation() {
               </div>
               <div className="participant-card__info-body">
                 <Typography.Title level={4} className="participant-card__name">
+                  {fullName}
                   {participantData.is_verified && (
                     <CheckCircleOutlined
-                      style={{ color: "#52c41a", marginRight: 8 }}
+                      style={{ color: "#52c41a", marginLeft: 8 }}
                     />
                   )}
-                  {fullName}
                 </Typography.Title>
 
                 <Descriptions
-                  column={{ xs: 1, md: 2, lg: 3 }}
+                  column={1}
                   size="small"
                   layout="vertical"
                   className="participant-card__info"
                 >
                   {email && (
-                    <Descriptions.Item label={t("COMMON.EMAIL")}>
+                    <Descriptions.Item
+                      label={
+                        <Space size={6}>
+                          <MailOutlined />
+                          {t("COMMON.EMAIL")}
+                        </Space>
+                      }
+                    >
                       <Typography.Link href={`mailto:${email}`}>
                         {email}
                       </Typography.Link>
                     </Descriptions.Item>
                   )}
                   {participantData.birth_date && (
-                    <Descriptions.Item label={t("COMMON.BIRTHDAY")}>
+                    <Descriptions.Item
+                      label={
+                        <Space size={6}>
+                          <CalendarOutlined />
+                          {t("COMMON.BIRTHDAY")}
+                        </Space>
+                      }
+                    >
                       {changeDateFormat(participantData.birth_date)}
                     </Descriptions.Item>
                   )}
                   {participantData.region && (
-                    <Descriptions.Item label={t("COMMON.REGION")}>
+                    <Descriptions.Item
+                      label={
+                        <Space size={6}>
+                          <EnvironmentOutlined />
+                          {t("COMMON.REGION")}
+                        </Space>
+                      }
+                    >
                       {participantData.region}
                     </Descriptions.Item>
                   )}
                   {educationalInstitution && (
                     <Descriptions.Item
-                      label={t("COMMON.EDUCATIONAL_INSTITUTION")}
+                      label={
+                        <Space size={6}>
+                          <ReadOutlined />
+                          {t("COMMON.EDUCATIONAL_INSTITUTION")}
+                        </Space>
+                      }
                     >
                       {educationalInstitution}
                     </Descriptions.Item>
@@ -319,32 +393,31 @@ function ParticipantInformation() {
           </Card>
         </Col>
 
-        {/* 2. Блок сводной информации */}
+        {/* 2. Блок ключевых показателей */}
         <Col xs={24}>
           <Card
-            title={t("PARTICIPANTS.KEY_INDICATORS")}
+            title={
+              <Space size={8}>
+                <DashboardOutlined />
+                {t("PARTICIPANTS.KEY_INDICATORS")}
+              </Space>
+            }
             className="participant-card__card"
           >
             <Row gutter={[16, 16]}>
-              <Col xs={12} md={6}>
+              <Col xs={8} md={8}>
                 <Statistic
-                  title={t("PARTICIPANTS.IND_PARTICIPATIONS")}
+                  title={t("PARTICIPANTS.IND_EVENTS")}
                   value={participation.length}
                 />
               </Col>
-              <Col xs={12} md={6}>
-                <Statistic
-                  title={t("PARTICIPANTS.IND_EVENTS")}
-                  value={uniqueEvents}
-                />
-              </Col>
-              <Col xs={12} md={6}>
+              <Col xs={8} md={8}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_NOMINATIONS")}
                   value={uniqueNominations}
                 />
               </Col>
-              <Col xs={12} md={6}>
+              <Col xs={8} md={8}>
                 <Statistic
                   title={t("PARTICIPANTS.IND_CERTIFICATES")}
                   value={certificates.length}
@@ -354,10 +427,15 @@ function ParticipantInformation() {
           </Card>
         </Col>
 
-        {/* 3. Остальные данные: активность и сертификаты */}
+        {/* 3. Мероприятия и сертификаты */}
         <Col xs={24}>
           <Card
-            title={t("PARTICIPANTS.ACTIVITY")}
+            title={
+              <Space size={8}>
+                <CalendarOutlined />
+                {t("PARTICIPANTS.ACTIVITY")}
+              </Space>
+            }
             className="participant-card__card"
           >
             <Table
@@ -378,7 +456,12 @@ function ParticipantInformation() {
           </Card>
 
           <Card
-            title={t("PARTICIPANTS.CERTIFICATES")}
+            title={
+              <Space size={8}>
+                <TrophyOutlined />
+                {t("PARTICIPANTS.CERTIFICATES")}
+              </Space>
+            }
             className="participant-card__card"
           >
             <Table

@@ -50,6 +50,16 @@ function Auth() {
 
   const navigate = useNavigate();
 
+  // при ошибке входа по ключу прокручиваем страницу к сообщению,
+  // чтобы его было сразу видно (карточка выше вьюпорта)
+  useEffect(() => {
+    if (keyError) {
+      document
+        .querySelector(".auth__key-alert")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [keyError]);
+
   useEffect(() => {
     getUserProfile();
   }, [isLoading, navigate]);
@@ -257,6 +267,7 @@ function Auth() {
                       type="error"
                       showIcon
                       message={keyError}
+                      className="auth__key-alert"
                       style={{ marginBottom: 16, width: "100%" }}
                     />
                   )}
