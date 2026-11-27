@@ -1,24 +1,34 @@
-import { EditOutlined } from "@ant-design/icons";
-import { getUsersSelector } from "@/store/users";
+import { EditOutlined, LockOutlined, UnlockOutlined } from "@ant-design/icons";
+import { getUsersSelector, getUserSelector } from "@/store/users";
 import { useSelector } from "react-redux";
 import UserModal from "@/components/usersControl/UserModal";
+import BlockUserModal from "@/components/usersControl/BlockUserModal";
 import {
   paginationLocale,
   tableLocale,
   ModalType,
   ROLE_FILTERS,
 } from "@/const";
-import { Button, Flex, Table, Tooltip, Form, Typography } from "antd";
+import { Button, Flex, Table, Tag, Tooltip, Form, Typography } from "antd";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { getTranslation } from "@/utils";
+import { getUsers } from "@/store/users";
 import { useTranslation } from "react-i18next";
 
 function UsersTable() {
   const { t } = useTranslation();
+  const dispatch = useDispatch();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState();
+  // блокировка/разблокировка: mode + выбранный пользователь
+  const [blockModal, setBlockModal] = useState({ open: false, mode: "block" });
+  const [blockUser, setBlockUser] = useState();
   const users = useSelector(getUsersSelector);
   const usersData = users.data;
+  // почта текущего админа — для повторной аутентификации ключом
+  const profile = useSelector(getUserSelector);
+  const adminEmail = profile.data?.email;
 
   const getRoleFilters = (roleFilters) => {
     return roleFilters.map((filter) => ({
@@ -36,12 +46,25 @@ function UsersTable() {
     setIsEditModalOpen(false);
   };
 
+  const openBlockModal = (mode, record) => {
+    setBlockUser(record);
+    setBlockModal({ open: true, mode });
+  };
+
+  const onBlockSuccess = () => {
+    setBlockModal((prev) => ({ ...prev, open: false }));
+    dispatch(getUsers());
+  };
+
   const columns = [
     {
       title: t("COMMON.SURNAME_NAME_THIRD_NAME"),
       key: "fullname",
-      render: (_, { first_name, second_name, third_name }) => (
-        <Typography.Text>{`${second_name} ${first_name} ${third_name}`}</Typography.Text>
+      render: (_, { first_name, second_name, third_name, is_blocked }) => (
+        <Flex gap={6} align="center">
+          <Typography.Text>{`${second_name} ${first_name} ${third_name}`}</Typography.Text>
+          {is_blocked && <Tag color="red">{t("BLOCK.BLOCKED_TAG")}</Tag>}
+        </Flex>
       ),
       sorter: (a, b) => {
         const firstFullName = `${a.second_name} ${a.first_name} ${a.third_name}`;
@@ -86,6 +109,24 @@ function UsersTable() {
               onClick={() => openEditModal(record.id)}
             />
           </Tooltip>
+          {record.is_blocked ? (
+            <Tooltip title={t("BLOCK.UNBLOCK_ACTION")}>
+              <Button
+                type="text"
+                icon={<UnlockOutlined />}
+                onClick={() => openBlockModal("unblock", record)}
+              />
+            </Tooltip>
+          ) : (
+            <Tooltip title={t("BLOCK.BLOCK_ACTION")}>
+              <Button
+                type="text"
+                danger
+                icon={<LockOutlined />}
+                onClick={() => openBlockModal("block", record)}
+              />
+            </Tooltip>
+          )}
         </Flex>
       ),
     },
@@ -110,6 +151,15 @@ function UsersTable() {
         isOpen={isEditModalOpen}
         onOk={changeUserData}
         onCancel={() => setIsEditModalOpen(false)}
+      />
+
+      <BlockUserModal
+        isOpen={blockModal.open}
+        mode={blockModal.mode}
+        user={blockUser}
+        adminEmail={adminEmail}
+        onCancel={() => setBlockModal((prev) => ({ ...prev, open: false }))}
+        onSuccess={onBlockSuccess}
       />
     </>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getUsersSelector, setUser, getUsers } from "@/store/users";
+import { getUsersSelector, getUserSelector, setUser, getUsers } from "@/store/users";
 import { ModalType } from "@/const";
 import UserEmailInput from "@/modules/user/UserEmailInput";
 import UserFirstnameInput from "@/modules/user/UserFirstnameInput";
@@ -10,16 +10,22 @@ import UserPasswordInput from "@/modules/user/UserPasswordInput";
 import UserPatronymicInput from "@/modules/user/UserPatronymicInput";
 import UserPhoneInput from "@/modules/user/UserPhoneInput";
 import UserRoleInput from "@/modules/user/UserRoleInput";
-import { Button, Form, message, Modal, Space } from "antd";
+import BlockUserModal from "@/components/usersControl/BlockUserModal";
+import { Button, Descriptions, Flex, Form, message, Modal, Space, Tag, Typography } from "antd";
+import { LockOutlined, UnlockOutlined } from "@ant-design/icons";
 import FormItem from "antd/es/form/FormItem";
 import { userApi } from "@/api";
+import { changeDateFormat } from "@/utils";
 import { useTranslation } from "react-i18next";
 
 function UserModal({ isOpen, onOk, onCancel, type, userId }) {
   const { t } = useTranslation();
   const users = useSelector(getUsersSelector);
+  const profile = useSelector(getUserSelector);
   const [oldEmail, setOldEmail] = useState();
   const [isLoading, setLoading] = useState(false);
+  const [userData, setUserData] = useState();
+  const [blockModal, setBlockModal] = useState({ open: false, mode: "block" });
   const [form] = Form.useForm();
   const dispatch = useDispatch();
 
@@ -39,9 +45,20 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
           role: data.role,
         });
         setOldEmail(data.email);
+        setUserData(data);
       });
     }
   }, [userId, form]);
+
+  const onBlockSuccess = () => {
+    setBlockModal((prev) => ({ ...prev, open: false }));
+    const params = new URLSearchParams();
+    params.append("user_id", userId);
+    userApi.getUserById(params.toString()).then((response) => {
+      setUserData(response.data);
+    });
+    dispatch(getUsers());
+  };
 
   const onFinish = async () => {
     if (type == ModalType.ADD) {
@@ -107,6 +124,9 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
     message.error(t("MESSAGES.CHECK_FIELDS"));
   };
 
+  const isBlocked = !!userData?.is_blocked;
+  const canToggleBlock = type === ModalType.EDIT && profile.data?.id !== userData?.id;
+
   return (
     <Modal
       title={
@@ -118,6 +138,52 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
       onCancel={onCancel}
       footer={[]}
     >
+      {type === ModalType.EDIT && userData && (
+        <Flex vertical gap={8} style={{ marginBottom: 16 }}>
+          <Flex justify="space-between" align="center">
+            <Typography.Text strong>{t("BLOCK.BLOCKED_INFO")}</Typography.Text>
+            {isBlocked ? (
+              <Tag color="red">{t("BLOCK.BLOCKED_TAG")}</Tag>
+            ) : (
+              <Tag>{t("BLOCK.NO_BLOCKED_INFO")}</Tag>
+            )}
+          </Flex>
+          {isBlocked && (
+            <Descriptions column={1} size="small" bordered>
+              <Descriptions.Item label={t("BLOCK.BLOCKED_BY")}>
+                {userData.blocked_by_name || "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label={t("BLOCK.BLOCKED_AT")}>
+                {userData.blocked_at
+                  ? changeDateFormat(userData.blocked_at)
+                  : "—"}
+              </Descriptions.Item>
+              <Descriptions.Item label={t("BLOCK.BLOCKED_REASON")}>
+                {userData.blocked_reason || "—"}
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+          {canToggleBlock && (
+            <Flex justify="end">
+              <Button
+                danger={!isBlocked}
+                type={isBlocked ? "default" : "primary"}
+                icon={isBlocked ? <UnlockOutlined /> : <LockOutlined />}
+                onClick={() =>
+                  setBlockModal({
+                    open: true,
+                    mode: isBlocked ? "unblock" : "block",
+                  })
+                }
+              >
+                {isBlocked
+                  ? t("BLOCK.UNBLOCK_ACTION")
+                  : t("BLOCK.BLOCK_ACTION")}
+              </Button>
+            </Flex>
+          )}
+        </Flex>
+      )}
       <Form
         form={form}
         layout="vertical"
@@ -148,6 +214,15 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
           </FormItem>
         </Space>
       </Form>
+
+      <BlockUserModal
+        isOpen={blockModal.open}
+        mode={blockModal.mode}
+        user={userData}
+        adminEmail={profile.data?.email}
+        onCancel={() => setBlockModal((prev) => ({ ...prev, open: false }))}
+        onSuccess={onBlockSuccess}
+      />
     </Modal>
   );
 }

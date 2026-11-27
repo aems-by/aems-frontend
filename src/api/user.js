@@ -51,4 +51,9 @@ export const userApi = {
       params
     );
   },
+  // блокировка/разблокировка админом: причина + повторная аутентификация
+  // (reauth: {type: "password", password} — пароль админа,
+  //  либо {type: "webauthn", response} — ответ ключа устройства)
+  blockUser: (body) => instance.post("/user/block_user", body),
+  unblockUser: (body) => instance.post("/user/unblock_user", body),
 };

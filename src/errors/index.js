@@ -114,6 +114,17 @@ export const ERRORS = {
   "educational institution cannot be none for non judge user":
     "ERRORS.EDUCATIONAL_INSTITUTION_CANNOT_BE_NONE_FOR_NON_JUDGE_USER",
   "user account is already confirmed": "ERRORS.USER_ACCOUNT_ALREADY_CONFIRMED",
+
+  // блокировка пользователя администратором
+  "user is blocked": "ERRORS.USER_IS_BLOCKED",
+  "user is already blocked": "ERRORS.USER_ALREADY_BLOCKED",
+  "user is not blocked": "ERRORS.USER_NOT_BLOCKED",
+  "block reason is required": "ERRORS.BLOCK_REASON_REQUIRED",
+  "cannot block yourself": "ERRORS.CANNOT_BLOCK_YOURSELF",
+  "reauth password is required": "ERRORS.REAUTH_PASSWORD_REQUIRED",
+  "reauth credential is required": "ERRORS.REAUTH_CREDENTIAL_REQUIRED",
+  "invalid reauth type": "ERRORS.INVALID_REAUTH_TYPE",
+
   "token is expired": "ERRORS.TOKEN_IS_EXPIRED",
   "token has invalid signature": "ERRORS.TOKEN_HAS_INVALID_SIGNATURE",
   "hash verification failed": "ERRORS.HASH_VERIFICATION_FAILED",
