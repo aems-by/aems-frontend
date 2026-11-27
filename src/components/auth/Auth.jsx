@@ -45,20 +45,9 @@ function Auth() {
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
   // вход по ключу (Face ID / passkey)
   const [isKeyLoading, setIsKeyLoading] = useState(false);
-  const [keyError, setKeyError] = useState("");
   const [isKeySupported] = useState(() => isWebauthnSupported());
 
   const navigate = useNavigate();
-
-  // при ошибке входа по ключу прокручиваем страницу к сообщению,
-  // чтобы его было сразу видно (карточка выше вьюпорта)
-  useEffect(() => {
-    if (keyError) {
-      document
-        .querySelector(".auth__key-alert")
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [keyError]);
 
   useEffect(() => {
     getUserProfile();
@@ -126,7 +115,6 @@ function Auth() {
   // нужна: с пустой почтой уходит usernameless-запрос, браузер сам
   // покажет все ключи домена, сервер найдёт аккаунт по ключу.
   const handleKeyLogin = async () => {
-    setKeyError("");
     // если почта введена — браузер покажет только ключи этого аккаунта
     const trimmedEmail = (email || "").trim().toLowerCase();
 
@@ -163,14 +151,14 @@ function Auth() {
           setIsKeyLoading(false);
           return;
         }
-        setKeyError(ERRORS.getError("email not verified"));
+        message.error(ERRORS.getError("email not verified"));
       } else if (!errorKey) {
         // браузер не смог получить ключ (отмена, несовпадение origin и т.п.)
-        setKeyError(t("ERRORS.WEBAUTHN_VERIFICATION_FAILED"));
+        message.error(t("ERRORS.WEBAUTHN_VERIFICATION_FAILED"));
       } else if (errorKey === "webauthn not available") {
-        setKeyError(t("ERRORS.WEBAUTHN_NOT_AVAILABLE"));
+        message.error(t("ERRORS.WEBAUTHN_NOT_AVAILABLE"));
       } else {
-        setKeyError(ERRORS.getError(errorKey));
+        message.error(ERRORS.getError(errorKey));
       }
     }
     setIsKeyLoading(false);
@@ -261,16 +249,6 @@ function Auth() {
                   <div className="auth__divider">
                     <span>{t("COMMON.OR")}</span>
                   </div>
-
-                  {keyError && (
-                    <Alert
-                      type="error"
-                      showIcon
-                      message={keyError}
-                      className="auth__key-alert"
-                      style={{ marginBottom: 16, width: "100%" }}
-                    />
-                  )}
 
                   <FormItem className="auth__body__form-item">
                     <Button
