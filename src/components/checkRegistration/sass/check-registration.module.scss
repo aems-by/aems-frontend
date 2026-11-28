@@ -1,0 +1,241 @@
+.page {
+  width: 100%;
+  min-width: 0;
+}
+
+.title {
+  margin-top: 12px;
+  margin-bottom: 4px;
+  // на узких экранах длинный заголовок не должен распирать страницу
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  margin-right: 10px;
+  color: #3679ff;
+}
+
+.hint {
+  margin-bottom: 16px;
+}
+
+.searchCard {
+  width: 100%;
+  max-width: 680px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  padding: 4px 8px;
+}
+
+.missing {
+  max-width: 680px;
+  margin-bottom: 20px;
+}
+
+.eventRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.select {
+  width: 100%;
+  max-width: 320px;
+}
+
+.input {
+  flex: 1 1 240px;
+  width: 340px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* --- результат проверки: появление + отложенный вход полей --- */
+.resultEnter {
+  animation: resultFadeIn 0.45s ease both;
+}
+
+@keyframes resultFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(1) scale(1);
+  }
+}
+
+.statusIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 28px;
+  animation: statusPop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.statusIcon--confirmed {
+  background: rgba(82, 196, 26, 0.12);
+  color: #52c41a;
+}
+
+.statusIcon--new {
+  background: rgba(24, 144, 255, 0.12);
+  color: #1890ff;
+}
+
+.statusIcon--rejected {
+  background: rgba(255, 77, 79, 0.12);
+  color: #ff4d4f;
+}
+
+.statusIcon--pending {
+  background: rgba(250, 173, 20, 0.14);
+  color: #faad14;
+}
+
+@keyframes statusPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+.statusText {
+  animation: statusTextIn 0.5s 0.15s ease both;
+}
+
+@keyframes statusTextIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  animation: fieldIn 0.4s ease forwards;
+}
+
+/* каждая строка появляется с задержкой — «каскад» */
+.field:nth-child(1) {
+  animation-delay: 0.25s;
+}
+.field:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.field:nth-child(3) {
+  animation-delay: 0.45s;
+}
+.field:nth-child(4) {
+  animation-delay: 0.55s;
+}
+
+@keyframes fieldIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fieldLabel {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.statusTag {
+  font-size: 14px;
+  padding: 4px 12px;
+  animation: statusPop 0.5s 0.2s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+/* ===== телефон (≤767px): страница целиком, без горизонтального скролла ===== */
+@media (max-width: 767px) {
+  .title {
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .icon {
+    margin-right: 6px;
+    font-size: 22px;
+  }
+
+  .searchCard,
+  .missing {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .resultContent {
+    :global(.ant-card-body) {
+      padding: 16px;
+    }
+  }
+
+  .searchCard {
+    padding: 4px 4px;
+  }
+
+  .form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input,
+  .select {
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  .form .ant-btn {
+    width: 100%;
+  }
+
+  .statusIcon {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+}

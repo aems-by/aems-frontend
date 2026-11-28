@@ -1,0 +1,190 @@
+import { Alert, Card, Flex, Skeleton, Tag, Typography } from "antd";
+import {
+  CheckCircleFilled,
+  ClockCircleFilled,
+  CloseCircleFilled,
+  QuestionCircleFilled,
+} from "@ant-design/icons";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { eventRegistrationApi } from "@/api";
+import { Locale } from "@/const";
+import dayjs from "dayjs";
+
+import s from "./sass/check-registration.module.scss";
+
+const STATUS_VIEW = {
+  new: {
+    icon: <ClockCircleFilled />,
+    iconClass: "statusIcon--new",
+    tag: "processing",
+    labelKey: "EVENTS.STATUS_NEW",
+    hintKey: "CHECK_REGISTRATION.STATUS_NEW_HINT",
+  },
+  confirmed: {
+    icon: <CheckCircleFilled />,
+    iconClass: "statusIcon--confirmed",
+    tag: "success",
+    labelKey: "EVENTS.STATUS_CONFIRMED",
+    hintKey: "CHECK_REGISTRATION.STATUS_CONFIRMED_HINT",
+  },
+  rejected: {
+    icon: <CloseCircleFilled />,
+    iconClass: "statusIcon--rejected",
+    tag: "error",
+    labelKey: "EVENTS.STATUS_REJECTED",
+    hintKey: "CHECK_REGISTRATION.STATUS_REJECTED_HINT",
+  },
+};
+
+// Результат проверки: карточка со статусом заявки, появляется
+// анимацией (fade + pop иконки, каскад полей).
+function CheckRegistrationInfo({ query }) {
+  const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!query) return;
+    let isAlive = true;
+
+    setIsLoading(true);
+    setResult(null);
+    setError(null);
+
+    eventRegistrationApi
+      .checkRegistrationStatus(query.eventID, query.email)
+      .then((data) => {
+        if (isAlive) setResult(data);
+      })
+      .catch((requestError) => {
+        if (!isAlive) return;
+        // 429/ошибки сети — показываем локальным блоком
+        setError(
+          requestError?.response?.status === 429
+            ? "CHECK_REGISTRATION.RATE_LIMITED"
+            : "CHECK_REGISTRATION.REQUEST_ERROR"
+        );
+      })
+      .finally(() => {
+        if (isAlive) setIsLoading(false);
+      });
+
+    return () => {
+      isAlive = false;
+    };
+  }, [query]);
+
+  if (!query) return null;
+
+  if (isLoading)
+    return (
+      <Card bordered={false} className={`${s.searchCard} ${s.resultEnter}`}>
+        <Skeleton active paragraph={{ rows: 3 }} avatar />
+      </Card>
+    );
+
+  if (error)
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        className={`${s.searchCard} ${s.resultEnter}`}
+        message={t(error)}
+      />
+    );
+
+  if (!result) return null;
+
+  // заявка не найдена — отдельный спокойный экран
+  if (result.found === false)
+    return (
+      <Card bordered={false} className={`${s.searchCard} ${s.resultEnter}`}>
+        <Flex gap="middle" align="center">
+          <span className={`${s.statusIcon} ${s["statusIcon--pending"]}`}>
+            <QuestionCircleFilled />
+          </span>
+          <div className={s.statusText}>
+            <Typography.Title level={4} style={{ margin: 0 }}>
+              {t("CHECK_REGISTRATION.NOT_FOUND")}
+            </Typography.Title>
+            <Typography.Text type="secondary">
+              {t("CHECK_REGISTRATION.NOT_FOUND_HINT")}
+            </Typography.Text>
+          </div>
+        </Flex>
+      </Card>
+    );
+
+  const view = STATUS_VIEW[result.status] || {
+    icon: <ClockCircleFilled />,
+    iconClass: "statusIcon--new",
+    tag: "default",
+    labelKey: result.status,
+    hintKey: "CHECK_REGISTRATION.STATUS_NEW_HINT",
+  };
+
+  const formatDate = (value) =>
+    value ? dayjs(value).format(Locale.dateFormat) : null;
+
+  const created = formatDate(result.created_at);
+  const updated = formatDate(result.updated_at);
+
+  return (
+    <Card bordered={false} className={`${s.searchCard} ${s.resultEnter} ${s.resultContent}`}>
+      <Flex gap="middle" align="center" className={s.header}>
+        <span className={`${s.statusIcon} ${s[view.iconClass]}`}>
+          {view.icon}
+        </span>
+        <div className={s.statusText}>
+          <Typography.Title level={4} style={{ margin: 0 }}>
+            {result.event_name}
+          </Typography.Title>
+          <Tag color={view.tag} className={s.statusTag}>
+            {t(view.labelKey)}
+          </Tag>
+        </div>
+      </Flex>
+
+      <Typography.Paragraph type="secondary" className={s.statusText}>
+        {t(view.hintKey)}
+      </Typography.Paragraph>
+
+      <div className={s.details}>
+        {result.full_name && (
+          <div className={s.field}>
+            <Typography.Text type="secondary" className={s.fieldLabel}>
+              {t("APPEALS.FULL_NAME")}
+            </Typography.Text>
+            <Typography.Text strong>{result.full_name}</Typography.Text>
+          </div>
+        )}
+        <div className={s.field}>
+          <Typography.Text type="secondary" className={s.fieldLabel}>
+            {t("COMMON.EMAIL")}
+          </Typography.Text>
+          <Typography.Text>{query.email}</Typography.Text>
+        </div>
+        {created && (
+          <div className={s.field}>
+            <Typography.Text type="secondary" className={s.fieldLabel}>
+              {t("EVENTS.CREATED_AT")}
+            </Typography.Text>
+            <Typography.Text>{created}</Typography.Text>
+          </div>
+        )}
+        {updated && updated !== created && (
+          <div className={s.field}>
+            <Typography.Text type="secondary" className={s.fieldLabel}>
+              {t("CHECK_REGISTRATION.UPDATED_AT")}
+            </Typography.Text>
+            <Typography.Text>{updated}</Typography.Text>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export default CheckRegistrationInfo;

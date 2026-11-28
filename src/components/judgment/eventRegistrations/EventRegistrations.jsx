@@ -18,6 +18,7 @@ import {
   CheckOutlined,
   CloseOutlined,
   DeleteOutlined,
+  DownloadOutlined,
   EyeOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
@@ -84,6 +85,40 @@ function EventRegistrations() {
     loadRegistrations();
   }, [loadRegistrations]);
 
+  // значения ответов: булевы и строки «true»/«false»/«да» (чекбокс) —
+  // подписываем своими вариантами из конструктора или «Да»/«Нет»
+  const answerValue = useCallback(
+    (key, value) => {
+      const field = fields.find((item) => item.key === key);
+      const labels = String(field?.options || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      const raw = typeof value === "string" ? value.trim() : value;
+      const isCheckbox = field?.field_type === "checkbox";
+      // булево значение или его строковый вид («true»/«false»)
+      const isBoolValue =
+        typeof value === "boolean" || /^(true|false)$/i.test(String(raw ?? ""));
+
+      if (isCheckbox || isBoolValue) {
+        const yes =
+          value === true ||
+          value === 1 ||
+          ["true", "1", "yes", "да", "da"].includes(
+            String(raw ?? "").toLowerCase()
+          );
+        if (raw === "" || raw === null || raw === undefined) {
+          return labels[1] || t("COMMON.NO");
+        }
+        return yes ? labels[0] || t("COMMON.YES") : labels[1] || t("COMMON.NO");
+      }
+      if (raw === "" || raw === null || raw === undefined) return "—";
+      return String(raw);
+    },
+    [fields, t]
+  );
+
   const fieldLabelByKey = useMemo(() => {
     const map = {};
     fields.forEach((field) => {
@@ -132,6 +167,27 @@ function EventRegistrations() {
   const openAnswers = (registration) => {
     setSelected(registration);
     setIsAnswersOpen(true);
+  };
+
+  // выгрузка подтверждённых заявок в Excel (xlsx отдаёт бэкенд)
+  const onExport = async () => {
+    try {
+      const blob = await eventRegistrationApi.exportRegistrations(
+        eventID,
+        "confirmed"
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `registrations_${eventID}_confirmed.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      message.success(t("EVENTS.EXPORT_SUCCESS"));
+    } catch (error) {
+      // ошибка уже показана глобальным интерцептором
+    }
   };
 
   const columns = [
@@ -245,7 +301,7 @@ function EventRegistrations() {
       <Flex
         justify="space-between"
         align="center"
-        wrap
+        wrap="wrap"
         gap={12}
         className="judgment__event-registrations__toolbar"
       >
@@ -263,17 +319,28 @@ function EventRegistrations() {
           ) : null}
         </Space>
 
-        <Select
-          style={{ minWidth: 220 }}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: "", label: t("EVENTS.REGISTRATION_STATUS_ALL") },
-            { value: "new", label: t("EVENTS.STATUS_NEW") },
-            { value: "confirmed", label: t("EVENTS.STATUS_CONFIRMED") },
-            { value: "rejected", label: t("EVENTS.STATUS_REJECTED") },
-          ]}
-        />
+        <Space size="middle" wrap>
+          <Select
+            style={{ minWidth: 180, width: "100%", maxWidth: 260 }}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "", label: t("EVENTS.REGISTRATION_STATUS_ALL") },
+              { value: "new", label: t("EVENTS.STATUS_NEW") },
+              { value: "confirmed", label: t("EVENTS.STATUS_CONFIRMED") },
+              { value: "rejected", label: t("EVENTS.STATUS_REJECTED") },
+            ]}
+          />
+          <Tooltip title={t("EVENTS.EXPORT_EXCEL_HINT")}>
+            <Button
+              icon={<DownloadOutlined />}
+              loading={isLoading}
+              onClick={onExport}
+            >
+              {t("EVENTS.EXPORT_EXCEL")}
+            </Button>
+          </Tooltip>
+        </Space>
       </Flex>
 
       <Table
@@ -283,7 +350,9 @@ function EventRegistrations() {
         loading={isLoading}
         locale={{ emptyText: t("EVENTS.REGISTRATIONS_EMPTY") }}
         pagination={{ pageSize: 20, showSizeChanger: false }}
-        scroll={{ x: true }}
+        // фиксированная минимальная ширина: на телефоне колонки не
+        // сжимаются, таблица прокручивается горизонтально
+        scroll={{ x: 1000 }}
       />
 
       <Modal
@@ -329,11 +398,7 @@ function EventRegistrations() {
                       <Typography.Text type="secondary">
                         {fieldLabelByKey[key] || key}:
                       </Typography.Text>{" "}
-                      {value === true
-                        ? t("COMMON.YES")
-                        : value === false || value === ""
-                          ? t("COMMON.NO")
-                          : String(value)}
+                      {answerValue(key, value)}
                     </div>
                   ))}
                 </Space>

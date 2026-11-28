@@ -209,7 +209,7 @@ function AppealsManage() {
         justify="space-between"
         align="center"
         className="appeals__header"
-        wrap
+        wrap="wrap"
       >
         <Typography.Title level={2} style={{ marginBottom: 0, marginTop: 0 }}>
           {t("APPEALS.MANAGE_TITLE")}

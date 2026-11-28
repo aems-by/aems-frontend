@@ -102,7 +102,7 @@ function EventRegisterForm() {
           name={key}
           label={field.label}
           rules={[
-            { required: true, message: t("RULES.ENTER_EMAIL") },
+            { required: true, message: t("RULES.REQUIRED_FIELD") },
             { type: "email", message: t("RULES.INVALID_EMAIL") },
           ]}
           {...extra}
@@ -119,7 +119,11 @@ function EventRegisterForm() {
             key={key}
             name={key}
             label={field.label}
-            rules={field.required ? [{ required: true }] : []}
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
             <Input.TextArea rows={3} allowClear />
@@ -131,7 +135,11 @@ function EventRegisterForm() {
             key={key}
             name={key}
             label={field.label}
-            rules={field.required ? [{ required: true }] : []}
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
             <Input type="number" allowClear />
@@ -143,10 +151,45 @@ function EventRegisterForm() {
             key={key}
             name={key}
             label={field.label}
-            rules={field.required ? [{ required: true }] : []}
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
             <Input type="date" allowClear />
+          </Form.Item>
+        );
+      case "phone":
+        // белорусский формат: 80123456789 / 375123456789,
+        // можно писать с «+», пробелами и скобками
+        return (
+          <Form.Item
+            key={key}
+            name={key}
+            label={field.label}
+            rules={[
+              ...(field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []),
+              {
+                validator: (_, value) => {
+                  if (!value) return Promise.resolve();
+                  const digits = String(value).replace(/\D/g, "");
+                  return /^(80|375)\d{9}$/.test(digits)
+                    ? Promise.resolve()
+                    : Promise.reject(new Error(t("RULES.INVALID_PHONE")));
+                },
+              },
+            ]}
+            {...extra}
+          >
+            <Input
+              allowClear
+              inputMode="tel"
+              placeholder="+375 (29) 123-45-67"
+            />
           </Form.Item>
         );
       case "select":
@@ -155,7 +198,11 @@ function EventRegisterForm() {
             key={key}
             name={key}
             label={field.label}
-            rules={field.required ? [{ required: true }] : []}
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
             <Select
@@ -168,25 +215,41 @@ function EventRegisterForm() {
             />
           </Form.Item>
         );
-      case "checkbox":
+      case "checkbox": {
+        // подпись варианта из конструктора (первая строка options);
+        // без неё — обычный чекбокс
+        const checkboxLabel = String(field.options || "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)[0];
         return (
           <Form.Item
             key={key}
             name={key}
             label={field.label}
             valuePropName="checked"
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
-            <Checkbox />
+            <Checkbox>{checkboxLabel}</Checkbox>
           </Form.Item>
         );
+      }
       default:
         return (
           <Form.Item
             key={key}
             name={key}
             label={field.label}
-            rules={field.required ? [{ required: true }] : []}
+            rules={
+              field.required
+                ? [{ required: true, message: t("RULES.REQUIRED_FIELD") }]
+                : []
+            }
             {...extra}
           >
             <Input allowClear />

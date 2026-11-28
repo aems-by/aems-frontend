@@ -34,7 +34,7 @@ function CheckCertificate() {
       </Typography.Paragraph>
 
       <Card bordered={false} className={s.searchCard}>
-        <Flex gap="middle" align="center" wrap>
+        <Flex gap="middle" align="center" wrap="wrap">
           <div className={s.input}>
             <Input
               value={certificateId}

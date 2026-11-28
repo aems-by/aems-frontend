@@ -33,9 +33,7 @@ import LegalDocument from "@/components/userSupport/LegalDocument";
 import LegalDocuments from "@/components/userSupport/LegalDocuments";
 import Feedback from "@/components/userSupport/Feedback";
 import AppealsManage from "@/components/appeals/AppealsManage";
-import UserSupport from "@/components/userSupport/UserSupport";
-import SettingsButton from "@/components/settingsButton/SettingsButton";
-import SocialLinkButton from "@/components/socialLink/SocialLinkButton";
+import FloatMenu from "@/components/floatMenu/FloatMenu";
 import PasswordReset from "@/components/passwordReset/PasswordReset";
 import YandexMetrika from "@/components/yandexMetrika/YandexMetrika";
 import TitleAndMeta from "@/components/titleAndMeta/TitleAndMeta";
@@ -43,6 +41,7 @@ import CookiesNotification from "@/components/cookies/CookiesNotification";
 import EmailVerification from "@/components/verification/EmailVerification";
 import CodeVerification from "@/components/verification/CodeVerification";
 import CheckCertificate from "@/components/checkCertificate/CheckCertificate";
+import CheckRegistration from "@/components/checkRegistration/CheckRegistration";
 import JudgeAnalytics from "@/components/analytics/JudgeAnalytics";
 import AdminPanel from "@/components/adminPanel/AdminPanel";
 import Layout from "./Layout";
@@ -70,9 +69,7 @@ function App() {
       <Layout>
         <BrowserRouter>
           <TitleAndMeta />
-          <UserSupport />
-          <SettingsButton />
-          <SocialLinkButton />
+          <FloatMenu />
           <Routes>
             <Route path={ROUTER_ROUTES.NOT_FOUND} element={<NotFound />} />
             <Route
@@ -215,6 +212,11 @@ function App() {
                   <Route
                     path={ROUTER_ROUTES.EVENTS_CHECK_CERTIFICATE}
                     element={<CheckCertificate />}
+                  />
+                  {/* публичная проверка статуса заявки на мероприятие */}
+                  <Route
+                    path={ROUTER_ROUTES.EVENTS_CHECK_REGISTRATION}
+                    element={<CheckRegistration />}
                   />
                 </Route>
                 <Route path={ROUTER_ROUTES.JUDGMENT}>

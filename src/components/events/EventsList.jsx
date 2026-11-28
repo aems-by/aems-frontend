@@ -54,11 +54,12 @@ function EventsList({ events }) {
             >
               {event.name}
             </Typography.Title>
-            {event.event_type === "registration" && (
-              <Tag icon={<FormOutlined />} color="blue">
-                {t("EVENTS.TYPE_REGISTRATION_ONLY")}
-              </Tag>
-            )}
+            {event.event_type === "registration" &&
+              event.show_registration_tag !== false && (
+                <Tag icon={<FormOutlined />} color="blue">
+                  {t("EVENTS.TYPE_PUBLIC_REGISTRATION")}
+                </Tag>
+              )}
             <Typography.Text type="secondary">
               <CalendarOutlined />
               {changeDateFormat(event.holding_start_date) !==
@@ -82,10 +83,14 @@ function EventsList({ events }) {
               )}
             </Typography.Text>
             <br />
-            <Typography.Text type="secondary">
-              <StarOutlined /> {t(getEventLevel(event.event_level))}
-            </Typography.Text>
-            <br />
+            {event.event_type !== "registration" && (
+              <>
+                <Typography.Text type="secondary">
+                  <StarOutlined /> {t(getEventLevel(event.event_level))}
+                </Typography.Text>
+                <br />
+              </>
+            )}
             <Tooltip title={event.event_place} placement="bottomLeft">
               <Typography.Text ellipsis type="secondary">
                 <HomeOutlined /> {event.event_place}

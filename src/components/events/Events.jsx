@@ -74,7 +74,7 @@ function Events() {
         </Col>
         {!user.data ? (
           <Col flex="auto">
-            <Flex justify="flex-end" gap="15px">
+            <Flex justify="flex-end" gap="15px" wrap="wrap">
               <Button
                 type="primary"
                 onClick={() => navigate(ROUTES.AUTHORIZATION.PATH)}
@@ -90,12 +90,14 @@ function Events() {
             </Flex>
           </Col>
         ) : (
-          <Button
-            type="primary"
-            onClick={() => navigate(ROUTES.CHECK_CERTIFICATE.PATH)}
-          >
-            {t("CHECK_CERTIFICATE.TITLE")}
-          </Button>
+          <Flex justify="flex-end" gap="15px" wrap="wrap">
+            <Button
+              type="primary"
+              onClick={() => navigate(ROUTES.CHECK_CERTIFICATE.PATH)}
+            >
+              {t("CHECK_CERTIFICATE.TITLE")}
+            </Button>
+          </Flex>
         )}
       </Row>
       <Flex vertical>

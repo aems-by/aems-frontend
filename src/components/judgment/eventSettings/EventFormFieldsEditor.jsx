@@ -14,6 +14,8 @@ import {
   Typography,
 } from "antd";
 import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
@@ -26,14 +28,23 @@ import { tableLocale } from "@/const";
 import { getTranslation } from "@/utils";
 
 // Типы полей, доступные организатору: файлы в первой версии не поддерживаются
-// (ответы хранятся как JSON).
-const FIELD_TYPES = ["text", "textarea", "number", "date", "select", "checkbox"];
+// (ответы хранятся как JSON); phone — белорусский формат номера.
+const FIELD_TYPES = [
+  "text",
+  "textarea",
+  "number",
+  "date",
+  "phone",
+  "select",
+  "checkbox",
+];
 
 const FIELD_TYPE_KEYS = {
   text: "EVENTS.FIELD_TYPE_TEXT",
   textarea: "EVENTS.FIELD_TYPE_TEXTAREA",
   number: "EVENTS.FIELD_TYPE_NUMBER",
   date: "EVENTS.FIELD_TYPE_DATE",
+  phone: "EVENTS.FIELD_TYPE_PHONE",
   select: "EVENTS.FIELD_TYPE_SELECT",
   checkbox: "EVENTS.FIELD_TYPE_CHECKBOX",
 };
@@ -92,6 +103,25 @@ function EventFormFieldsEditor({ eventId }) {
     });
   };
 
+  // порядок полей: стрелками вверх/вниз; системные (ФИО/почта) всегда
+  // первыми и не переставляются
+  const onMove = async (field, delta) => {
+    const customFields = fields.filter((item) => !item.is_system);
+    const index = customFields.findIndex((item) => item.id === field.id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= customFields.length) return;
+
+    const ids = customFields.map((item) => item.id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+
+    try {
+      await eventRegistrationApi.updateFieldsOrder(eventId, ids);
+      loadFields();
+    } catch (error) {
+      // глобальный интерцептор уже показал сообщение
+    }
+  };
+
   const onFinish = async (values) => {
     setIsSaving(true);
     try {
@@ -101,8 +131,11 @@ function EventFormFieldsEditor({ eventId }) {
         hint: values.hint || "",
         field_type: values.field_type || "text",
         required: !!values.required,
+        // список — свои варианты; «Да/Нет» — две подписи вариантов
         options:
-          values.field_type === "select" ? values.options || "" : "",
+          values.field_type === "select" || values.field_type === "checkbox"
+            ? values.options || ""
+            : "",
       };
       if (editingField) {
         await eventRegistrationApi.updateFormField(editingField.id, body);
@@ -126,7 +159,13 @@ function EventFormFieldsEditor({ eventId }) {
       dataIndex: "label",
       key: "label",
       render: (label, record) => (
-        <Space direction="vertical" size={0}>
+        // без break-all: заголовок системного поля на телефоне
+        // переносится по словам, а не побуквенно
+        <Space
+          direction="vertical"
+          size={0}
+          style={{ wordBreak: "normal", overflowWrap: "break-word" }}
+        >
           <Space size={6}>
             {record.is_system && (
               <Tooltip title={t("EVENTS.SYSTEM_FIELD")}>
@@ -162,28 +201,55 @@ function EventFormFieldsEditor({ eventId }) {
     {
       title: t("COMMON.ACTIONS"),
       key: "actions",
-      width: 110,
-      render: (_, record) => (
-        <Space>
-          <Tooltip title={t("COMMON.EDIT")}>
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={() => openEdit(record)}
-            />
-          </Tooltip>
-          {!record.is_system && (
-            <Tooltip title={t("COMMON.DELETE")}>
+      width: 190,
+      render: (_, record) => {
+        const customFields = fields.filter((item) => !item.is_system);
+        const customIndex = record.is_system
+          ? -1
+          : customFields.findIndex((item) => item.id === record.id);
+
+        return (
+          <Space>
+            {!record.is_system && (
+              <>
+                <Tooltip title={t("COMMON.MOVE_UP")}>
+                  <Button
+                    type="text"
+                    icon={<ArrowUpOutlined />}
+                    disabled={customIndex <= 0}
+                    onClick={() => onMove(record, -1)}
+                  />
+                </Tooltip>
+                <Tooltip title={t("COMMON.MOVE_DOWN")}>
+                  <Button
+                    type="text"
+                    icon={<ArrowDownOutlined />}
+                    disabled={customIndex >= customFields.length - 1}
+                    onClick={() => onMove(record, 1)}
+                  />
+                </Tooltip>
+              </>
+            )}
+            <Tooltip title={t("COMMON.EDIT")}>
               <Button
                 type="text"
-                danger
-                icon={<DeleteOutlined />}
-                onClick={() => onDelete(record)}
+                icon={<EditOutlined />}
+                onClick={() => openEdit(record)}
               />
             </Tooltip>
-          )}
-        </Space>
-      ),
+            {!record.is_system && (
+              <Tooltip title={t("COMMON.DELETE")}>
+                <Button
+                  type="text"
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={() => onDelete(record)}
+                />
+              </Tooltip>
+            )}
+          </Space>
+        );
+      },
     },
   ];
 
@@ -221,7 +287,7 @@ function EventFormFieldsEditor({ eventId }) {
         loading={isLoading}
         locale={getTranslation(tableLocale, t)}
         pagination={false}
-        scroll={{ x: true }}
+        scroll={{ x: 900 }}
       />
       <Modal
         open={isModalOpen}
@@ -294,6 +360,35 @@ function EventFormFieldsEditor({ eventId }) {
               <Input.TextArea
                 rows={4}
                 placeholder={t("EVENTS.FIELD_OPTIONS_PLACEHOLDER")}
+              />
+            </Form.Item>
+          )}
+
+          {selectedType === "checkbox" && (
+            <Form.Item
+              name="options"
+              label={t("EVENTS.FIELD_VARIANTS")}
+              extra={t("EVENTS.FIELD_VARIANTS_HINT")}
+              rules={[
+                {
+                  validator(_, value) {
+                    const lines = String(value || "")
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter(Boolean);
+                    if (lines.length > 2) {
+                      return Promise.reject(
+                        new Error(t("EVENTS.FIELD_VARIANTS_TOO_MANY"))
+                      );
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <Input.TextArea
+                rows={2}
+                placeholder={t("EVENTS.FIELD_VARIANTS_PLACEHOLDER")}
               />
             </Form.Item>
           )}

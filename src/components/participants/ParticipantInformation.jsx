@@ -258,7 +258,7 @@ function ParticipantInformation() {
         justify="space-between"
         align="center"
         className="participant-card__header"
-        wrap
+        wrap="wrap"
         gap="middle"
       >
         <Typography.Title level={2} style={{ marginBottom: 0 }}>

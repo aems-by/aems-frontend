@@ -10,3 +10,17 @@
     margin-bottom: 16px;
   }
 }
+
+// на телефоне шапка (название + теги, фильтр + экспорт) идёт в столбик:
+// иначе строка не влезает в экран и даёт горизонтальный скролл
+@media (max-width: 767px) {
+  .judgment__event-registrations__toolbar.judgment__event-registrations__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: 12px;
+
+    > * {
+      max-width: 100%;
+    }
+  }
+}

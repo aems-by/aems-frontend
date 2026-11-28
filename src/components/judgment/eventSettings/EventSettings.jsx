@@ -30,6 +30,7 @@ import EventRequirements from "@/modules/judgment/events/EventRequirements";
 import EventEmail from "@/modules/judgment/events/EventEmail";
 import EventOrganizerName from "@/modules/judgment/events/EventOrganizerName";
 import EventLevel from "@/modules/judgment/events/EventLevel";
+import EventRegistrationTag from "@/modules/judgment/events/EventRegistrationTag";
 import EventPlace from "@/modules/judgment/events/EventPlace";
 import EventRegistrationSwitch from "@/modules/judgment/events/EventRegistrationSwitch";
 import EventRegulation from "@/modules/judgment/events/EventRegulation";
@@ -471,6 +472,7 @@ function EventSettings() {
             event_level: event.event_level,
             participation_needs: event.participation_needs,
             published: event.published,
+            show_registration_tag: event.show_registration_tag !== false,
             registration: {
               registration_start_date: event.registration_start_date,
               registration_finish_date: event.registration_finish_date,
@@ -507,6 +509,7 @@ function EventSettings() {
       event_level,
       participation_needs,
       published,
+      show_registration_tag,
       registration,
       holding,
       event_logo,
@@ -532,6 +535,8 @@ function EventSettings() {
       event_level,
       participation_needs,
       published,
+      // бейдж «Публичная регистрация» на карточке — выбор создателя
+      show_registration_tag: show_registration_tag !== false,
       registration_start_date: registration?.registration_start_date,
       registration_finish_date: registration?.registration_finish_date,
       holding_start_date: holding?.holding_start_date,
@@ -700,12 +705,21 @@ function EventSettings() {
               form={form}
               onChange={onValuesChange}
             />
-            <EventLevel
-              name="event_level"
-              value={values.event_level}
-              form={form}
-              onChange={onValuesChange}
-            />
+            {!isRegistrationEvent ? (
+              <EventLevel
+                name="event_level"
+                value={values.event_level}
+                form={form}
+                onChange={onValuesChange}
+              />
+            ) : (
+              <EventRegistrationTag
+                name="show_registration_tag"
+                value={values.show_registration_tag}
+                form={form}
+                onChange={onValuesChange}
+              />
+            )}
             <EventRequirements
               name="participation_needs"
               value={values.participation_needs}

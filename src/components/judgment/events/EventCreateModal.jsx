@@ -44,6 +44,7 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
       event_type,
       registration_mode,
       capacity_limit,
+      show_registration_tag,
     } = values;
 
     const isRegistrationEvent = event_type === "registration";
@@ -63,6 +64,9 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
         : "auto",
       capacity_limit:
         isRegistrationEvent && capacity_limit ? capacity_limit : null,
+      // бейдж «Публичная регистрация» на карточке — выбор создателя
+      show_registration_tag:
+        !isRegistrationEvent || show_registration_tag !== false,
       registration_start_date: registration?.registration_start_date,
       registration_finish_date: registration?.registration_finish_date,
       holding_start_date: holding?.holding_start_date,
@@ -159,6 +163,8 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
             capacityName="capacity_limit"
             modeValue={values.registration_mode}
             capacityValue={values.capacity_limit}
+            tagName="show_registration_tag"
+            tagValue={values.show_registration_tag}
             onChange={onValuesChange}
             form={form}
           />
@@ -211,12 +217,14 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
           form={form}
           onChange={onValuesChange}
         />
-        <EventLevel
-          name="event_level"
-          value={values.event_level}
-          form={form}
-          onChange={onValuesChange}
-        />
+        {(values.event_type || "competition") !== "registration" && (
+          <EventLevel
+            name="event_level"
+            value={values.event_level}
+            form={form}
+            onChange={onValuesChange}
+          />
+        )}
         <EventRequirements
           name="participation_needs"
           value={values.participation_needs}

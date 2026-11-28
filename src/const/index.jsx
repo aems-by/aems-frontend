@@ -92,6 +92,11 @@ export const ROUTES = {
     TITLE: "Проверка сертификата",
     PATH: "/events/check-certificate",
   },
+  // проверка статуса заявки на мероприятие (публичная, без входа)
+  CHECK_REGISTRATION: {
+    TITLE: "CHECK_REGISTRATION.TITLE",
+    PATH: "/events/check-registration",
+  },
   ABOUT_PROGRAM: {
     TITLE: "USER_SUPPORT.ABOUT_SITE",
     PATH: "/about",
@@ -195,6 +200,7 @@ export const ROUTER_ROUTES = {
   EVENTS_REGISTRATION: ":eventID/registration",
   EVENTS_REGISTER: ":eventID/register",
   EVENTS_CHECK_CERTIFICATE: "check-certificate",
+  EVENTS_CHECK_REGISTRATION: "check-registration",
   JUDGMENT: "judgment/events",
   ANALYTICS: "analytics",
   JUDGMENT_CREATE: "create",

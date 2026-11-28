@@ -1,4 +1,9 @@
-import { InfoCircleOutlined, LinkOutlined, SendOutlined } from "@ant-design/icons";
+import {
+  FormOutlined,
+  InfoCircleOutlined,
+  LinkOutlined,
+  SendOutlined,
+} from "@ant-design/icons";
 import { competenciesApi, eventApi, organizerApi } from "@/api";
 import noLogo from "@/assets/img/auth-background.png";
 import Loader from "@/components/loader/Loader";
@@ -185,7 +190,7 @@ function EventInformation() {
     <div className="events__event-information__container">
       <Loader show={isLoading} />
       <Breadcrumb items={items} className="events__event-information__breadcrumbs" />
-      <Flex justify="space-between" align="center" wrap gap={12}>
+      <Flex justify="space-between" align="center" wrap="wrap" gap={12}>
         <Typography.Title level={2} style={{ marginBottom: 0, marginTop: 0 }}>
           {t("EVENTS.INFO_ABOUT_EVENT")}
         </Typography.Title>
@@ -324,21 +329,23 @@ function EventInformation() {
                 {organizers.map((org) => org.name).join(", ")}
               </Typography.Text>
             </Col>
-            <Col
-              xs={24}
-              sm={24}
-              md={12}
-              flex="1"
-              className="events__event-information__align-right"
-            >
-              <Typography.Text strong>
-                {t("COMMON.LEVEL_OF_EVENT")}
-              </Typography.Text>
-              <br />
-              <Typography.Text>
-                {t(getEventLevel(dataEvent.event_level))}
-              </Typography.Text>
-            </Col>
+            {!isRegistrationEvent && (
+              <Col
+                xs={24}
+                sm={24}
+                md={12}
+                flex="1"
+                className="events__event-information__align-right"
+              >
+                <Typography.Text strong>
+                  {t("COMMON.LEVEL_OF_EVENT")}
+                </Typography.Text>
+                <br />
+                <Typography.Text>
+                  {t(getEventLevel(dataEvent.event_level))}
+                </Typography.Text>
+              </Col>
+            )}
           </Row>
           <Row className="events__event-information__rows-margin">
             <Col>
@@ -363,7 +370,7 @@ function EventInformation() {
               {isRegistrationEvent ? (
                 // публичная регистрация: гость без входа, без карточки Participant
                 finishDate > now && startDate < now ? (
-                  <Flex gap="small" align="center" vertical>
+                  <Flex gap="small" align="center">
                     <Button
                       onClick={() =>
                         navigate(ROUTES.EVENTS_REGISTER.PATH(eventID))
@@ -446,7 +453,7 @@ function EventInformation() {
         className="events__event-information__actions"
         gap="middle"
         align="center"
-        wrap
+        wrap="wrap"
       >
         {!isRegistrationEvent && (
           <Button
@@ -454,6 +461,19 @@ function EventInformation() {
             onClick={() => setIsRulesOpen(true)}
           >
             {t("COMMON.REGULATION")}
+          </Button>
+        )}
+        {isRegistrationEvent && (
+          // проверка статуса заявки: мероприятие берётся из этой страницы
+          <Button
+            icon={<FormOutlined />}
+            onClick={() =>
+              navigate(
+                `${ROUTES.CHECK_REGISTRATION.PATH}?event=${eventID}`
+              )
+            }
+          >
+            {t("CHECK_REGISTRATION.TITLE")}
           </Button>
         )}
         <Button

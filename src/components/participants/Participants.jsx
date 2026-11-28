@@ -52,7 +52,7 @@ function Participants() {
           <Flex
             gap="middle"
             align="center"
-            wrap
+            wrap="wrap"
             className="page-header-controls"
           >
             <SearchInput

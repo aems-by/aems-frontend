@@ -81,7 +81,7 @@ function Feedback() {
       <Flex
         justify="space-between"
         align="center"
-        wrap
+        wrap="wrap"
         gap={12}
         className="user-support__header"
       >

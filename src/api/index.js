@@ -27,12 +27,15 @@ export * from "./eventRegistration";
 // проверки, глобальный тост только дублировал бы сообщение;
 // public_card — карточка участника рисует своё состояние «не найден»;
 // webauthn/login — ошибки входа по ключу показывает сама страница входа
-// (message.error), глобальный тост дублировал бы их
+// (message.error), глобальный тост дублировал бы их;
+// check_status — страница «Проверка регистрации» рисует своё состояние
+// (заявка не найдена / лимит запросов), глобальный тост дублировал бы его
 const excludedUrls = [
   "/user/profile",
   "get_certificate_by_id",
   "public_card",
   "webauthn/login",
+  "check_status",
 ];
 
 export const instance = axios.create({

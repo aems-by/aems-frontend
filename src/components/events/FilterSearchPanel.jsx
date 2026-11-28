@@ -98,7 +98,7 @@ export const FilterSearchPanel = ({ onSubmit }) => {
           </Flex>
         </Flex>
 
-        <Flex className="filter-search-panel__buttons" gap="small" wrap>
+        <Flex className="filter-search-panel__buttons" gap="small" wrap="wrap">
           <Button size="large" type="primary" onClick={handleSubmit}>
             {t("COMMON.APPLY")}
           </Button>

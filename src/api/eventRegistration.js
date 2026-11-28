@@ -24,6 +24,28 @@ export const eventRegistrationApi = {
       .delete("/event_registration/form_field", { params: { field_id: fieldId } })
       .then((r) => r.data),
 
+  // порядок кастомных полей: field_ids в новом порядке (системные — первыми)
+  updateFieldsOrder: (eventId, fieldIds) =>
+    instance
+      .patch("/event_registration/fields_order", {
+        event_id: Number(eventId),
+        field_ids: fieldIds,
+      })
+      .then((r) => r.data),
+
+  // --- публичная проверка заявки (без входа) ----------------------------
+  getPublicRegistrationEvents: () =>
+    instance
+      .get("/event_registration/public_events")
+      .then((response) => response.data),
+
+  checkRegistrationStatus: (eventId, email) =>
+    instance
+      .get("/event_registration/check_status", {
+        params: { event_id: eventId, email },
+      })
+      .then((response) => response.data),
+
   // --- заявки -----------------------------------------------------------
   // публичный приём (гость): event_id — query-параметр
   createRegistration: (eventId, body) =>
@@ -51,6 +73,15 @@ export const eventRegistrationApi = {
     instance
       .delete("/event_registration/registration", {
         params: { registration_id: registrationId },
+      })
+      .then((response) => response.data),
+
+  // выгрузка заявок в Excel (по умолчанию — подтверждённые)
+  exportRegistrations: (eventId, status = "confirmed") =>
+    instance
+      .get("/event_registration/export", {
+        params: { event_id: eventId, status },
+        responseType: "blob",
       })
       .then((response) => response.data),
 };

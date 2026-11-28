@@ -80,7 +80,7 @@ function JudgmentEvents() {
         >
           <Flex
             justify="flex-end"
-            wrap
+            wrap="wrap"
             gap="middle"
             className="page-header-controls"
           >
