@@ -1,0 +1,23 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
+// публичная форма регистрации гостя на мероприятии (без компетенций)
+.events {
+  &__event-register {
+    &__container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding-top: 16px;
+      padding-bottom: 32px;
+    }
+
+    &__header {
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    &__card {
+      border-radius: 14px;
+    }
+  }
+}

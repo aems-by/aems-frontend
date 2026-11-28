@@ -20,6 +20,7 @@ export * from "./organizers";
 export * from "./notification";
 export * from "./certificates";
 export * from "./webauthn";
+export * from "./eventRegistration";
 
 // /user/profile — проверка авторизации при загрузке (401 для гостя — норма);
 // get_certificate_by_id — 404 показывается локальным блоком на странице

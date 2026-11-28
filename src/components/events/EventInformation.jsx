@@ -177,6 +177,10 @@ function EventInformation() {
   const startDate = dayjs(dataEvent.registration_start_date);
   const now = dayjs();
 
+  // мероприятие (событие без компетенций): только регистрация участников
+  const isRegistrationEvent =
+    (dataEvent.event_type || "competition") === "registration";
+
   return (
     <div className="events__event-information__container">
       <Loader show={isLoading} />
@@ -356,7 +360,33 @@ function EventInformation() {
             className="events__event-information__rows-margin"
           >
             <Col xs={24} sm={24} md={12}>
-              {finishDate > now && startDate < now ? (
+              {isRegistrationEvent ? (
+                // публичная регистрация: гость без входа, без карточки Participant
+                finishDate > now && startDate < now ? (
+                  <Flex gap="small" align="center" vertical>
+                    <Button
+                      onClick={() =>
+                        navigate(ROUTES.EVENTS_REGISTER.PATH(eventID))
+                      }
+                      type="primary"
+                    >
+                      {t("EVENTS.REGISTER_TO_EVENT")}
+                    </Button>
+                    <Typography.Text>
+                      {t("EVENTS.TIME_UNTIL_PREPOSITION")}{" "}
+                      {finishDate.format(extendedDateFormat)}
+                    </Typography.Text>
+                  </Flex>
+                ) : finishDate > now ? (
+                  <Typography.Text>
+                    {t("EVENTS.REGISTRATION_NOT_STARTED")}
+                  </Typography.Text>
+                ) : (
+                  <Typography.Text>
+                    {t("EVENTS.REGISTRATION_CLOSED")}
+                  </Typography.Text>
+                )
+              ) : finishDate > now && startDate < now ? (
                 canRegister ? (
                   <Flex gap="small" align="center">
                     <Button
@@ -418,12 +448,14 @@ function EventInformation() {
         align="center"
         wrap
       >
-        <Button
-          type="primary"
-          onClick={() => setIsRulesOpen(true)}
-        >
-          {t("COMMON.REGULATION")}
-        </Button>
+        {!isRegistrationEvent && (
+          <Button
+            type="primary"
+            onClick={() => setIsRulesOpen(true)}
+          >
+            {t("COMMON.REGULATION")}
+          </Button>
+        )}
         <Button
           type="primary"
           icon={<SendOutlined />}
@@ -433,18 +465,25 @@ function EventInformation() {
         </Button>
       </Flex>
       <br />
-      <Typography.Title level={3} className="event-settings__compitation-title">
-        {t("COMMON.NOMINATIONS")}
-      </Typography.Title>
-      <Table
-        columns={columns}
-        dataSource={dataNominations}
-        locale={{
-          emptyText: t("COMMON.NO_NOMINATIONS"),
-        }}
-        rowKey="id"
-        pagination={false}
-      />
+      {!isRegistrationEvent && (
+        <>
+          <Typography.Title
+            level={3}
+            className="event-settings__compitation-title"
+          >
+            {t("COMMON.NOMINATIONS")}
+          </Typography.Title>
+          <Table
+            columns={columns}
+            dataSource={dataNominations}
+            locale={{
+              emptyText: t("COMMON.NO_NOMINATIONS"),
+            }}
+            rowKey="id"
+            pagination={false}
+          />
+        </>
+      )}
       <EventPhotoGallery eventId={eventID} />
     </div>
   );

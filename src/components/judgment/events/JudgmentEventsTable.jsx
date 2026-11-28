@@ -3,6 +3,7 @@ import {
   InfoCircleOutlined,
   UsergroupAddOutlined,
   DeleteOutlined,
+  UnorderedListOutlined,
 } from "@ant-design/icons";
 import { paginationLocale, tableLocale, ROUTES } from "@/const";
 import { changeDateFormat } from "@/utils";
@@ -11,7 +12,9 @@ import {
   Button,
   Flex,
   List,
+  Space,
   Table,
+  Tag,
   Tooltip,
   Typography,
   Modal,
@@ -30,7 +33,14 @@ function JudgmentEventsTable({ EventsData, onDelete }) {
     {
       title: t("EVENTS.NAME_OF_EVENT"),
       key: "nameEvent",
-      render: (data) => data.event?.name,
+      render: ({ event }) => (
+        <Space size={8} wrap>
+          <Typography.Text>{event?.name}</Typography.Text>
+          {event?.event_type === "registration" && (
+            <Tag color="blue">{t("EVENTS.TYPE_REGISTRATION_ONLY")}</Tag>
+          )}
+        </Space>
+      ),
       sorter: (a, b) => a.event.name.localeCompare(b.event.name),
     },
     {
@@ -95,16 +105,31 @@ function JudgmentEventsTable({ EventsData, onDelete }) {
                 }
               />
             </Tooltip>
-            {finishDate >= currentDate && startDate <= currentDate && (
-              <Tooltip title={t("EVENTS.PARTICIPANT_REGISTRATION")}>
+            {event.event_type === "registration" ? (
+              // у мероприятия компетенций нет — вместо регистрации
+              // участников открываем заявки
+              <Tooltip title={t("EVENTS.OPEN_REGISTRATIONS")}>
                 <Button
                   type="text"
-                  icon={<UsergroupAddOutlined />}
+                  icon={<UnorderedListOutlined />}
                   onClick={() =>
-                    navigate(ROUTES.EVENTS_REGISTRATION.PATH(event.id))
+                    navigate(ROUTES.JUDGMENT_EVENT_REGISTRATIONS.PATH(event.id))
                   }
                 />
               </Tooltip>
+            ) : (
+              finishDate >= currentDate &&
+              startDate <= currentDate && (
+                <Tooltip title={t("EVENTS.PARTICIPANT_REGISTRATION")}>
+                  <Button
+                    type="text"
+                    icon={<UsergroupAddOutlined />}
+                    onClick={() =>
+                      navigate(ROUTES.EVENTS_REGISTRATION.PATH(event.id))
+                    }
+                  />
+                </Tooltip>
+              )
             )}
             <Tooltip title={t("COMMON.DELETE")}>
               <Button

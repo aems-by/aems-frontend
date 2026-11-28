@@ -10,6 +10,8 @@ import EventPlace from "@/modules/judgment/events/EventPlace";
 import EventRegisterDate from "@/modules/judgment/events/EventRegisterDate";
 import EventRegulation from "@/modules/judgment/events/EventRegulation";
 import EventRequirements from "@/modules/judgment/events/EventRequirements";
+import EventType from "@/modules/judgment/events/EventType";
+import EventRegistrationSettings from "@/modules/judgment/events/EventRegistrationSettings";
 import { Button, Form, message, Modal, notification } from "antd";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,7 +41,12 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
       event_logo,
       event_regulation,
       organizer_name,
+      event_type,
+      registration_mode,
+      capacity_limit,
     } = values;
+
+    const isRegistrationEvent = event_type === "registration";
 
     const event_data = {
       name,
@@ -49,6 +56,13 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
       event_level,
       participation_needs,
       published: false,
+      event_type: event_type || "competition",
+      // настройки приёма заявок имеют смысл только у мероприятия
+      registration_mode: isRegistrationEvent
+        ? registration_mode || "auto"
+        : "auto",
+      capacity_limit:
+        isRegistrationEvent && capacity_limit ? capacity_limit : null,
       registration_start_date: registration?.registration_start_date,
       registration_finish_date: registration?.registration_finish_date,
       holding_start_date: holding?.holding_start_date,
@@ -58,7 +72,10 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
 
     const formData = new FormData();
     formData.append("logo", event_logo || "");
-    formData.append("rules", event_regulation || "");
+    // положение (PDF) нужно только соревнованию
+    if (!isRegistrationEvent) {
+      formData.append("rules", event_regulation || "");
+    }
     formData.append("event_data", JSON.stringify(event_data));
 
     try {
@@ -92,12 +109,15 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
       setValues({});
       setFileList([]);
       onOk();
-      notification.info({
-        message: t("COMMON.ATTENTION"),
-        description: t("EVENTS.AT_LEAST_ONE_NOMINATION_FOR_CREATE_EVENT"),
-        duration: 120,
-        placement: "bottomRight",
-      });
+      // напоминание о компетенциях нужно только соревнованию
+      if ((values.event_type || "competition") === "competition") {
+        notification.info({
+          message: t("COMMON.ATTENTION"),
+          description: t("EVENTS.AT_LEAST_ONE_NOMINATION_FOR_CREATE_EVENT"),
+          duration: 120,
+          placement: "bottomRight",
+        });
+      }
     }
     setIsLoading(false);
   };
@@ -127,6 +147,22 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
         onValuesChange={onValuesChange}
       >
         <EventName name="name" value={values.name} />
+        <EventType
+          name="event_type"
+          value={values.event_type}
+          onChange={onValuesChange}
+          form={form}
+        />
+        {(values.event_type || "competition") === "registration" && (
+          <EventRegistrationSettings
+            modeName="registration_mode"
+            capacityName="capacity_limit"
+            modeValue={values.registration_mode}
+            capacityValue={values.capacity_limit}
+            onChange={onValuesChange}
+            form={form}
+          />
+        )}
         <EventLogo
           name="event_logo"
           value={values.event_logo}
@@ -148,13 +184,15 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
           onChange={onValuesChange}
         />
         <EventPlace name="event_place" value={values.event_place} />
-        <EventRegulation
-          name="event_regulation"
-          value={values.event_regulation}
-          required={true}
-          form={form}
-          onChange={onValuesChange}
-        />
+        {(values.event_type || "competition") !== "registration" && (
+          <EventRegulation
+            name="event_regulation"
+            value={values.event_regulation}
+            required={true}
+            form={form}
+            onChange={onValuesChange}
+          />
+        )}
         <EventRegisterDate
           name="registration"
           value={values.registration}

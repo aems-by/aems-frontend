@@ -1,0 +1,349 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Flex,
+  message,
+  Modal,
+  Popconfirm,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
+import {
+  CheckOutlined,
+  CloseOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+} from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
+import Loader from "@/components/loader/Loader";
+import { eventApi, eventRegistrationApi } from "@/api";
+import { ROUTES } from "@/const";
+
+import "./sass/event-registrations.scss";
+
+const STATUS_TAG = {
+  new: { color: "processing", key: "EVENTS.STATUS_NEW" },
+  confirmed: { color: "success", key: "EVENTS.STATUS_CONFIRMED" },
+  rejected: { color: "error", key: "EVENTS.STATUS_REJECTED" },
+};
+
+// Страница создателя мероприятия: заявки участников
+// (событие без компетенций, регистрация без карточки Participant).
+function EventRegistrations() {
+  const { t } = useTranslation();
+  const { eventID } = useParams();
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [event, setEvent] = useState(null);
+  const [registrations, setRegistrations] = useState([]);
+  const [fields, setFields] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [isAnswersOpen, setIsAnswersOpen] = useState(false);
+  const [selected, setSelected] = useState(null);
+
+  const loadRegistrations = useCallback(async () => {
+    try {
+      const data = await eventRegistrationApi.getRegistrations(
+        eventID,
+        statusFilter || null
+      );
+      setRegistrations(data);
+    } catch (error) {
+      // глобальный интерцептор показал сообщение
+    }
+  }, [eventID, statusFilter]);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [eventData, fieldsData] = await Promise.all([
+          eventApi.getEvent(eventID),
+          eventRegistrationApi.getFormFields(eventID),
+        ]);
+        setEvent(eventData.event);
+        setFields(fieldsData);
+      } catch (error) {
+        // ошибка уже показана
+      } finally {
+        setTimeout(() => setIsLoading(false), 200);
+      }
+    };
+    load();
+  }, [eventID]);
+
+  useEffect(() => {
+    loadRegistrations();
+  }, [loadRegistrations]);
+
+  const fieldLabelByKey = useMemo(() => {
+    const map = {};
+    fields.forEach((field) => {
+      map[field.key] = field.label;
+    });
+    return map;
+  }, [fields]);
+
+  const setStatus = async (registration, nextStatus) => {
+    try {
+      await eventRegistrationApi.setRegistrationStatus(
+        registration.id,
+        nextStatus
+      );
+      message.success(
+        t(
+          nextStatus === "confirmed"
+            ? "EVENTS.REGISTRATION_CONFIRM_SUCCESS"
+            : "EVENTS.REGISTRATION_REJECT_SUCCESS"
+        )
+      );
+      loadRegistrations();
+    } catch (error) {
+      // ошибка уже показана
+    }
+  };
+
+  const onDelete = (registration) => {
+    Modal.confirm({
+      title: t("COMMON.ARE_YOU_SURE"),
+      content: t("EVENTS.ARE_YOU_SURE_REMOVE_REGISTRATION"),
+      okText: t("COMMON.YES"),
+      cancelText: t("COMMON.CANCEL"),
+      onOk: async () => {
+        try {
+          await eventRegistrationApi.deleteRegistration(registration.id);
+          message.success(t("EVENTS.REGISTRATION_DELETE_SUCCESS"));
+          loadRegistrations();
+        } catch (error) {
+          // ошибка уже показана
+        }
+      },
+    });
+  };
+
+  const openAnswers = (registration) => {
+    setSelected(registration);
+    setIsAnswersOpen(true);
+  };
+
+  const columns = [
+    {
+      title: t("APPEALS.FULL_NAME"),
+      dataIndex: "full_name",
+      key: "full_name",
+      render: (name) => name || "—",
+    },
+    {
+      title: t("COMMON.EMAIL"),
+      dataIndex: "email",
+      key: "email",
+      render: (email) => (
+        <Typography.Link href={`mailto:${email}`}>{email}</Typography.Link>
+      ),
+    },
+    {
+      title: t("EVENTS.REGISTRATION_STATUS"),
+      dataIndex: "status",
+      key: "status",
+      width: 160,
+      render: (status) => {
+        const tag = STATUS_TAG[status] || { color: "default", key: status };
+        return <Tag color={tag.color}>{t(tag.key)}</Tag>;
+      },
+    },
+    {
+      title: t("EVENTS.CREATED_AT"),
+      dataIndex: "created_at",
+      key: "created_at",
+      width: 170,
+      render: (value) =>
+        value ? new Date(value).toLocaleString("ru-RU") : "—",
+    },
+    {
+      title: t("COMMON.ACTIONS"),
+      key: "actions",
+      width: 190,
+      render: (_, record) => (
+        <Space>
+          <Tooltip title={t("EVENTS.OPEN_REGISTRATIONS")}>
+            <Button
+              type="text"
+              icon={<EyeOutlined />}
+              onClick={() => openAnswers(record)}
+            />
+          </Tooltip>
+          {record.status !== "confirmed" && (
+            <Tooltip title={t("EVENTS.CONFIRM_REGISTRATION")}>
+              <Button
+                type="text"
+                icon={<CheckOutlined />}
+                style={{ color: "#52c41a" }}
+                onClick={() => setStatus(record, "confirmed")}
+              />
+            </Tooltip>
+          )}
+          {record.status !== "rejected" && (
+            <Tooltip title={t("EVENTS.REJECT_REGISTRATION")}>
+              <Button
+                type="text"
+                icon={<CloseOutlined />}
+                style={{ color: "#ff4d4f" }}
+                onClick={() => setStatus(record, "rejected")}
+              />
+            </Tooltip>
+          )}
+          <Popconfirm
+            title={t("COMMON.ARE_YOU_SURE")}
+            onConfirm={() => onDelete(record)}
+            okText={t("COMMON.YES")}
+            cancelText={t("COMMON.CANCEL")}
+          >
+            <Tooltip title={t("COMMON.DELETE")}>
+              <Button type="text" danger icon={<DeleteOutlined />} />
+            </Tooltip>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
+
+  const breadcrumbs = [
+    { title: t(ROUTES.JUDGMENT.TITLE), href: ROUTES.JUDGMENT.PATH },
+    {
+      title: event?.name || "",
+      href: ROUTES.EVENTS_DESCRIPTION.PATH(eventID),
+    },
+    { title: t("EVENTS.REGISTRATIONS") },
+  ];
+
+  const counts = useMemo(
+    () =>
+      registrations.reduce(
+        (acc, item) => {
+          acc[item.status] = (acc[item.status] || 0) + 1;
+          return acc;
+        },
+        { new: 0, confirmed: 0, rejected: 0 }
+      ),
+    [registrations]
+  );
+
+  return (
+    <div className="judgment__event-registrations__container">
+      <Loader show={isLoading} />
+      <Typography.Title level={2}>{t("EVENTS.REGISTRATIONS")}</Typography.Title>
+      <Breadcrumb items={breadcrumbs} />
+
+      <Flex
+        justify="space-between"
+        align="center"
+        wrap
+        gap={12}
+        className="judgment__event-registrations__toolbar"
+      >
+        <Space size="middle" wrap>
+          <Typography.Text strong>{event?.name}</Typography.Text>
+          {event?.registration_mode === "manual" ? (
+            <Tag color="orange">{t("EVENTS.REGISTRATION_MODE_MANUAL")}</Tag>
+          ) : (
+            <Tag color="green">{t("EVENTS.REGISTRATION_MODE_AUTO")}</Tag>
+          )}
+          {event?.capacity_limit ? (
+            <Tag>
+              {t("EVENTS.CAPACITY_LIMIT")}: {counts.confirmed}/{event.capacity_limit}
+            </Tag>
+          ) : null}
+        </Space>
+
+        <Select
+          style={{ minWidth: 220 }}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: "", label: t("EVENTS.REGISTRATION_STATUS_ALL") },
+            { value: "new", label: t("EVENTS.STATUS_NEW") },
+            { value: "confirmed", label: t("EVENTS.STATUS_CONFIRMED") },
+            { value: "rejected", label: t("EVENTS.STATUS_REJECTED") },
+          ]}
+        />
+      </Flex>
+
+      <Table
+        columns={columns}
+        dataSource={registrations}
+        rowKey="id"
+        loading={isLoading}
+        locale={{ emptyText: t("EVENTS.REGISTRATIONS_EMPTY") }}
+        pagination={{ pageSize: 20, showSizeChanger: false }}
+        scroll={{ x: true }}
+      />
+
+      <Modal
+        open={isAnswersOpen}
+        title={t("EVENTS.REGISTRATION_FORM")}
+        footer={
+          <Button onClick={() => setIsAnswersOpen(false)}>
+            {t("COMMON.CLOSE")}
+          </Button>
+        }
+        onCancel={() => setIsAnswersOpen(false)}
+        destroyOnClose
+      >
+        {selected && (
+          <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+            <div>
+              <Typography.Text strong>{t("APPEALS.FULL_NAME")}:</Typography.Text>{" "}
+              {selected.full_name || "—"}
+            </div>
+            <div>
+              <Typography.Text strong>{t("COMMON.EMAIL")}:</Typography.Text>{" "}
+              {selected.email}
+            </div>
+            <div>
+              <Typography.Text strong>
+                {t("EVENTS.REGISTRATION_STATUS")}:
+              </Typography.Text>{" "}
+              <Tag
+                color={
+                  (STATUS_TAG[selected.status] || {}).color || "default"
+                }
+              >
+                {t((STATUS_TAG[selected.status] || {}).key || selected.status)}
+              </Tag>
+            </div>
+            <Card size="small" title={t("EVENTS.REGISTRATION_FORM")}>
+              {Object.keys(selected.answers || {}).length === 0 ? (
+                <Typography.Text type="secondary">—</Typography.Text>
+              ) : (
+                <Space direction="vertical" size="small" style={{ width: "100%" }}>
+                  {Object.entries(selected.answers).map(([key, value]) => (
+                    <div key={key}>
+                      <Typography.Text type="secondary">
+                        {fieldLabelByKey[key] || key}:
+                      </Typography.Text>{" "}
+                      {value === true
+                        ? t("COMMON.YES")
+                        : value === false || value === ""
+                          ? t("COMMON.NO")
+                          : String(value)}
+                    </div>
+                  ))}
+                </Space>
+              )}
+            </Card>
+          </Space>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+export default EventRegistrations;

@@ -11,11 +11,13 @@ import Auth from "@/components/auth/Auth";
 import FirstAuth from "@/components/auth/FirstAuth";
 import EventsRegistration from "@/components/eventRegistration/EventRegistration";
 import EventInformation from "@/components/events/EventInformation";
+import EventRegisterForm from "@/components/events/EventRegisterForm";
 import Events from "@/components/events/Events";
 import Forbidden from "@/components/forbidden/Forbidden";
 import Competencies from "@/components/judgment/competencies/Competencies";
 import Judgment from "@/components/judgment/events/JudgmentEvents";
 import EventSettings from "@/components/judgment/eventSettings/EventSettings";
+import EventRegistrations from "@/components/judgment/eventRegistrations/EventRegistrations";
 import JudgmentGroupStage from "@/components/judgment/groupStage/JudgmentGroupStage";
 import JudgmentPlayOff from "@/components/judgment/playOff/JudgmentPlayOff";
 import TimeMatches from "@/components/judgment/timeMatches/TimeMatches";
@@ -191,6 +193,11 @@ function App() {
                     path={ROUTER_ROUTES.EVENTS_DESCRIPTION}
                     element={<EventInformation />}
                   />
+                  {/* публичная регистрация гостя на мероприятии */}
+                  <Route
+                    path={ROUTER_ROUTES.EVENTS_REGISTER}
+                    element={<EventRegisterForm />}
+                  />
                   <Route
                     path={ROUTER_ROUTES.EVENTS_REGISTRATION}
                     element={
@@ -232,6 +239,15 @@ function App() {
                     element={
                       <ProtectedRoute allowedRoles={[Roles.ADMIN, Roles.JUDGE]}>
                         <EventSettings />
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* заявки на мероприятие (событие без компетенций) */}
+                  <Route
+                    path={ROUTER_ROUTES.JUDGMENT_EVENT_REGISTRATIONS}
+                    element={
+                      <ProtectedRoute allowedRoles={[Roles.ADMIN, Roles.JUDGE]}>
+                        <EventRegistrations />
                       </ProtectedRoute>
                     }
                   />

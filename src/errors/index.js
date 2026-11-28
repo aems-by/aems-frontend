@@ -115,6 +115,12 @@ export const ERRORS = {
     "ERRORS.EDUCATIONAL_INSTITUTION_CANNOT_BE_NONE_FOR_NON_JUDGE_USER",
   "user account is already confirmed": "ERRORS.USER_ACCOUNT_ALREADY_CONFIRMED",
 
+  // публичная регистрация на мероприятии (событие без компетенций)
+  "event does not accept registrations": "ERRORS.EVENT_NO_REGISTRATION",
+  "event is not published": "ERRORS.EVENT_NOT_PUBLISHED",
+  "already registered": "ERRORS.EVENT_ALREADY_REGISTERED",
+  "no seats left": "ERRORS.EVENT_NO_SEATS",
+
   // блокировка пользователя администратором
   "user is blocked": "ERRORS.USER_IS_BLOCKED",
   "user is already blocked": "ERRORS.USER_ALREADY_BLOCKED",

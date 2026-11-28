@@ -114,6 +114,11 @@ export const ROUTES = {
     TITLE: "EVENTS.PARTICIPANT_REGISTRATION",
     PATH: (eventID) => `/events/${eventID}/registration`,
   },
+  // публичная форма регистрации гостя на мероприятие (без компетенций)
+  EVENTS_REGISTER: {
+    TITLE: "EVENTS.REGISTER_TO_EVENT",
+    PATH: (eventID) => `/events/${eventID}/register`,
+  },
   JUDGMENT: {
     TITLE: "COMMON.EVENT_MANAGEMENT",
     PATH: "/judgment/events",
@@ -133,6 +138,11 @@ export const ROUTES = {
   JUDGMENT_EVENT_SETTINGS: {
     TITLE: "COMMON.EDIT",
     PATH: (eventID) => `/judgment/events/${eventID}/settings`,
+  },
+  // заявки на мероприятие (событие без компетенций) — страница создателя
+  JUDGMENT_EVENT_REGISTRATIONS: {
+    TITLE: "EVENTS.REGISTRATIONS",
+    PATH: (eventID) => `/judgment/events/${eventID}/registrations`,
   },
   JUDGMENT_GROUP_STAGE: {
     TITLE: "NOMINATION_TYPES.GROUP",
@@ -183,12 +193,14 @@ export const ROUTER_ROUTES = {
   EVENT: "event",
   EVENTS_DESCRIPTION: ":eventID",
   EVENTS_REGISTRATION: ":eventID/registration",
+  EVENTS_REGISTER: ":eventID/register",
   EVENTS_CHECK_CERTIFICATE: "check-certificate",
   JUDGMENT: "judgment/events",
   ANALYTICS: "analytics",
   JUDGMENT_CREATE: "create",
   JUDGMENT_CREATE_TEST: "create/test",
   JUDGMENT_EVENT_SETTINGS: ":eventID/settings",
+  JUDGMENT_EVENT_REGISTRATIONS: ":eventID/registrations",
   JUDGMENT_GROUP_STAGE: ":eventId/:nominationId/group-stage",
   JUDGMENT_PLAYOFF_STAGE: ":eventId/:nominationId/play-off",
   JUDGMENT_TIME_MATCHES: ":eventId/:nominationId/time-matches",

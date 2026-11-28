@@ -17,6 +17,7 @@ import {
   TrophyOutlined,
   TeamOutlined,
   LinkOutlined,
+  UnorderedListOutlined,
 } from "@ant-design/icons";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -39,6 +40,7 @@ import CompetitionModal from "@/modules/judgment/events/CompetitionModal";
 import CompetitionGroupModal from "@/modules/judgment/events/CompetitionGroupModal";
 import ParticipantModal from "@/modules/judgment/events/ParticipantModal";
 import ParticipantsCheckingModal from "./ParticipantsCheckingModal";
+import EventFormFieldsEditor from "./EventFormFieldsEditor";
 import { eventApi, competenciesApi, participantApi, organizerApi } from "@/api";
 import {
   tableLocale,
@@ -84,6 +86,9 @@ function EventSettings() {
   const [eventCompetenciesData, setEventCompetenciesData] = useState(null);
   const [competenciesParticipantsData, setCompetenciesParticipantsData] =
     useState([]);
+  // тип события: "competition" (соревнование) | "registration" (мероприятие)
+  const [eventType, setEventType] = useState("competition");
+  const isRegistrationEvent = eventType === "registration";
 
   useEffect(() => {
     const getEventCompetenciesData = async () => {
@@ -442,11 +447,11 @@ function EventSettings() {
   const getNominations = () => {
     eventApi.getEventByJudge(eventID).then((data) => {
       setEventInfo(data.nominations);
-      if (data.nominations.length > 0) {
-        setSwitchDisabled(false);
-      } else {
-        setSwitchDisabled(true);
-      }
+      // у мероприятия (только регистрация) компетенций нет — свиток
+      // публикации всё равно должен быть доступен
+      const isRegistration =
+        (data.event?.event_type || "competition") === "registration";
+      setSwitchDisabled(!isRegistration && data.nominations.length === 0);
     });
   };
 
@@ -456,6 +461,7 @@ function EventSettings() {
         eventApi.getEventByJudge(eventID).then((data) => {
           setEvent(data);
           const { event } = data;
+          setEventType(event.event_type || "competition");
 
           const initialValues = {
             name: event.name,
@@ -658,14 +664,16 @@ function EventSettings() {
               onChange={onValuesChange}
             />
             <EventPlace name="event_place" value={values.event_place} />
-            <EventRegulation
-              name="event_regulation"
-              value={values.event_regulation}
-              required={false}
-              onChange={onValuesChange}
-              form={form}
-              existing={values.existing_rules_path}
-            />
+            {!isRegistrationEvent && (
+              <EventRegulation
+                name="event_regulation"
+                value={values.event_regulation}
+                required={false}
+                onChange={onValuesChange}
+                form={form}
+                existing={values.existing_rules_path}
+              />
+            )}
             <EventRegisterDate
               name="registration"
               value={values.registration}
@@ -710,26 +718,48 @@ function EventSettings() {
           </Form>
         </Col>
         <Col xs={24} sm={24} md={24} lg={16}>
-          <Typography.Title
-            level={3}
-            className="event-settings__compitation-title"
-          >
-            {t("COMMON.NOMINATIONS")}
-          </Typography.Title>
-          <Button
-            onClick={() => setIsAddCompitationModalOpen(true)}
-            type="primary"
-            className="event-settings__add-compitation-btn"
-          >
-            {t("EVENTS.ADD_NOMINATION")}
-          </Button>
-          <Table
-            columns={columns}
-            dataSource={eventInfo}
-            locale={getTranslation(tableLocale, t)}
-            pagination={false}
-          />
-          <EventPhotoGallery eventId={eventID} forEdit={true} />
+          {isRegistrationEvent ? (
+            <>
+              <Typography.Title level={3}>
+                {t("EVENTS.FORM_FIELDS")}
+              </Typography.Title>
+              <Button
+                type="primary"
+                icon={<UnorderedListOutlined />}
+                style={{ marginBottom: 16 }}
+                onClick={() =>
+                  navigate(ROUTES.JUDGMENT_EVENT_REGISTRATIONS.PATH(eventID))
+                }
+              >
+                {t("EVENTS.OPEN_REGISTRATIONS")}
+              </Button>
+              <EventFormFieldsEditor eventId={eventID} />
+              <EventPhotoGallery eventId={eventID} forEdit={true} />
+            </>
+          ) : (
+            <>
+              <Typography.Title
+                level={3}
+                className="event-settings__compitation-title"
+              >
+                {t("COMMON.NOMINATIONS")}
+              </Typography.Title>
+              <Button
+                onClick={() => setIsAddCompitationModalOpen(true)}
+                type="primary"
+                className="event-settings__add-compitation-btn"
+              >
+                {t("EVENTS.ADD_NOMINATION")}
+              </Button>
+              <Table
+                columns={columns}
+                dataSource={eventInfo}
+                locale={getTranslation(tableLocale, t)}
+                pagination={false}
+              />
+              <EventPhotoGallery eventId={eventID} forEdit={true} />
+            </>
+          )}
         </Col>
       </Row>
       <CompitationModal
