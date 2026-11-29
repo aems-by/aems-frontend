@@ -46,11 +46,12 @@ function AppealForm({
 
   // в модальном окне со страницы мероприятия поле получателя не рендерится
   // (presetRecipient), и useWatch возвращает undefined — темы становились
-  // пустыми и Select показывал «No data»
+  // пустыми и Select показывал «No data». К обращениям администрации
+  // канал закрыт: связь с администрацией только по почте info@aems.by
   const recipient =
     Form.useWatch("recipient", form) ??
     presetRecipient ??
-    APPEAL_RECIPIENTS.ADMIN;
+    APPEAL_RECIPIENTS.EVENT;
   const topic = Form.useWatch("topic", form);
 
   const goBack = () => {
@@ -86,9 +87,10 @@ function AppealForm({
     setIsLoading(true);
     try {
       const isOtherTopic = topic === APPEAL_TOPIC_OTHER;
-      // в модальном окне поле получателя не рендерится — в values его нет
+      // в модальном окне поле получателя не рендерится — в values его нет;
+      // обращения к администрации больше не принимаются
       const recipientValue =
-        values.recipient ?? presetRecipient ?? APPEAL_RECIPIENTS.ADMIN;
+        values.recipient ?? presetRecipient ?? APPEAL_RECIPIENTS.EVENT;
       await appealApi.createAppeal({
         recipient: recipientValue,
         event_id:
@@ -157,7 +159,7 @@ function AppealForm({
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         initialValues={{
-          recipient: presetRecipient ?? APPEAL_RECIPIENTS.ADMIN,
+          recipient: presetRecipient ?? APPEAL_RECIPIENTS.EVENT,
           ...(presetEventId ? { event_id: presetEventId } : {}),
         }}
         style={{ maxWidth: 560 }}
@@ -166,31 +168,9 @@ function AppealForm({
           <Typography.Title level={3}>{t("APPEALS.TITLE")}</Typography.Title>
         )}
 
-        {!presetRecipient && (
-          <Form.Item
-            name="recipient"
-            label={t("APPEALS.RECIPIENT")}
-            rules={[{ required: true, message: t("APPEALS.CHOOSE_RECIPIENT") }]}
-          >
-            <Select
-              options={[
-                {
-                  value: APPEAL_RECIPIENTS.ADMIN,
-                  label: t("APPEALS.RECIPIENT_ADMIN"),
-                },
-                {
-                  value: APPEAL_RECIPIENTS.EVENT,
-                  label: t("APPEALS.RECIPIENT_EVENT"),
-                },
-              ]}
-              onChange={() =>
-                form.resetFields(["topic", "custom_topic", "event_id"])
-              }
-            />
-          </Form.Item>
-        )}
-
-        {!presetEventId && recipient === APPEAL_RECIPIENTS.EVENT && (
+        {/* получатель только один — организатор мероприятия; выбора
+            «администрация» в форме больше нет */}
+        {!presetEventId && (
           <Form.Item
             name="event_id"
             label={t("APPEALS.EVENT")}

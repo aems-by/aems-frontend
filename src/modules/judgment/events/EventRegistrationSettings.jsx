@@ -2,8 +2,6 @@ import { Typography, Flex, InputNumber, Radio } from "antd";
 import FormItem from "antd/es/form/FormItem";
 import { useTranslation } from "react-i18next";
 
-import EventRegistrationTag from "./EventRegistrationTag";
-
 import "./sass/events.scss";
 
 // Form.Item инжектит value/onChange в прямого ребёнка; Flex раздаёт их
@@ -23,8 +21,6 @@ function EventRegistrationSettings({
   capacityName,
   modeValue,
   capacityValue,
-  tagName = "show_registration_tag",
-  tagValue,
   onChange: onChangeBase,
   form,
 }) {
@@ -99,13 +95,6 @@ function EventRegistrationSettings({
           </Typography.Text>
         </FieldContainer>
       </FormItem>
-
-      <EventRegistrationTag
-        name={tagName}
-        value={tagValue}
-        onChange={onChangeBase}
-        form={form}
-      />
     </Flex>
   );
 }

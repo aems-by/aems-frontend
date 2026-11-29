@@ -64,7 +64,9 @@ function AdminPanelNav({ role }) {
             </Tooltip>
           </li>
         )}
-        {(role === Roles.ADMIN || role === Roles.JUDGE) && (
+        {/* Обращения к администрации закрыты (связь только по почте):
+            раздел остаётся у организаторов мероприятий */}
+        {role === Roles.JUDGE && (
           <li className="admin-panel__item">
             <Tooltip placement="right" title={t(ROUTES.APPEALS_MANAGE.TITLE)}>
               <NavLink

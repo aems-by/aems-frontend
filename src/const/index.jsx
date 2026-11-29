@@ -356,7 +356,8 @@ export const userGuide = "/user_guide.pdf";
 export const cookiesPolicy = "/legal?tab=cookies";
 export const participantsTemplate = "/backend/static/files/participants_template.xlsx";
 
-// система обращений
+// система обращений: получатель только организатор мероприятия;
+// связь с администрацией портала — по почте info@aems.by
 export const APPEAL_RECIPIENTS = {
   ADMIN: "admin",
   EVENT: "event",
@@ -368,15 +369,9 @@ export const APPEAL_STATUS = {
   CLOSED: "closed",
 };
 
-// темы обращений в зависимости от получателя (последняя — «Другая тема»)
+// темы обращений организатору мероприятия (последняя — «Другая тема»)
 export const APPEAL_TOPIC_OTHER = "APPEALS.TOPIC_OTHER";
 export const APPEAL_TOPICS = {
-  [APPEAL_RECIPIENTS.ADMIN]: [
-    "APPEALS.TOPIC_PORTAL_WORK",
-    "APPEALS.TOPIC_REGISTRATION_ACCESS",
-    "APPEALS.TOPIC_DOCUMENTS",
-    APPEAL_TOPIC_OTHER,
-  ],
   [APPEAL_RECIPIENTS.EVENT]: [
     "APPEALS.TOPIC_PARTICIPANTS",
     "APPEALS.TOPIC_RESULTS",

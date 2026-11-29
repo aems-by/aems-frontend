@@ -163,8 +163,6 @@ function EventCreateModal({ isOpen, onOk, onCancel, name, onAdd }) {
             capacityName="capacity_limit"
             modeValue={values.registration_mode}
             capacityValue={values.capacity_limit}
-            tagName="show_registration_tag"
-            tagValue={values.show_registration_tag}
             onChange={onValuesChange}
             form={form}
           />

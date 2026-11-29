@@ -1,13 +1,12 @@
 import {
   CalendarOutlined,
-  FormOutlined,
   HomeOutlined,
   StarOutlined,
 } from "@ant-design/icons";
 import noLogo from "@/assets/img/auth-background.png";
 import { ROUTES, paginationLocale, API_URL } from "@/const";
 import { changeDateFormat, getEventLevel, getTranslation } from "@/utils";
-import { Card, List, Tag, Tooltip, Typography } from "antd";
+import { Card, List, Tooltip, Typography } from "antd";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useDevice } from "@/hooks";
@@ -54,12 +53,6 @@ function EventsList({ events }) {
             >
               {event.name}
             </Typography.Title>
-            {event.event_type === "registration" &&
-              event.show_registration_tag !== false && (
-                <Tag icon={<FormOutlined />} color="blue">
-                  {t("EVENTS.TYPE_PUBLIC_REGISTRATION")}
-                </Tag>
-              )}
             <Typography.Text type="secondary">
               <CalendarOutlined />
               {changeDateFormat(event.holding_start_date) !==

@@ -114,10 +114,10 @@ function AppealsManage() {
     }
   };
 
+  // обращения к администрации закрыты — видны только обращения
+  // организаторам мероприятий
   const recipientLabel = (appeal) =>
-    appeal.recipient === "admin"
-      ? t("APPEALS.RECIPIENT_ADMIN")
-      : appeal.event_name || t("APPEALS.RECIPIENT_EVENT");
+    appeal.event_name || t("APPEALS.RECIPIENT_EVENT");
 
   const columns = [
     {
@@ -237,7 +237,7 @@ function AppealsManage() {
       </Flex>
 
       <Typography.Paragraph type="secondary" style={{ marginBottom: 16 }}>
-        {role === "admin" ? t("APPEALS.ADMIN_DESC") : t("APPEALS.JUDGE_DESC")}
+        {t("APPEALS.JUDGE_DESC")}
       </Typography.Paragraph>
 
       <Divider />

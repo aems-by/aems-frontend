@@ -2,9 +2,11 @@ import {
   Button,
   Typography,
   Breadcrumb,
+  Divider,
   Table,
   Row,
   Col,
+  Flex,
   message,
   Form,
   Space,
@@ -30,7 +32,6 @@ import EventRequirements from "@/modules/judgment/events/EventRequirements";
 import EventEmail from "@/modules/judgment/events/EventEmail";
 import EventOrganizerName from "@/modules/judgment/events/EventOrganizerName";
 import EventLevel from "@/modules/judgment/events/EventLevel";
-import EventRegistrationTag from "@/modules/judgment/events/EventRegistrationTag";
 import EventPlace from "@/modules/judgment/events/EventPlace";
 import EventRegistrationSwitch from "@/modules/judgment/events/EventRegistrationSwitch";
 import EventRegulation from "@/modules/judgment/events/EventRegulation";
@@ -589,7 +590,11 @@ function EventSettings() {
   };
 
   const onValuesChange = (changedValues) => {
-    setPublished(!published);
+    // локальный published обновляется только когда меняется сам свиток
+    // (раньше флипался при любом изменении формы)
+    if ("published" in changedValues) {
+      setPublished(!!changedValues.published);
+    }
     if (changedValues.event_logo?.status === STATUS_OF_EVENT.REMOVED) {
       changedValues.event_logo = null;
     }
@@ -632,6 +637,8 @@ function EventSettings() {
       <Loader show={isLoading} />
       <Typography.Title level={2}>{t("EVENTS.EVENT_EDIT")}</Typography.Title>
       <Breadcrumb items={items} />
+      {/* полоса-разделитель, как на остальных страницах */}
+      <Divider />
       <Row gutter={16}>
         <Col xs={24} sm={24} md={18} lg={8}>
           <Form
@@ -643,24 +650,12 @@ function EventSettings() {
             onFinishFailed={onFinishFailed}
             onValuesChange={onValuesChange}
           >
+            {/* Порядок полей: основная информация -> даты -> содержание ->
+                файлы -> публикация -> действия */}
             <Typography.Title level={3}>
               {t("EVENTS.EVENT_DATA")}
             </Typography.Title>
             <EventName name="name" value={values.name} />
-            <EventLogo
-              name="event_logo"
-              value={values.event_logo}
-              required={false}
-              onChange={onValuesChange}
-              form={form}
-              existingImage={values.existing_logo_path}
-              fileList={fileList}
-              setFileList={setFileList}
-            />
-            <EventEmail
-              name="participant_question_email"
-              value={values.participant_question_email}
-            />
             <EventOrganizerName
               name="organizers"
               eventId={eventID}
@@ -669,16 +664,10 @@ function EventSettings() {
               onChange={onValuesChange}
             />
             <EventPlace name="event_place" value={values.event_place} />
-            {!isRegistrationEvent && (
-              <EventRegulation
-                name="event_regulation"
-                value={values.event_regulation}
-                required={false}
-                onChange={onValuesChange}
-                form={form}
-                existing={values.existing_rules_path}
-              />
-            )}
+            <EventEmail
+              name="participant_question_email"
+              value={values.participant_question_email}
+            />
             <EventRegisterDate
               name="registration"
               value={values.registration}
@@ -693,78 +682,113 @@ function EventSettings() {
               onChange={onValuesChange}
               isEdit={true}
             />
-            <EventRegistrationSwitch
-              name="published"
-              value={values.published}
-              onChange={onValuesChange}
-              disabled={switchDisabled}
-            />
             <EventDescription
               name="description"
               value={values.description}
               form={form}
               onChange={onValuesChange}
             />
-            {!isRegistrationEvent ? (
-              <EventLevel
-                name="event_level"
-                value={values.event_level}
-                form={form}
-                onChange={onValuesChange}
-              />
-            ) : (
-              <EventRegistrationTag
-                name="show_registration_tag"
-                value={values.show_registration_tag}
-                form={form}
-                onChange={onValuesChange}
-              />
-            )}
             <EventRequirements
               name="participation_needs"
               value={values.participation_needs}
               form={form}
               onChange={onValuesChange}
             />
-            <Button type="primary" htmlType="submit" loading={loadings[0]}>
-              {t("COMMON.SAVE")}
-            </Button>
+            {!isRegistrationEvent && (
+              <EventLevel
+                name="event_level"
+                value={values.event_level}
+                form={form}
+                onChange={onValuesChange}
+              />
+            )}
+            <EventLogo
+              name="event_logo"
+              value={values.event_logo}
+              required={false}
+              onChange={onValuesChange}
+              form={form}
+              existingImage={values.existing_logo_path}
+              fileList={fileList}
+              setFileList={setFileList}
+            />
+            {!isRegistrationEvent && (
+              <EventRegulation
+                name="event_regulation"
+                value={values.event_regulation}
+                required={false}
+                onChange={onValuesChange}
+                form={form}
+                existing={values.existing_rules_path}
+              />
+            )}
+            {/* публикация: свиток — в конце, перед действиями */}
+            <EventRegistrationSwitch
+              name="published"
+              value={values.published}
+              onChange={onValuesChange}
+              disabled={switchDisabled}
+            />
+            <Space size="middle">
+              <Button type="primary" htmlType="submit" loading={loadings[0]}>
+                {t("COMMON.SAVE")}
+              </Button>
+              <Button onClick={() => navigate(ROUTES.JUDGMENT.PATH)}>
+                {t("COMMON.CANCEL")}
+              </Button>
+            </Space>
           </Form>
         </Col>
         <Col xs={24} sm={24} md={24} lg={16}>
           {isRegistrationEvent ? (
             <>
-              <Typography.Title level={3}>
-                {t("EVENTS.FORM_FIELDS")}
-              </Typography.Title>
-              <Button
-                type="primary"
-                icon={<UnorderedListOutlined />}
-                style={{ marginBottom: 16 }}
-                onClick={() =>
-                  navigate(ROUTES.JUDGMENT_EVENT_REGISTRATIONS.PATH(eventID))
-                }
+              {/* заголовок и действия в одной строке */}
+              <Flex
+                justify="space-between"
+                align="center"
+                wrap="wrap"
+                gap={12}
+                style={{ marginBottom: 8 }}
               >
-                {t("EVENTS.OPEN_REGISTRATIONS")}
-              </Button>
+                <Typography.Title level={3} style={{ margin: 0 }}>
+                  {t("EVENTS.FORM_FIELDS")}
+                </Typography.Title>
+                <Button
+                  icon={<UnorderedListOutlined />}
+                  onClick={() =>
+                    navigate(ROUTES.JUDGMENT_EVENT_REGISTRATIONS.PATH(eventID))
+                  }
+                >
+                  {t("EVENTS.OPEN_REGISTRATIONS")}
+                </Button>
+              </Flex>
               <EventFormFieldsEditor eventId={eventID} />
               <EventPhotoGallery eventId={eventID} forEdit={true} />
             </>
           ) : (
             <>
-              <Typography.Title
-                level={3}
-                className="event-settings__compitation-title"
+              <Flex
+                justify="space-between"
+                align="center"
+                wrap="wrap"
+                gap={12}
+                style={{ marginBottom: 8 }}
               >
-                {t("COMMON.NOMINATIONS")}
-              </Typography.Title>
-              <Button
-                onClick={() => setIsAddCompitationModalOpen(true)}
-                type="primary"
-                className="event-settings__add-compitation-btn"
-              >
-                {t("EVENTS.ADD_NOMINATION")}
-              </Button>
+                <Typography.Title
+                  level={3}
+                  className="event-settings__compitation-title"
+                  style={{ margin: 0 }}
+                >
+                  {t("COMMON.NOMINATIONS")}
+                </Typography.Title>
+                <Button
+                  onClick={() => setIsAddCompitationModalOpen(true)}
+                  type="primary"
+                  className="event-settings__add-compitation-btn"
+                >
+                  {t("EVENTS.ADD_NOMINATION")}
+                </Button>
+              </Flex>
               <Table
                 columns={columns}
                 dataSource={eventInfo}

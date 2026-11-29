@@ -107,7 +107,7 @@ function EventRegisterForm() {
           ]}
           {...extra}
         >
-          <Input allowClear placeholder="name@example.com" />
+          <Input allowClear placeholder="example@example.com" />
         </Form.Item>
       );
     }

@@ -179,7 +179,9 @@ function App() {
                 <Route
                   path={ROUTER_ROUTES.APPEALS_MANAGE}
                   element={
-                    <ProtectedRoute allowedRoles={[Roles.ADMIN, Roles.JUDGE]}>
+                    // раздел только для организаторов: обращения к
+                    // администрации закрыты, связь — по почте
+                    <ProtectedRoute allowedRoles={[Roles.JUDGE]}>
                       <AppealsManage />
                     </ProtectedRoute>
                   }

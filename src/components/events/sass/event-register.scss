@@ -24,16 +24,27 @@
 
 // antd 5.14 при requiredMark="optional" вешает на обязательные поля класс
 // ant-form-item-required-mark-optional и гасит звёздочку (правило antd идёт
-// с :not(.ant-form-item-required-mark-optional)). Возвращаем её, не теряя
-// пометку «(необязательно)» у необязательных полей. Специфичность выше,
-// чем у правила antd, поэтому побеждает без !important.
+// с :not(.ant-form-item-required-mark-optional)). Возвращаем её — но после
+// названия поля (::after вместо стандартного ::before), не теряя пометку
+// «(необязательно)» у необязательных полей. Специфичность выше, чем у
+// правила antd, поэтому побеждает без !important.
 .events__event-register__container
   .events__event-register__card
   .ant-form-item
   .ant-form-item-label
   > label.ant-form-item-required::before {
+  content: none;
+}
+.events__event-register__container
+  .events__event-register__card
+  .ant-form-item
+  .ant-form-item-label
+  > label.ant-form-item-required::after {
   display: inline-block;
-  margin-inline-end: 4px;
+  // antd в вертикальном layout гасит ::after подписи (visibility: hidden) —
+  // возвращаем видимость, иначе звёздочка не видна
+  visibility: visible;
+  margin-inline-start: 4px;
   color: $red;
   font-size: 14px;
   font-family: SimSun, sans-serif;

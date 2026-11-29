@@ -42,7 +42,8 @@ function MobileAdminPanelNav({ role }) {
             />
           </li>
         )}
-        {(role === Roles.ADMIN || role === Roles.JUDGE) && (
+        {/* Обращения к администрации закрыты — только у организаторов */}
+        {role === Roles.JUDGE && (
           <li className="mobile-admin-panel__item">
             <NavLink
               to={ROUTES.APPEALS_MANAGE.PATH}

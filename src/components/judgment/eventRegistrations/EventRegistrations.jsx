@@ -3,6 +3,7 @@ import {
   Breadcrumb,
   Button,
   Card,
+  Divider,
   Flex,
   message,
   Modal,
@@ -343,13 +344,21 @@ function EventRegistrations() {
         </Space>
       </Flex>
 
+      {/* полоса-разделитель, как на остальных страницах */}
+      <Divider />
+
       <Table
         columns={columns}
         dataSource={registrations}
         rowKey="id"
         loading={isLoading}
         locale={{ emptyText: t("EVENTS.REGISTRATIONS_EMPTY") }}
-        pagination={{ pageSize: 20, showSizeChanger: false }}
+        pagination={{
+          pageSize: 20,
+          showSizeChanger: false,
+          // номера страниц — по центру, а не прижаты вправо
+          position: ["bottomCenter"],
+        }}
         // фиксированная минимальная ширина: на телефоне колонки не
         // сжимаются, таблица прокручивается горизонтально
         scroll={{ x: 1000 }}
