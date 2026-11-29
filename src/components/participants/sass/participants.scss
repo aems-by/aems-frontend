@@ -53,6 +53,13 @@
     margin-top: 24px;
   }
 
+  // на десктопе блок информации и блок ключевых показателей стоят
+  // в один ряд (2/3 + 1/3) — карточки тянутся на всю высоту ряда,
+  // иначе под короткой карточкой остаётся пустота
+  &__card--stretch {
+    height: 100%;
+  }
+
   &__photo-wrap {
     display: flex;
     justify-content: center;
@@ -95,9 +102,13 @@
     word-break: break-word;
   }
 
-  &__info {
-    .ant-descriptions-item-label {
-      color: #6a778e;
+  &__info.ant-descriptions .ant-descriptions-item-label {
+    color: #6a778e;
+
+    // antd добавляет margin-inline-start: 2px перед двоеточием-::after,
+    // из-за чего после названия поля виден «пробел» — убираем
+    &::after {
+      margin-inline-start: 0;
     }
   }
 }

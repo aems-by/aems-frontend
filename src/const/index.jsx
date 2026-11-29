@@ -107,6 +107,8 @@ export const ROUTES = {
     PATH: "/personal-data",
   },
   LEGAL_DOCUMENTS: { TITLE: "LEGAL.PAGE_TITLE", PATH: "/legal" },
+  // открытая документация API и вебхуков (публичная, без входа)
+  API_DOCS: { TITLE: "API_DOCS.TITLE", PATH: "/api-docs" },
   FEEDBACK: { TITLE: "USER_SUPPORT.FEEDBACK", PATH: "/feedback" },
   APPEALS: { TITLE: "APPEALS.TITLE", PATH: "/appeals" },
   APPEALS_MANAGE: { TITLE: "APPEALS.MANAGE_TITLE", PATH: "/appeals/manage" },
@@ -191,6 +193,7 @@ export const ROUTER_ROUTES = {
   AGREEMENT: "agreement",
   PERSONAL_DATA: "personal-data",
   LEGAL_DOCUMENTS: "legal",
+  API_DOCS: "api-docs",
   FEEDBACK: "feedback",
   APPEALS: "appeals",
   APPEALS_MANAGE: "appeals/manage",

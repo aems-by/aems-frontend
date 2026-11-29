@@ -98,6 +98,51 @@
   border: none;
 }
 
+// Внутренняя обёртка стрелок: белый фон antd светился при наведении
+// и при выбранном значении (правило ant-input-number-outlined не
+// срабатывает — в форме корень приходит без этого модификатора)
+.dark-theme .ant-input-number {
+  background: #2f2f2f !important;
+}
+
+.dark-theme .ant-input-number-handler-wrap {
+  background: #2f2f2f !important;
+}
+
+.dark-theme .ant-input-number-handler-up-inner,
+.dark-theme .ant-input-number-handler-down-inner {
+  color: #b5b5b5 !important;
+}
+
+// Segmented (выбор типа мероприятия): antd отдаёт светлые токены,
+// в .darkTheme для него стилей не было — трек, метки и выбранный
+// элемент перекрашиваем здесь
+.dark-theme .ant-segmented {
+  background: #2f2f2f;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.dark-theme .ant-segmented-item {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.dark-theme .ant-segmented-item:hover {
+  color: #fff;
+}
+
+.dark-theme .ant-segmented-item-selected {
+  background-color: #3679ff;
+  color: #fff;
+}
+
+.dark-theme .ant-segmented-thumb {
+  background: #3679ff;
+}
+
+.dark-theme .ant-segmented-item-label {
+  color: inherit;
+}
+
 .dark-theme .ant-picker-datetime-panel,
 .dark-theme .ant-picker-footer,
 .dark-theme .ant-picker-header {

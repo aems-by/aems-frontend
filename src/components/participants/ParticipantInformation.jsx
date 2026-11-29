@@ -298,8 +298,9 @@ function ParticipantInformation() {
       )}
 
       <Row gutter={[24, 24]}>
-        {/* 1. Блок информации */}
-        <Col xs={24}>
+        {/* 1. Блок информации — на десктопе занимает 2/3 ширины,
+            рядом с ним (справа) блок ключевых показателей */}
+        <Col xs={24} lg={16}>
           <Card
             title={
               <Space size={8}>
@@ -307,7 +308,7 @@ function ParticipantInformation() {
                 {t("PARTICIPANTS.INFO")}
               </Space>
             }
-            className="participant-card__card"
+            className="participant-card__card participant-card__card--stretch"
           >
             <div className="participant-card__info-row">
               <div className="participant-card__photo-wrap">
@@ -393,8 +394,9 @@ function ParticipantInformation() {
           </Card>
         </Col>
 
-        {/* 2. Блок ключевых показателей */}
-        <Col xs={24}>
+        {/* 2. Блок ключевых показателей — на десктопе справа
+            от блока информации, на мобильных — под ним */}
+        <Col xs={24} lg={8}>
           <Card
             title={
               <Space size={8}>
@@ -402,7 +404,7 @@ function ParticipantInformation() {
                 {t("PARTICIPANTS.KEY_INDICATORS")}
               </Space>
             }
-            className="participant-card__card"
+            className="participant-card__card participant-card__card--stretch"
           >
             <Row gutter={[16, 16]}>
               <Col xs={8} md={8}>

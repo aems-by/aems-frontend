@@ -5,7 +5,6 @@ import UserLastnameInput from "@/modules/user/UserLastnameInput";
 import UserOrganizationInput from "@/modules/user/UserOrganizationInput";
 import UserPatronymicInput from "@/modules/user/UserPatronymicInput";
 import UserPhoneInput from "@/modules/user/UserPhoneInput";
-import UserRoleInput from "@/modules/user/UserRoleInput";
 import { Button, Col, Form, Row, Typography, message, Divider } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { changeUserProfile, getUserSelector } from "@/store/users";
@@ -14,6 +13,8 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import UserPasswordModal from "./UserPasswordChange";
 import WebauthnKeys from "./WebauthnKeys";
+import ApiKeyBlock from "./ApiKeyBlock";
+import WebhooksBlock from "./WebhooksBlock";
 
 import "./sass/user-settings.scss";
 
@@ -31,7 +32,6 @@ function UsersSettings() {
       firstname: user.data.first_name,
       lastname: user.data.second_name,
       patronymic: user.data.third_name,
-      role: user.data.role,
       email: user.data.email,
       phone: user.data.phone,
       organization: user.data.educational_institution,
@@ -100,7 +100,6 @@ function UsersSettings() {
             <UserOrganizationInput name="organization" />
           </Col>
           <Col xs={24} sm={24} md={8}>
-            <UserRoleInput disabled name="role" />
             <Button
               type="primary"
               onClick={() => setIsUserPasswordModalOpen(true)}
@@ -127,6 +126,14 @@ function UsersSettings() {
       <Divider />
 
       <WebauthnKeys />
+
+      <Divider />
+
+      <ApiKeyBlock />
+
+      <Divider />
+
+      <WebhooksBlock />
 
       <UserPasswordModal
         isOpen={isUserPasswordModalOpen}

@@ -31,6 +31,7 @@ import UserSettings from "@/components/userSettings/UserSettings";
 import AboutProgram from "@/components/userSupport/AboutProgram";
 import LegalDocument from "@/components/userSupport/LegalDocument";
 import LegalDocuments from "@/components/userSupport/LegalDocuments";
+import ApiDocs from "@/components/apiDocs/ApiDocs";
 import Feedback from "@/components/userSupport/Feedback";
 import AppealsManage from "@/components/appeals/AppealsManage";
 import FloatMenu from "@/components/floatMenu/FloatMenu";
@@ -156,6 +157,8 @@ function App() {
                   path={ROUTER_ROUTES.LEGAL_DOCUMENTS}
                   element={<LegalDocuments />}
                 />
+                {/* открытая документация API и вебхуков (без входа) */}
+                <Route path={ROUTER_ROUTES.API_DOCS} element={<ApiDocs />} />
                 <Route
                   path={ROUTER_ROUTES.AGREEMENT}
                   element={
