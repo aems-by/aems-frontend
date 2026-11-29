@@ -383,7 +383,9 @@ function EventRegisterForm() {
           >
             {fields.map(renderField)}
 
-            <Form.Item label={t("ERRORS.CAPTCHA_REQUIRED")}>
+            {/* капча обязательна: required убирает пометку «(необязательно)»,
+                кнопка заблокирована до получения токена Turnstile */}
+            <Form.Item label={t("ERRORS.CAPTCHA_REQUIRED")} required>
               <Captcha
                 action="event_register"
                 onSuccess={onCaptchaChange}
@@ -395,6 +397,7 @@ function EventRegisterForm() {
               type="primary"
               htmlType="submit"
               loading={isSubmitting}
+              disabled={!captchaToken}
               block
             >
               {t("EVENTS.REGISTER_SUBMIT")}

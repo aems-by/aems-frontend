@@ -1,4 +1,6 @@
 .dark-theme .ant-card {
   background-color: #363636;
   border: none;
+  // наследуемый цвет текста у antd чёрный — на тёмной карточке не читается
+  color: #fff;
 }

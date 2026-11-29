@@ -1,7 +1,8 @@
 .dark-theme .ant-select-selector {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff !important;
-  border: none !important;
+  // рамка иначе поле сливается с карточкой (#363636)
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 .dark-theme .ant-select-selection-placeholder {
@@ -9,7 +10,7 @@
 }
 
 .dark-theme .ant-select-selection-item {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff !important;
 }
 
@@ -41,9 +42,9 @@
 }
 
 .dark-theme .ant-input-affix-wrapper {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 
   ::placeholder {
     color: #b5b5b5;
@@ -51,9 +52,9 @@
 }
 
 .dark-theme .ant-input {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 
   ::placeholder {
     color: #b5b5b5;
@@ -62,9 +63,9 @@
 
 .dark-theme .ant-picker,
 .dark-theme .ant-picker-input {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 
   ::placeholder {
     color: #b5b5b5 !important;
@@ -72,7 +73,7 @@
 }
 
 .dark-theme .ant-input-number-input {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   color: #fff !important;
   border: none !important;
 
@@ -88,11 +89,12 @@
 }
 
 .dark-theme .ant-input-number-outlined {
-  border: none !important;
+  background: #2f2f2f !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
 }
 
 .dark-theme .ant-input-number-handler {
-  background: #363636 !important;
+  background: #2f2f2f !important;
   border: none;
 }
 

@@ -16,7 +16,9 @@
   }
 
   li:last-child {
-    color: $dark-blue;
+    // $dark-blue (#3679ff) на #292929 даёт контраст 3.7:1 — ниже нормы,
+    // берём светлый оттенок (#7ea7f9 ≈ 6:1)
+    color: $light-blue;
   }
 
   li a,

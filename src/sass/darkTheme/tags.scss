@@ -1,0 +1,35 @@
+// antd по умолчанию красит теги светлой пастелью (фон #f6ffed, текст
+// #389e0d) — на тёмной странице такой чип выглядит выбросом, а зелёный
+// текст на светлом даёт контраст 2.2:1. В тёмной теме — тёмный фон
+// и светлый текст.
+
+.dark-theme .ant-tag {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #d9d9d9;
+}
+
+.dark-theme .ant-tag-success {
+  background: rgba(82, 196, 26, 0.16);
+  border-color: rgba(82, 196, 26, 0.45);
+  color: #95de64;
+}
+
+.dark-theme .ant-tag-error {
+  background: rgba(255, 77, 79, 0.16);
+  border-color: rgba(255, 77, 79, 0.45);
+  color: #ff7875;
+}
+
+.dark-theme .ant-tag-processing,
+.dark-theme .ant-tag-blue {
+  background: rgba(24, 144, 255, 0.16);
+  border-color: rgba(24, 144, 255, 0.45);
+  color: #69b1ff;
+}
+
+.dark-theme .ant-tag-warning {
+  background: rgba(250, 173, 20, 0.16);
+  border-color: rgba(250, 173, 20, 0.45);
+  color: #ffe58f;
+}
