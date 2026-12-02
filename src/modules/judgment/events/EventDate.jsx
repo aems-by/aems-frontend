@@ -77,10 +77,15 @@ function EventDate({ name, value, onChange: onChangeBase, form, isEdit }) {
                   const registrationFinishDate = form.getFieldValue(
                     `registration_registration_finish_date`
                   );
+                  // сравнение по календарным дням: дата начала проведения
+                  // может совпадать с датой окончания регистрации — запрещаем
+                  // только строго более ранний день (время суток не важно)
                   if (
                     value &&
                     registrationFinishDate &&
-                    dayjs(value).isBefore(dayjs(registrationFinishDate))
+                    dayjs(value)
+                      .startOf("day")
+                      .isBefore(dayjs(registrationFinishDate).startOf("day"))
                   ) {
                     return Promise.reject(
                       new Error(

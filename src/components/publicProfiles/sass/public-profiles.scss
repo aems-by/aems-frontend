@@ -1,0 +1,92 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
+// Раздел «Публичные профили»: список, редактор, блоки контента.
+
+.public-profiles {
+  max-width: 1100px;
+
+  &__header {
+    margin-bottom: 20px;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    color: $dark-blue;
+    font-size: 16px;
+  }
+
+  &__form {
+    max-width: 820px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+// ── блок контента в редакторе ────────────────────────────────
+.profile-block {
+  padding: 14px;
+  border: 1px solid rgba(54, 121, 255, 0.28);
+  border-radius: 10px;
+  background-color: rgba(54, 121, 255, 0.04);
+
+  &__header {
+    margin-bottom: 10px;
+  }
+
+  &__photos {
+    gap: 12px;
+  }
+
+  &__photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+}
+
+// ── редактор таблицы ─────────────────────────────────────────
+.profile-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+
+  &__row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  &__input {
+    width: 170px;
+  }
+
+  &__remove {
+    cursor: pointer;
+    color: #ff4d4f;
+
+    &:hover {
+      color: #ff7875;
+    }
+  }
+}
+
+// ── тёмная тема ──────────────────────────────────────────────
+.dark-theme {
+  .public-profiles__badge {
+    color: $light-blue;
+  }
+
+  .profile-block {
+    background-color: rgba(54, 121, 255, 0.1);
+    border-color: rgba(126, 167, 249, 0.35);
+  }
+}

@@ -1,4 +1,14 @@
 import { EventEmitter } from "events";
+import {
+  BugFilled,
+  CodeOutlined,
+  CrownOutlined,
+  HeartOutlined,
+  SafetyCertificateOutlined,
+  StarFilled,
+  TeamOutlined,
+  TrophyFilled,
+} from "@ant-design/icons";
 import BronzeMedal from "@/assets/img/bronze-medal.png";
 import GoldMedal from "@/assets/img/gold-medal.png";
 import SilverMedal from "@/assets/img/silver-medal.png";
@@ -11,6 +21,48 @@ export const Roles = {
   JUDGE: "judge",
   SPECIALIST: "specialist",
 };
+
+// служебные бейджи участника (иконка после отчества на карточке).
+// Ставит и видит только администратор с адресом полного доступа
+export const ParticipantBadges = [
+  { value: "bug", icon: <BugFilled />, labelKey: "PARTICIPANTS.BADGE_BUG" },
+  { value: "team", icon: <TeamOutlined />, labelKey: "PARTICIPANTS.BADGE_TEAM" },
+  { value: "code", icon: <CodeOutlined />, labelKey: "PARTICIPANTS.BADGE_CODE" },
+  {
+    value: "heart",
+    icon: <HeartOutlined />,
+    labelKey: "PARTICIPANTS.BADGE_HEART",
+  },
+  {
+    value: "security",
+    icon: <SafetyCertificateOutlined />,
+    labelKey: "PARTICIPANTS.BADGE_SECURITY",
+  },
+  {
+    value: "lead",
+    icon: <CrownOutlined />,
+    labelKey: "PARTICIPANTS.BADGE_LEAD",
+  },
+  {
+    value: "trophy",
+    icon: <TrophyFilled />,
+    labelKey: "PARTICIPANTS.BADGE_TROPHY",
+  },
+  {
+    value: "star",
+    icon: <StarFilled />,
+    labelKey: "PARTICIPANTS.BADGE_STAR",
+  },
+];
+
+export const getParticipantBadge = (value) =>
+  ParticipantBadges.find((badge) => badge.value === value) || null;
+
+// бейджи участника/профиля: массив значений → массив описаний с иконками
+export const getParticipantBadges = (values) =>
+  (Array.isArray(values) ? values : [])
+    .map((value) => ParticipantBadges.find((badge) => badge.value === value))
+    .filter(Boolean);
 
 export const FILE_UPLOADING = {
   UPLOADING: "uploading",
@@ -84,6 +136,11 @@ export const ROUTES = {
     PATH: (participantID) => `/participants/${participantID}`,
   },
   USERS_CONTROL: { TITLE: "COMMON.USER_MANAGEMENT", PATH: "/users" },
+  // публичные профили — отдельный раздел (только полный доступ по IP)
+  PUBLIC_PROFILES: {
+    TITLE: "PUBLIC_PROFILES.MENU_TITLE",
+    PATH: "/public-profiles",
+  },
   USER_SETTINGS: {
     TITLE: "USER_SETTINGS.USER_SETTINGS",
     PATH: "/settings",
@@ -109,6 +166,8 @@ export const ROUTES = {
   LEGAL_DOCUMENTS: { TITLE: "LEGAL.PAGE_TITLE", PATH: "/legal" },
   // открытая документация API и вебхуков (публичная, без входа)
   API_DOCS: { TITLE: "API_DOCS.TITLE", PATH: "/api-docs" },
+  // пошаговое руководство для участников и организаторов (публичное)
+  WIKI: { TITLE: "WIKI.TITLE", PATH: "/wiki" },
   FEEDBACK: { TITLE: "USER_SUPPORT.FEEDBACK", PATH: "/feedback" },
   APPEALS: { TITLE: "APPEALS.TITLE", PATH: "/appeals" },
   APPEALS_MANAGE: { TITLE: "APPEALS.MANAGE_TITLE", PATH: "/appeals/manage" },
@@ -188,12 +247,17 @@ export const ROUTER_ROUTES = {
   PARTICIPANTS: "participants",
   PARTICIPANT_INFORMATION: ":participantID",
   USERS_CONTROL: "users",
+  // публичные профили: список, создание и редактор
+  PUBLIC_PROFILES: "public-profiles",
+  PUBLIC_PROFILE_CREATE: "new",
+  PUBLIC_PROFILE_ITEM: ":profileId",
   USER_SETTINGS: "settings",
   ABOUT_PROGRAM: "about",
   AGREEMENT: "agreement",
   PERSONAL_DATA: "personal-data",
   LEGAL_DOCUMENTS: "legal",
   API_DOCS: "api-docs",
+  WIKI: "wiki",
   FEEDBACK: "feedback",
   APPEALS: "appeals",
   APPEALS_MANAGE: "appeals/manage",
@@ -214,6 +278,8 @@ export const ROUTER_ROUTES = {
   JUDGMENT_PLAYOFF_STAGE: ":eventId/:nominationId/play-off",
   JUDGMENT_TIME_MATCHES: ":eventId/:nominationId/time-matches",
   JUDGMENT_CRITERIA: ":eventId/:nominationId/criteria",
+  // публичный профиль участника: aems.by/{slug}
+  PUBLIC_PROFILE: ":slug",
 };
 
 export const EventFilters = {

@@ -3,4 +3,20 @@
   border: none;
   // наследуемый цвет текста у antd чёрный — на тёмной карточке не читается
   color: #fff;
+
+  // заголовок карточки («Форма регистрации» в модалке заявки и т.п.):
+  // antd красит .ant-card-head-title в rgba(0,0,0,.88) — в тёмной теме чёрный
+  .ant-card-head {
+    border-bottom-color: $dark-gray;
+    color: #fff;
+  }
+
+  .ant-card-head-title,
+  .ant-card-extra {
+    color: #fff;
+  }
+
+  .ant-card-head .ant-tabs-top > .ant-tabs-nav::before {
+    border-bottom-color: $dark-gray;
+  }
 }

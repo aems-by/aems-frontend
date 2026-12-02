@@ -79,4 +79,141 @@
   &__list {
     width: 100%;
   }
+
+  // ── переключатель вида (телефон: строка над вкладками) ────────────────
+  &__view-switch {
+    margin-bottom: 4px;
+  }
+
+  // ── режим «список»: строка с маленьким лого ──────────────────────────
+  &__list--rows {
+    .ant-list-item {
+      padding: 0;
+      border-bottom: none;
+    }
+
+    // пагинация списка — по центру, отступ снизу
+    .ant-pagination {
+      justify-content: center;
+      margin-top: 12px;
+    }
+  }
+
+  &__row {
+    width: 100%;
+    margin-bottom: 10px;
+    transition: box-shadow 0.2s ease;
+
+    &__inner {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    &__logo {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    &__body {
+      flex: 1;
+      min-width: 0; // заголовок обрезается по ellipsis, а не растягивает
+    }
+
+    &__title {
+      margin: 0 0 6px !important;
+      line-height: 1.35;
+    }
+
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      align-items: center;
+    }
+
+    &__place {
+      max-width: 260px;
+    }
+
+    &__status {
+      flex-shrink: 0;
+      margin-left: auto;
+      align-self: center;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: right;
+
+      &--open {
+        color: $dark-blue;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      &--closed,
+      &--not_started {
+        color: #b8babe;
+      }
+    }
+
+    // телефон: лого меньше, статус уходит на свою строку
+    @media (max-width: 575px) {
+      &__inner {
+        flex-wrap: wrap;
+        gap: 10px 12px;
+      }
+
+      &__logo {
+        width: 56px;
+        height: 56px;
+      }
+
+      &__title {
+        font-size: 15px;
+      }
+
+      &__place {
+        max-width: 100%;
+      }
+
+      &__status {
+        margin-left: 0;
+        width: 100%;
+        text-align: left;
+        align-self: flex-start;
+        font-size: 13px;
+      }
+    }
+  }
+
+  // красный бейдж «Регистрация закрыта» на странице мероприятия:
+  // сплошной красный фон, белый текст и иконка — одинаково читается
+  // в светлой и тёмной теме (глобальный .dark-theme .ant-tag гасит
+  // preset-красный, поэтому правило специфичнее селектора бейджа)
+  &__registration-closed-badge.ant-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    background-color: #d9363e;
+    border-color: #d9363e;
+    border-radius: 6px;
+    color: #fff;
+
+    .anticon {
+      color: #fff;
+    }
+  }
+
+  .dark-theme &__registration-closed-badge.ant-tag {
+    background-color: #a8232b;
+    border-color: #cf4a52;
+    color: #fff;
+  }
 }

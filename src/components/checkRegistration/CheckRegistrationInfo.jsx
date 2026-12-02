@@ -1,9 +1,10 @@
-import { Alert, Card, Flex, Skeleton, Tag, Typography } from "antd";
+import { Alert, Button, Card, Flex, Popconfirm, Skeleton, Tag, Typography, message } from "antd";
 import {
   CheckCircleFilled,
   ClockCircleFilled,
   CloseCircleFilled,
   QuestionCircleFilled,
+  StopOutlined,
 } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,7 +36,17 @@ const STATUS_VIEW = {
     labelKey: "EVENTS.STATUS_REJECTED",
     hintKey: "CHECK_REGISTRATION.STATUS_REJECTED_HINT",
   },
+  cancelled: {
+    icon: <CloseCircleFilled />,
+    iconClass: "statusIcon--rejected",
+    tag: "warning",
+    labelKey: "EVENTS.STATUS_CANCELLED",
+    hintKey: "CHECK_REGISTRATION.STATUS_CANCELLED_HINT",
+  },
 };
+
+// статусы, из которых участник может отозвать заявку сам
+const CANCELLABLE_STATUSES = ["new", "confirmed"];
 
 // Результат проверки: карточка со статусом заявки, появляется
 // анимацией (fade + pop иконки, каскад полей).
@@ -44,6 +55,7 @@ function CheckRegistrationInfo({ query }) {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   useEffect(() => {
     if (!query) return;
@@ -131,6 +143,44 @@ function CheckRegistrationInfo({ query }) {
   const created = formatDate(result.created_at);
   const updated = formatDate(result.updated_at);
 
+  const canCancel = CANCELLABLE_STATUSES.includes(result.status);
+
+  // отмена заявки: подтверждаем, обновляем карточку результата на месте
+  const handleCancel = async () => {
+    setIsCancelling(true);
+    try {
+      const updatedResult = await eventRegistrationApi.cancelRegistration(
+        query.eventID,
+        query.email
+      );
+      setResult({ ...result, ...updatedResult });
+      message.success(t("CHECK_REGISTRATION.CANCEL_SUCCESS"));
+    } catch (requestError) {
+      // 409 — заявку уже нельзя отменить (статус успел измениться)
+      message.error(
+        t(
+          requestError?.response?.status === 409
+            ? "CHECK_REGISTRATION.CANCEL_NOT_ALLOWED"
+            : "CHECK_REGISTRATION.CANCEL_ERROR"
+        )
+      );
+      if (requestError?.response?.status === 409) {
+        // перечитываем актуальный статус
+        try {
+          const fresh = await eventRegistrationApi.checkRegistrationStatus(
+            query.eventID,
+            query.email
+          );
+          setResult(fresh);
+        } catch {
+          /* глобальный тост уже показан интерсептором */
+        }
+      }
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
   return (
     <Card bordered={false} className={`${s.searchCard} ${s.resultEnter} ${s.resultContent}`}>
       <Flex gap="middle" align="center" className={s.header}>
@@ -183,6 +233,22 @@ function CheckRegistrationInfo({ query }) {
           </div>
         )}
       </div>
+
+      {canCancel && (
+        <Flex justify="end" className={s.cancelRow}>
+          <Popconfirm
+            title={t("CHECK_REGISTRATION.CANCEL_CONFIRM")}
+            okText={t("COMMON.YES")}
+            cancelText={t("COMMON.NO")}
+            okButtonProps={{ danger: true, loading: isCancelling }}
+            onConfirm={handleCancel}
+          >
+            <Button danger icon={<StopOutlined />} loading={isCancelling}>
+              {t("CHECK_REGISTRATION.CANCEL_BUTTON")}
+            </Button>
+          </Popconfirm>
+        </Flex>
+      )}
     </Card>
   );
 }

@@ -56,6 +56,9 @@ function EventRegistrationSettings({
               <Radio value="manual">{t("EVENTS.REGISTRATION_MODE_MANUAL")}</Radio>
             </Flex>
           </Radio.Group>
+          <Typography.Text type="secondary">
+            {t("EVENTS.REGISTRATION_MODE_IMMUTABLE")}
+          </Typography.Text>
         </FieldContainer>
       </FormItem>
 

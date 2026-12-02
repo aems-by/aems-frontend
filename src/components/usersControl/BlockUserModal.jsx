@@ -1,14 +1,36 @@
 import "./sass/block-user-modal.scss";
 
 import { useEffect, useState } from "react";
-import { Button, Input, Modal, Segmented, Select, Space, message } from "antd";
-import FormItem from "antd/es/form/FormItem";
-import { ScanOutlined } from "@ant-design/icons";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Flex,
+  Input,
+  Modal,
+  Segmented,
+  Select,
+  Space,
+  Tag,
+  Typography,
+  message,
+} from "antd";
+import {
+  CheckCircleFilled,
+  FileExclamationOutlined,
+  NotificationOutlined,
+  RedoOutlined,
+  SafetyCertificateOutlined,
+  ScanOutlined,
+  StopOutlined,
+  UnlockOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { userApi, webauthnApi } from "@/api";
 import { ERRORS } from "@/errors";
-import { PUBLIC_KEY } from "@/const";
+import { PUBLIC_KEY, Roles } from "@/const";
 import { getEncryptedPassword } from "@/utils";
 import {
   decodeRequestOptions,
@@ -17,45 +39,57 @@ import {
   isWebauthnSupported,
 } from "@/utils/webauthn";
 
-// основания блокировки — пункт 19.1 Правил использования портала
+// основания блокировки — пункт 19.1 Правил использования портала;
+// иконка сопровождает пункт в выпадающем списке
 const VIOLATIONS = [
-  "rules_violation",
-  "security_threat",
-  "false_data",
-  "spam_ads",
-  "repeat_violations",
+  { code: "rules_violation", icon: <WarningOutlined /> },
+  { code: "security_threat", icon: <SafetyCertificateOutlined /> },
+  { code: "false_data", icon: <FileExclamationOutlined /> },
+  { code: "spam_ads", icon: <NotificationOutlined /> },
+  { code: "repeat_violations", icon: <RedoOutlined /> },
 ];
+
+// роль в карточке целевого пользователя (цвет — из палитры antd Tag)
+const ROLE_TAGS = {
+  [Roles.ADMIN]: { labelKey: "COMMON.ADMIN", color: "warning" },
+  [Roles.JUDGE]: { labelKey: "COMMON.JUDGE", color: "blue" },
+  [Roles.SPECIALIST]: { labelKey: "COMMON.MANAGER", color: "success" },
+};
 
 /**
  * Модалка блокировки/разблокировки пользователя.
  *
- * Блокировка: причина (своя строка ИЛИ основание из правил) +
- * повторная аутентификация админа — пароль либо ключ устройства.
- * Разблокировка: только повторная аутентификация.
+ * Блокировка: карточка целевого пользователя → предупреждение о последствиях →
+ * шаг 1 «Причина» (основание из правил ИЛИ своя строка) →
+ * шаг 2 «Подтверждение» — повторная аутентификация админа (пароль либо ключ).
+ * Разблокировка: карточка → спокойное предупреждение → только шаг подтверждения.
  */
 function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess }) {
   const { t } = useTranslation();
   const isBlock = mode === "block";
 
   const [reasonType, setReasonType] = useState("violation");
-  const [violation, setViolation] = useState(VIOLATIONS[0]);
+  const [violation, setViolation] = useState(VIOLATIONS[0].code);
   const [customReason, setCustomReason] = useState("");
   const [reauthType, setReauthType] = useState("password");
   const [password, setPassword] = useState("");
   const [isKeyLoading, setIsKeyLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [keyConfirmed, setKeyConfirmed] = useState(null);
+  // ошибки валидации до отправки (показываются под полями)
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (isOpen) {
       setReasonType("violation");
-      setViolation(VIOLATIONS[0]);
+      setViolation(VIOLATIONS[0].code);
       setCustomReason("");
       setReauthType("password");
       setPassword("");
       setKeyConfirmed(null);
       setIsKeyLoading(false);
       setIsSubmitting(false);
+      setErrors({});
     }
   }, [isOpen]);
 
@@ -74,6 +108,7 @@ function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess })
       });
       const encoded = encodeAssertionCredential(credential);
       setKeyConfirmed(encoded);
+      setErrors((prev) => ({ ...prev, reauth: undefined }));
       message.success(t("BLOCK.KEY_CONFIRMED"));
     } catch (error) {
       if (!isWebauthnCancelError(error)) {
@@ -87,27 +122,32 @@ function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess })
   };
 
   const handleSubmit = async () => {
+    // валидация до отправки: показываем ошибки под полями и тостом
+    const nextErrors = {};
     const reason = buildReason();
     if (isBlock && !reason) {
-      message.error(t("ERRORS.BLOCK_REASON_REQUIRED"));
+      nextErrors.reason = t("ERRORS.BLOCK_REASON_REQUIRED");
+    }
+    if (reauthType === "password" && !password) {
+      nextErrors.reauth = t("ERRORS.REAUTH_PASSWORD_REQUIRED");
+    }
+    if (reauthType === "webauthn" && !keyConfirmed) {
+      nextErrors.reauth = t("ERRORS.REAUTH_CREDENTIAL_REQUIRED");
+    }
+    if (Object.keys(nextErrors).length) {
+      setErrors(nextErrors);
+      message.error(Object.values(nextErrors)[0]);
       return;
     }
+    setErrors({});
 
     let reauth;
     if (reauthType === "password") {
-      if (!password) {
-        message.error(t("ERRORS.REAUTH_PASSWORD_REQUIRED"));
-        return;
-      }
       reauth = {
         type: "password",
         password: getEncryptedPassword(password, PUBLIC_KEY),
       };
     } else {
-      if (!keyConfirmed) {
-        message.error(t("ERRORS.REAUTH_CREDENTIAL_REQUIRED"));
-        return;
-      }
       reauth = { type: "webauthn", response: keyConfirmed };
     }
 
@@ -133,13 +173,36 @@ function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess })
   const userName = user
     ? `${user.second_name} ${user.first_name} ${user.third_name}`
     : "";
+  const initials = [user?.second_name, user?.first_name]
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  const roleTag = user?.role ? ROLE_TAGS[user.role] : null;
+
+  // шаги: у блокировки их два (причина → подтверждение),
+  // у разблокировки — только подтверждение
+  const reauthStepNum = isBlock ? 2 : 1;
 
   return (
     <Modal
-      title={isBlock ? t("BLOCK.TITLE_BLOCK") : t("BLOCK.TITLE_UNBLOCK")}
       open={isOpen}
       onCancel={onCancel}
-      width={520}
+      width={560}
+      className={`block-modal ${isBlock ? "block-modal--block" : "block-modal--unblock"}`}
+      title={
+        <Space
+          size={10}
+          className={`block-modal__title ${isBlock ? "block-modal__title--danger" : "block-modal__title--success"}`}
+        >
+          <span
+            className={`block-modal__title-icon ${isBlock ? "block-modal__title-icon--danger" : "block-modal__title-icon--success"}`}
+          >
+            {isBlock ? <StopOutlined /> : <UnlockOutlined />}
+          </span>
+          {isBlock ? t("BLOCK.TITLE_BLOCK") : t("BLOCK.TITLE_UNBLOCK")}
+        </Space>
+      }
       footer={[
         <Button key="cancel" onClick={onCancel}>
           {t("COMMON.CANCEL")}
@@ -148,6 +211,7 @@ function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess })
           key="submit"
           type="primary"
           danger={isBlock}
+          className={isBlock ? undefined : "block-modal__submit--success"}
           loading={isSubmitting}
           onClick={handleSubmit}
         >
@@ -155,90 +219,141 @@ function BlockUserModal({ isOpen, mode, user, adminEmail, onCancel, onSuccess })
         </Button>,
       ]}
     >
-      <p>
-        {userName}
-        {user?.email ? ` · ${user.email}` : ""}
-      </p>
+      {/* карточка целевого пользователя */}
+      <div className="block-modal__user">
+        <Avatar size={48} className="block-modal__avatar">
+          {initials}
+        </Avatar>
+        <div className="block-modal__user-info">
+          <Typography.Text strong>{userName}</Typography.Text>
+          <Flex gap={8} align="center" wrap>
+            {user?.email && (
+              <Typography.Text type="secondary">{user.email}</Typography.Text>
+            )}
+            {roleTag && (
+              <Tag color={roleTag.color}>{t(roleTag.labelKey)}</Tag>
+            )}
+          </Flex>
+        </div>
+      </div>
+
+      {/* последствия действия */}
+      <Alert
+        type={isBlock ? "warning" : "success"}
+        showIcon
+        className="block-modal__alert"
+        message={isBlock ? t("BLOCK.WARN_BLOCK") : t("BLOCK.WARN_UNBLOCK")}
+      />
 
       {isBlock && (
-        <>
-          <FormItem label={t("BLOCK.VIOLATION_LABEL")} required>
-            <Select
-              value={violation}
-              onChange={setViolation}
-              disabled={reasonType === "custom"}
-              options={VIOLATIONS.map((code) => ({
-                value: code,
-                label: t(`BLOCK.VIOLATION_${code.toUpperCase()}`),
-              }))}
-            />
-          </FormItem>
-          <FormItem label={t("BLOCK.REASON_LABEL")} required>
-            <Space direction="vertical" style={{ width: "100%" }}>
-              <Segmented
-                value={reasonType}
-                onChange={setReasonType}
-                options={[
-                  { value: "violation", label: t("BLOCK.FROM_RULES") },
-                  { value: "custom", label: t("BLOCK.CUSTOM") },
-                ]}
-              />
-              {reasonType === "custom" ? (
-                <Input.TextArea
-                  rows={3}
-                  value={customReason}
-                  onChange={(e) => setCustomReason(e.target.value)}
-                  placeholder={t("BLOCK.REASON_PLACEHOLDER")}
-                  maxLength={500}
-                  showCount
-                />
-              ) : null}
-            </Space>
-          </FormItem>
-        </>
-      )}
-
-      <FormItem label={t("BLOCK.REAUTH_TITLE")} required>
-        <Space direction="vertical" style={{ width: "100%" }}>
+        <div className="block-modal__step">
+          <div className="block-modal__step-head">
+            <span className="block-modal__step-num">1</span>
+            <Typography.Text strong>{t("BLOCK.REASON_LABEL")}</Typography.Text>
+          </div>
           <Segmented
-            value={reauthType}
-            onChange={(value) => {
-              setReauthType(value);
-              setKeyConfirmed(null);
-            }}
+            value={reasonType}
+            onChange={setReasonType}
             options={[
-              { value: "password", label: t("BLOCK.REAUTH_PASSWORD") },
-              ...(isWebauthnSupported()
-                ? [{ value: "webauthn", label: t("BLOCK.REAUTH_KEY") }]
-                : []),
+              { value: "violation", label: t("BLOCK.FROM_RULES") },
+              { value: "custom", label: t("BLOCK.CUSTOM") },
             ]}
           />
-          <span className="block-modal__hint">{t("BLOCK.REAUTH_TEXT")}</span>
-          {reauthType === "password" ? (
-            <Input.Password
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("BLOCK.REAUTH_PASSWORD")}
-              autoComplete="current-password"
-            />
+          {reasonType === "violation" ? (
+            <>
+              <Select
+                value={violation}
+                onChange={(value) => {
+                  setViolation(value);
+                  setErrors((prev) => ({ ...prev, reason: undefined }));
+                }}
+                options={VIOLATIONS.map(({ code, icon }) => ({
+                  value: code,
+                  label: (
+                    <Space size={8} align="center">
+                      <span className="block-modal__violation-icon">{icon}</span>
+                      {t(`BLOCK.VIOLATION_${code.toUpperCase()}`)}
+                    </Space>
+                  ),
+                }))}
+              />
+              <span className="block-modal__hint">
+                {t(`BLOCK.VIOLATION_${violation.toUpperCase()}`)}
+              </span>
+            </>
           ) : (
-            <Space>
-              <Button
-                icon={<ScanOutlined />}
-                loading={isKeyLoading}
-                onClick={verifyByKey}
-              >
-                {t("BLOCK.REAUTH_KEY")}
-              </Button>
-              {keyConfirmed ? (
-                <span className="block-modal__confirmed">
-                  ✓ {t("BLOCK.KEY_CONFIRMED")}
-                </span>
-              ) : null}
-            </Space>
+            <Input.TextArea
+              rows={3}
+              value={customReason}
+              onChange={(e) => {
+                setCustomReason(e.target.value);
+                setErrors((prev) => ({ ...prev, reason: undefined }));
+              }}
+              placeholder={t("BLOCK.REASON_PLACEHOLDER")}
+              maxLength={500}
+              showCount
+              status={errors.reason ? "error" : undefined}
+            />
           )}
-        </Space>
-      </FormItem>
+          {errors.reason && (
+            <span className="block-modal__error">{errors.reason}</span>
+          )}
+        </div>
+      )}
+
+      <div className="block-modal__step">
+        <div className="block-modal__step-head">
+          <span className="block-modal__step-num">{reauthStepNum}</span>
+          <Typography.Text strong>{t("BLOCK.REAUTH_TITLE")}</Typography.Text>
+        </div>
+        <Segmented
+          value={reauthType}
+          onChange={(value) => {
+            setReauthType(value);
+            setKeyConfirmed(null);
+            setErrors((prev) => ({ ...prev, reauth: undefined }));
+          }}
+          options={[
+            { value: "password", label: t("BLOCK.REAUTH_PASSWORD") },
+            ...(isWebauthnSupported()
+              ? [{ value: "webauthn", label: t("BLOCK.REAUTH_KEY") }]
+              : []),
+          ]}
+        />
+        <span className="block-modal__hint">
+          {isBlock ? t("BLOCK.REAUTH_TEXT") : t("BLOCK.REAUTH_TEXT_UNBLOCK")}
+        </span>
+        {reauthType === "password" ? (
+          <Input.Password
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setErrors((prev) => ({ ...prev, reauth: undefined }));
+            }}
+            placeholder={t("BLOCK.REAUTH_PASSWORD")}
+            autoComplete="current-password"
+            status={errors.reauth ? "error" : undefined}
+          />
+        ) : (
+          <Flex align="center" gap={12} wrap>
+            <Button
+              icon={<ScanOutlined />}
+              loading={isKeyLoading}
+              onClick={verifyByKey}
+            >
+              {t("BLOCK.REAUTH_KEY")}
+            </Button>
+            {keyConfirmed ? (
+              <span className="block-modal__confirmed">
+                <CheckCircleFilled /> {t("BLOCK.KEY_CONFIRMED")}
+              </span>
+            ) : null}
+          </Flex>
+        )}
+        {errors.reauth && (
+          <span className="block-modal__error">{errors.reauth}</span>
+        )}
+      </div>
     </Modal>
   );
 }

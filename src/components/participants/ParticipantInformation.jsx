@@ -13,10 +13,14 @@ import {
   Space,
   Statistic,
   Table,
+  Tag,
+  Tooltip,
   Typography,
   message,
 } from "antd";
 import {
+  AppstoreOutlined,
+  StarOutlined,
   CalendarOutlined,
   CheckCircleOutlined,
   CopyOutlined,
@@ -34,10 +38,18 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserSelector } from "@/store/users";
-import { ROUTES, API_URL, Locale, tableLocale } from "@/const";
-import { participantApi, certificateApi } from "@/api";
+import {
+  ROUTES,
+  API_URL,
+  Locale,
+  Roles,
+  tableLocale,
+  getParticipantBadges,
+} from "@/const";
+import { participantApi, certificateApi, getMyIpInfo } from "@/api";
 import { changeDateFormat, getTranslation } from "@/utils";
 import noPhoto from "@/assets/img/participant.jpg";
+import logo from "@/assets/img/logo.png";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 
@@ -51,6 +63,11 @@ function ParticipantInformation() {
   const [certificates, setCertificates] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
+  // дата формирования печатной версии карточки — фиксируется при первом рендере,
+  // чтобы шапка и футер PDF не менялись между повторными открытиями диалога печати
+  const [generatedAt] = useState(() =>
+    dayjs().format(Locale.dateTimeFormat || "DD.MM.YYYY HH:mm")
+  );
   const user = useSelector(getUserSelector);
   const profileIsLoading = user.isLoading;
   const { participantID } = useParams();
@@ -58,6 +75,20 @@ function ParticipantInformation() {
   // почта участника отдаётся бэкендом только авторизованному пользователю
   const isAuthorized = Boolean(user?.data);
   const email = participantData?.email;
+
+  // бейджи-иконки — только для администратора
+  // с адресом полного доступа (201.58.181.127)
+  const [ipInfo, setIpInfo] = useState(null);
+
+  useEffect(() => {
+    if (isAuthorized) {
+      getMyIpInfo().then(setIpInfo);
+    }
+  }, [isAuthorized]);
+
+  const canManageProfile =
+    user?.data?.role === Roles.ADMIN && Boolean(ipInfo?.is_full_access);
+  const participantBadges = getParticipantBadges(participantData?.badges);
 
   const participantsBreadcrumb = {
     title: t("COMMON.PARTICIPANT_MANAGEMENT"),
@@ -160,6 +191,22 @@ function ParticipantInformation() {
     participation.map((item) => item.nomination_name).filter(Boolean)
   ).size;
 
+  // последняя активность участника — самая поздняя дата мероприятия
+  // из участий и сертификатов (год показываем крупно, дату — подписью)
+  const lastActivityDate = [
+    ...participation.map((item) => item.event_start_date),
+    ...certificates.map((item) => item.event_start_date),
+  ]
+    .filter(Boolean)
+    .reduce(
+      (latest, date) =>
+        !latest || dayjs(date).isAfter(dayjs(latest)) ? date : latest,
+      null
+    );
+  const lastActivityYear = lastActivityDate
+    ? dayjs(lastActivityDate).year()
+    : null;
+
   // даты проведения мероприятия (начало — конец)
   const formatDateRange = (start, end) => {
     if (!start) return "—";
@@ -241,6 +288,9 @@ function ParticipantInformation() {
       key: "download",
       width: 110,
       align: "center",
+      // в печати колонка со ссылкой на скачивание не нужна — прячем целиком
+      onCell: () => ({ className: "participant-card__col-download" }),
+      onHeaderCell: () => ({ className: "participant-card__col-download" }),
       render: (_, certificate) => (
         <Button
           type="text"
@@ -252,8 +302,60 @@ function ParticipantInformation() {
     },
   ];
 
+  // блок «Ключевые показатели»: каждая метрика — мини-карточка
+  // с иконкой-префиксом, крупным значением и подписью-уточнением
+  const keyMetrics = [
+    {
+      key: "events",
+      icon: <AppstoreOutlined />,
+      title: t("PARTICIPANTS.IND_EVENTS"),
+      value: participation.length,
+      note: t("PARTICIPANTS.IND_EVENTS_DESC"),
+    },
+    {
+      key: "nominations",
+      icon: <StarOutlined />,
+      title: t("PARTICIPANTS.IND_NOMINATIONS"),
+      value: uniqueNominations,
+      note: t("PARTICIPANTS.IND_NOMINATIONS_DESC"),
+    },
+    {
+      key: "certificates",
+      icon: <TrophyOutlined />,
+      title: t("PARTICIPANTS.IND_CERTIFICATES"),
+      value: certificates.length,
+      note: t("PARTICIPANTS.IND_CERTIFICATES_DESC"),
+    },
+    {
+      key: "activity",
+      icon: <CalendarOutlined />,
+      title: t("PARTICIPANTS.IND_LAST_ACTIVITY"),
+      // год — строкой, иначе Statistic группирует разряды («2,026»)
+      value: lastActivityYear ? String(lastActivityYear) : "—",
+      note: lastActivityDate
+        ? dayjs(lastActivityDate).format(Locale.dateFormat || "DD.MM.YYYY")
+        : t("COMMON.NO_DATA"),
+    },
+  ];
+
   return (
     <>
+      {/* печатная шапка — на экране скрыта, в PDF видна на каждой странице */}
+      <div className="participant-card__print-header">
+        <img src={logo} alt="AEMS" className="participant-card__print-logo" />
+        <div className="participant-card__print-heading">
+          <span className="participant-card__print-brand">AEMS.by</span>
+          <span className="participant-card__print-title">
+            {t("PARTICIPANTS.CARD_OF_PARTICIPANT")}
+          </span>
+        </div>
+        <div className="participant-card__print-meta">
+          <span className="participant-card__print-name">{fullName}</span>
+          <span className="participant-card__print-date">
+            {t("PARTICIPANTS.PRINT_GENERATED")}: {generatedAt}
+          </span>
+        </div>
+      </div>
       <Flex
         justify="space-between"
         align="center"
@@ -330,6 +432,27 @@ function ParticipantInformation() {
                       style={{ color: "#52c41a", marginLeft: 8 }}
                     />
                   )}
+                  {/* служебные бейджи — видны только администратору
+                      с адресом полного доступа */}
+                  {canManageProfile &&
+                    participantBadges.map((badge) => (
+                      <Tooltip key={badge.value} title={t(badge.labelKey)}>
+                        <span className="participant-card__badge">
+                          {badge.icon}
+                        </span>
+                      </Tooltip>
+                    ))}
+                  {participantData.creator_id != null &&
+                    user?.data?.id != null &&
+                    participantData.creator_id !== user.data.id && (
+                      <Tag
+                        color="orange"
+                        style={{ marginInlineStart: 8 }}
+                        title={t("COMMON.CREATED_BY_OTHER_USER")}
+                      >
+                        {t("COMMON.CREATED_BY_OTHER_USER_SHORT")}
+                      </Tag>
+                    )}
                 </Typography.Title>
 
                 <Descriptions
@@ -407,24 +530,26 @@ function ParticipantInformation() {
             className="participant-card__card participant-card__card--stretch"
           >
             <Row gutter={[16, 16]}>
-              <Col xs={8} md={8}>
-                <Statistic
-                  title={t("PARTICIPANTS.IND_EVENTS")}
-                  value={participation.length}
-                />
-              </Col>
-              <Col xs={8} md={8}>
-                <Statistic
-                  title={t("PARTICIPANTS.IND_NOMINATIONS")}
-                  value={uniqueNominations}
-                />
-              </Col>
-              <Col xs={8} md={8}>
-                <Statistic
-                  title={t("PARTICIPANTS.IND_CERTIFICATES")}
-                  value={certificates.length}
-                />
-              </Col>
+              {keyMetrics.map((metric) => (
+                <Col xs={24} sm={12} key={metric.key}>
+                  <div className="participant-card__metric">
+                    <Statistic
+                      title={metric.title}
+                      value={metric.value}
+                      prefix={metric.icon}
+                      groupSeparator=""
+                      valueStyle={{
+                        fontSize: 26,
+                        fontWeight: 700,
+                        color: "#3679ff",
+                      }}
+                    />
+                    <span className="participant-card__metric-note">
+                      {metric.note}
+                    </span>
+                  </div>
+                </Col>
+              ))}
             </Row>
           </Card>
         </Col>
@@ -483,6 +608,12 @@ function ParticipantInformation() {
           </Card>
         </Col>
       </Row>
+
+      {/* печатный футер — на экране скрыт, в PDF выводится внизу страницы */}
+      <div className="participant-card__print-footer">
+        AEMS.by — {t("PARTICIPANTS.CARD_OF_PARTICIPANT")} ·{" "}
+        {t("PARTICIPANTS.PRINT_GENERATED")} {generatedAt}
+      </div>
     </>
   );
 }

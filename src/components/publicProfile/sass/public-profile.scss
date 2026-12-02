@@ -1,0 +1,204 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
+// Публичный профиль (/:slug, aems.by/{slug}).
+// Шапка (фото, имя, бейджи) → контент-блоки → футер.
+
+.public-profile {
+  // на всю ширину контента (как админ-страницы) — не «в угол»
+  width: 100%;
+  padding-bottom: 48px;
+
+  &__hero {
+    margin-bottom: 24px;
+    border-radius: 16px;
+  }
+
+  &__photo {
+    width: 180px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 12px;
+    background-color: #f0f2f5;
+    flex: 0 0 auto;
+  }
+
+  &__photo--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    color: #b0b6c3;
+  }
+
+  &__hero-body {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  &__name {
+    margin-bottom: 0 !important;
+    word-break: break-word;
+  }
+
+  // адрес профиля: длинный slug не должен рвать вёрстку
+  &__url {
+    overflow-wrap: anywhere;
+  }
+
+  // бейджи: на десктопе — сразу за ФИО, на телефоне — отдельной
+  // строкой под ним (см. медиа-запрос ниже)
+  &__badges {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 10px;
+    color: $dark-blue;
+    font-size: 17px;
+    cursor: default;
+  }
+
+  &__card {
+    border-radius: 12px;
+  }
+
+  &__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  &__metric {
+    height: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(54, 121, 255, 0.28);
+    border-radius: 10px;
+    background-color: rgba(54, 121, 255, 0.06);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  // показатели: подпись + значение строкой
+  &__metric--custom {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+  }
+
+  &__metric-label {
+    font-size: 13px;
+  }
+
+  &__metric-value {
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  &__bio {
+    margin-bottom: 0 !important;
+    white-space: pre-wrap;
+  }
+
+  &__gallery {
+    gap: 12px;
+  }
+
+  &__achievement {
+    padding: 10px 12px;
+    border: 1px solid rgba(54, 121, 255, 0.22);
+    border-radius: 10px;
+    background-color: rgba(54, 121, 255, 0.05);
+  }
+
+  &__achievement-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__achievement-desc {
+    display: block;
+    font-size: 13px;
+  }
+
+  &__table {
+    background: transparent;
+  }
+
+  &__footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 32px;
+  }
+}
+
+// ── мобильные экраны ────────────────────────────────────────
+@media (max-width: 767px) {
+  .public-profile {
+    // шапка: текст уходит под фото и занимает всю ширину строки
+    // (flex-basis 0 иначе держит его рядом с фото в узкой колонке;
+    //  min-width 100% заставляет Flex переносить блок на новую строку)
+    &__hero-body {
+      min-width: 100%;
+    }
+
+    // бейджи — отдельной строкой под ФИО
+    &__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+
+      .public-profile__badge {
+        margin-inline-start: 0;
+      }
+    }
+
+    // показатели в две-три колонки даже на узком экране
+    &__metrics {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    // галерея: картинки не шире контента
+    &__gallery img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+}
+
+// ── тёмная тема ─────────────────────────────────────────────
+.dark-theme .public-profile {
+  &__hero,
+  &__card {
+    background-color: $darkest-gray;
+    border-color: $dark-gray;
+  }
+
+  &__name,
+  &__metric-value {
+    color: #fff;
+  }
+
+  &__photo {
+    background-color: $dark-gray;
+  }
+
+  &__metric,
+  &__achievement {
+    background-color: rgba(54, 121, 255, 0.12);
+    border-color: rgba(126, 167, 249, 0.35);
+  }
+
+  &__badge {
+    color: $light-blue;
+  }
+}

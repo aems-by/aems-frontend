@@ -1,7 +1,23 @@
 import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ROUTES, Roles } from "@/const";
+import { getMyIpInfo } from "@/api";
 
 function MobileAdminPanelNav({ role }) {
+  // пункт «Публичные профили» виден только администратору
+  // с адресом полного доступа (201.58.181.127)
+  const [isFullAccess, setIsFullAccess] = useState(false);
+
+  useEffect(() => {
+    if (role === Roles.ADMIN) {
+      getMyIpInfo()
+        .then((ipInfo) => setIsFullAccess(Boolean(ipInfo?.is_full_access)))
+        .catch(() => setIsFullAccess(false));
+    } else {
+      setIsFullAccess(false);
+    }
+  }, [role]);
+
   return (
     <nav className="mobile-admin-panel__nav">
       <ul className="mobile-admin-panel__menu-list">
@@ -39,6 +55,15 @@ function MobileAdminPanelNav({ role }) {
             <NavLink
               to={ROUTES.USERS_CONTROL.PATH}
               className="mobile-admin-panel__menu-link mobile-admin-panel__menu-link--users"
+            />
+          </li>
+        )}
+        {/* Публичные профили — только админ с адресом полного доступа */}
+        {role === Roles.ADMIN && isFullAccess && (
+          <li className="mobile-admin-panel__item">
+            <NavLink
+              to={ROUTES.PUBLIC_PROFILES.PATH}
+              className="mobile-admin-panel__menu-link mobile-admin-panel__menu-link--public-profiles"
             />
           </li>
         )}

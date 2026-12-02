@@ -85,6 +85,24 @@ function EventFormFieldsEditor({ eventId }) {
     setIsModalOpen(true);
   };
 
+  // форма в модалке использует переиспользуемый instance (form={form}),
+  // а initialValues antd применяет только при первом монтировании —
+  // без явного сброса в поля подставлялись значения предыдущего поля.
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const values = editingField
+      ? {
+          label: editingField.label,
+          hint: editingField.hint || "",
+          field_type: editingField.field_type,
+          required: editingField.required,
+          options: editingField.options || "",
+        }
+      : { field_type: "text", required: false };
+    form.resetFields();
+    form.setFieldsValue(values);
+  }, [isModalOpen, editingField, form]);
+
   const onDelete = (field) => {
     Modal.confirm({
       title: t("COMMON.ARE_YOU_SURE"),
@@ -230,13 +248,16 @@ function EventFormFieldsEditor({ eventId }) {
                 </Tooltip>
               </>
             )}
-            <Tooltip title={t("COMMON.EDIT")}>
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                onClick={() => openEdit(record)}
-              />
-            </Tooltip>
+            {/* системные поля (ФИО/почта) не редактируются вовсе */}
+            {!record.is_system && (
+              <Tooltip title={t("COMMON.EDIT")}>
+                <Button
+                  type="text"
+                  icon={<EditOutlined />}
+                  onClick={() => openEdit(record)}
+                />
+              </Tooltip>
+            )}
             {!record.is_system && (
               <Tooltip title={t("COMMON.DELETE")}>
                 <Button

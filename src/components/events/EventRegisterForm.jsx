@@ -12,11 +12,12 @@ import {
   Typography,
 } from "antd";
 import { useNavigate, useParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 
 import Loader from "@/components/loader/Loader";
 import Captcha from "@/components/auth/Captcha";
+import LegalDocumentModal from "@/components/userSupport/LegalDocumentModal";
 import { eventApi, eventRegistrationApi } from "@/api";
 import { ROUTES } from "@/const";
 
@@ -37,7 +38,16 @@ function EventRegisterForm() {
   const [isAuto, setIsAuto] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  // текст правового документа в модалке (ссылки из согласий)
+  const [legalDoc, setLegalDoc] = useState(null);
   const [form] = Form.useForm();
+
+  // клик по ссылке согласия не должен переключать чекбокс
+  const openDocument = (doc) => (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    setLegalDoc(doc);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -278,6 +288,9 @@ function EventRegisterForm() {
         email: values.email,
         answers,
         captcha_token: captchaToken,
+        // обязательные согласия (проверяются и на сервере)
+        personal_data_consent: values.personal_data_consent === true,
+        portal_rules_consent: values.portal_rules_consent === true,
       });
       setIsAuto(event?.registration_mode === "auto");
       setIsDone(true);
@@ -383,6 +396,68 @@ function EventRegisterForm() {
           >
             {fields.map(renderField)}
 
+            {/* обязательные согласия — системные пункты формы, а не поля
+                мероприятия: в состав полей не входят, поэтому не
+                экспортируются как поля и не показываются в их редакторе */}
+            <Form.Item
+              name="personal_data_consent"
+              valuePropName="checked"
+              rules={[
+                {
+                  validator: (_, value) =>
+                    value
+                      ? Promise.resolve()
+                      : Promise.reject(
+                          new Error(t("EVENTS.CONSENT_PD_REQUIRED"))
+                        ),
+                },
+              ]}
+            >
+              <Checkbox>
+                <Typography.Text type="secondary">
+                  <Trans
+                    i18nKey="COMMON.CONSENT_PD_LABEL"
+                    components={{
+                      link: (
+                        <Typography.Link
+                          onClick={openDocument("personal-data")}
+                        />
+                      ),
+                    }}
+                  />
+                </Typography.Text>
+              </Checkbox>
+            </Form.Item>
+            <Form.Item
+              name="portal_rules_consent"
+              valuePropName="checked"
+              rules={[
+                {
+                  validator: (_, value) =>
+                    value
+                      ? Promise.resolve()
+                      : Promise.reject(
+                          new Error(t("EVENTS.CONSENT_RULES_REQUIRED"))
+                        ),
+                },
+              ]}
+            >
+              <Checkbox>
+                <Typography.Text type="secondary">
+                  <Trans
+                    i18nKey="EVENTS.CONSENT_RULES_LABEL"
+                    components={{
+                      link: (
+                        <Typography.Link
+                          onClick={openDocument("portal-rules")}
+                        />
+                      ),
+                    }}
+                  />
+                </Typography.Text>
+              </Checkbox>
+            </Form.Item>
+
             {/* капча обязательна: required убирает пометку «(необязательно)»,
                 кнопка заблокирована до получения токена Turnstile */}
             <Form.Item label={t("ERRORS.CAPTCHA_REQUIRED")} required>
@@ -405,6 +480,12 @@ function EventRegisterForm() {
           </Form>
         )}
       </Card>
+
+      <LegalDocumentModal
+        open={!!legalDoc}
+        doc={legalDoc}
+        onClose={() => setLegalDoc(null)}
+      />
     </div>
   );
 }

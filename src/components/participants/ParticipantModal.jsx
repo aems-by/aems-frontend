@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { ModalType } from "@/const";
 import { useSelector } from "react-redux";
 import { getUserSelector } from "@/store/users";
-import { Button, Flex, Form, Modal, message, Checkbox } from "antd";
+import { Button, Flex, Form, Modal, message, Checkbox, Select, Space } from "antd";
 import ParticipantBirthdayInput from "@/modules/participant/ParticipantBirthdayInput.jsx";
 import ParticipantEmailInput from "@/modules/participant/ParticipantEmailInput.jsx";
 import ParticipantFirstnameInput from "@/modules/participant/ParticipantFirstnameInput.jsx";
@@ -11,7 +11,8 @@ import ParticipantLastnameInput from "@/modules/participant/ParticipantLastnameI
 import ParticipantPatronymicInput from "@/modules/participant/ParticipantPatronymicInput.jsx";
 import ParticipantRegionSelect from "@/modules/participant/ParticipantRegionSelect.jsx";
 import ParticipantPhotoUpload from "@/modules/participant/ParticipantPhotoUpload";
-import { participantApi } from "@/api";
+import { participantApi, getMyIpInfo } from "@/api";
+import { ParticipantBadges, Roles } from "@/const";
 import { useTranslation } from "react-i18next";
 
 import "./sass/participants.scss";
@@ -25,6 +26,20 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
   const [existingImagePath, setExistingImagePath] = useState(null);
   const [fileList, setFileList] = useState([]);
   const user = useSelector(getUserSelector);
+  // выбор бейджей доступен только администратору с адресом
+  // полного доступа (проверяется и на бэке при сохранении)
+  const [canSetBadges, setCanSetBadges] = useState(false);
+  // бейджи реально загружены с бэка — без этого не отправляем их
+  // при сохранении, чтобы не затереть существующие значением по умолчанию
+  const [badgesLoaded, setBadgesLoaded] = useState(false);
+
+  useEffect(() => {
+    getMyIpInfo().then((ipInfo) => {
+      setCanSetBadges(
+        user?.data?.role === Roles.ADMIN && Boolean(ipInfo?.is_full_access)
+      );
+    });
+  }, [user]);
 
   useEffect(() => {
     const getImage = async (data) => {
@@ -34,6 +49,14 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
         .getParticipantStats(body)
         .then((responce) => {
           setExistingImagePath(responce.participant?.photo_path ?? null);
+          // бейджи участника — из той же карточки, чтобы не затереть
+          // существующие значения пустым списком при открытии модалки
+          const badges = responce.participant?.badges;
+          if (Array.isArray(badges)) {
+            setBadgesLoaded(true);
+            setValues((oldValues) => ({ ...oldValues, badges }));
+            form.setFieldsValue({ badges });
+          }
         })
         .catch(() => {
           setExistingImagePath(null);
@@ -65,6 +88,11 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
             region: values.region,
             birth_date: values.birth_date,
             email: values.email !== data.email ? values.email : null,
+            // бейджи отправляем только если они подгружены с бэка и
+            // у пользователя есть право их менять
+            ...(canSetBadges && badgesLoaded
+              ? { badges: values.badges ?? [] }
+              : {}),
           }),
           photo: values.photo ?? null,
         };
@@ -163,6 +191,26 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
           name="third_name"
           value={values.third_name}
         />
+        {/* бейджи-иконки после отчества — только для администратора
+            с адресом полного доступа */}
+        {canSetBadges && isEdit && (
+          <Form.Item name="badges" label={t("PARTICIPANTS.BADGES_LABEL")}>
+            <Select
+              mode="multiple"
+              allowClear
+              placeholder={t("PARTICIPANTS.BADGES_NONE")}
+              options={ParticipantBadges.map((badge) => ({
+                value: badge.value,
+                label: (
+                  <Space size={6}>
+                    {badge.icon}
+                    {t(badge.labelKey)}
+                  </Space>
+                ),
+              }))}
+            />
+          </Form.Item>
+        )}
         <ParticipantBirthdayInput
           name="birth_date"
           value={values.birth_date}

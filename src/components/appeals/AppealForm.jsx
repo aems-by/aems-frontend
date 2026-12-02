@@ -162,7 +162,9 @@ function AppealForm({
           recipient: presetRecipient ?? APPEAL_RECIPIENTS.EVENT,
           ...(presetEventId ? { event_id: presetEventId } : {}),
         }}
-        style={{ maxWidth: 560 }}
+        // в модалке (embedded) форма занимает всю ширину окна —
+        // прежнее maxWidth:560 оставляло пустую полосу справа
+        style={{ maxWidth: embedded ? "100%" : 560 }}
       >
         {!embedded && (
           <Typography.Title level={3}>{t("APPEALS.TITLE")}</Typography.Title>

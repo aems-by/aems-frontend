@@ -3,7 +3,8 @@
 
 // Документация открытого API и вебхуков (/api-docs, публичная страница)
 .api-docs {
-  max-width: 880px;
+  // Полная ширина страницы (без центрирующего ограничителя)
+  max-width: none;
   padding-bottom: 40px;
 
   &__title-icon {
@@ -39,12 +40,42 @@
   }
 
   &__endpoint {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     padding: 14px 0;
 
     border-bottom: 1px solid #f0f0f0;
 
     &:last-child {
       border-bottom: none;
+    }
+  }
+
+  &__endpoint-info,
+  &__endpoint-code {
+    min-width: 0;
+  }
+
+  // ПК: описание эндпоинта слева, пример кода справа.
+  // На телефонах/планшетах колонка с кодом остаётся под описанием.
+  @media (min-width: 992px) {
+    &__endpoint {
+      flex-direction: row;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    &__endpoint-info {
+      flex: 0 1 44%;
+    }
+
+    &__endpoint-code {
+      flex: 1 1 56%;
+    }
+
+    &__endpoint-desc {
+      margin-bottom: 0;
     }
   }
 

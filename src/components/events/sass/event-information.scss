@@ -74,17 +74,134 @@
   margin: 0;
 }
 
-// Модальное окно положения о проведении (PDF в iframe).
-// antd Modal рендерится в portal — стили глобальные, без вложенности.
+// Модальное окно положения о проведении — просмотрщик PDF.
+// antd Modal рендерится в portal, className попадает на .ant-modal —
+// стили глобальные, без вложенности в .events.
 .regulation-frame-modal {
-  .ant-modal-body {
+  .ant-modal-content {
     padding: 0;
-    height: 68vh;
+    overflow: hidden;
+  }
+
+  .ant-modal-header {
+    padding: 0;
+    margin: 0;
+  }
+
+  .ant-modal-body {
+    display: flex;
+    flex-direction: column;
+    height: min(78vh, 100vh - 200px);
     min-height: 320px;
     overflow: hidden;
-    border-radius: 0 0 8px 8px;
     background: #f6f7f9;
   }
+
+  // полный экран: модальное окно и тело растягиваются на всё окно браузера
+  &:fullscreen {
+    top: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-bottom: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+
+    .regulation-frame-modal__drag {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .ant-modal-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      border-radius: 0;
+    }
+
+    .ant-modal-body {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+  }
+}
+
+// шапка: иконка PDF, название документа, закрытие; за неё окно перетаскивается
+.regulation-frame-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.regulation-frame-modal__header-icon {
+  flex: none;
+  font-size: 18px;
+  color: $red;
+}
+
+.regulation-frame-modal__header-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.regulation-frame-modal__header-close {
+  flex: none;
+}
+
+// обёртка modalRender: сюда применяется смещение при перетаскивании
+.regulation-frame-modal__drag--active {
+  user-select: none;
+
+  // пока окно перетаскивается, iframe не должен перехватывать указатель
+  .regulation-frame {
+    pointer-events: none;
+  }
+}
+
+// панель инструментов над просмотрщиком
+.regulation-frame-toolbar {
+  flex: none;
+  padding: 6px 12px;
+  background: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.regulation-frame-toolbar__zoom {
+  display: inline-block;
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+// область просмотра: отступы, рамка и фон у документа
+.regulation-frame-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+// масштабируется через width/height (%), а не transform:
+// так корректно работают полосы прокрутки и размеры самого PDF-просмотрщика
+.regulation-frame-scaler {
+  margin: auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .regulation-frame {
@@ -95,6 +212,60 @@
   background: #f6f7f9;
 }
 
+// положение не приложено — аккуратная заглушка вместо просмотрщика
+.regulation-frame-empty {
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+}
+
+// тёмная тема
 .dark-theme .regulation-frame-modal .ant-modal-body {
   background: #1f1f1f;
+}
+
+.dark-theme .regulation-frame-modal__header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+// без !important победило бы глобальное .dark-theme .anticon { color: #fff }
+.dark-theme .regulation-frame-modal__header-icon {
+  color: $red !important;
+}
+
+.dark-theme .regulation-frame-toolbar {
+  background: $darkest-gray;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark-theme .regulation-frame-scaler {
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+// мобильная адаптация: компактный тулбар, кнопки только иконками (с тултипами)
+@media (max-width: 767px) {
+  .regulation-frame-modal {
+    .ant-modal-body {
+      height: min(70vh, 100vh - 170px);
+      min-height: 240px;
+    }
+  }
+
+  .regulation-frame-modal__header {
+    padding: 8px 10px;
+  }
+
+  .regulation-frame-toolbar {
+    padding: 4px 8px;
+  }
+
+  .regulation-frame-toolbar__label {
+    display: none;
+  }
+
+  .regulation-frame-viewport {
+    padding: 8px;
+  }
 }

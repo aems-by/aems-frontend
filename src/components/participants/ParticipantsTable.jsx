@@ -11,9 +11,11 @@ import {
   ROUTES,
 } from "@/const";
 import { getUniqueFilters } from "@/utils";
-import { Button, Flex, Table, Tooltip, Typography } from "antd";
+import { Button, Flex, Table, Tag, Tooltip, Typography } from "antd";
 import dayjs from "dayjs";
 import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { getUserSelector } from "@/store/users";
 import ParticipantModal from "./ParticipantModal";
 import { useNavigate } from "react-router-dom";
 import { getTranslation } from "@/utils";
@@ -22,12 +24,20 @@ import { useTranslation } from "react-i18next";
 function ParticipantsTable({ ParticipantData, getParticipant }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: userProfile } = useSelector(getUserSelector);
+
+  // чужой участник — запись создана другим пользователем (видно
+  // администратору с адреса полного доступа)
+  const isForeign = (creator_id) =>
+    creator_id != null &&
+    userProfile?.id != null &&
+    creator_id !== userProfile.id;
 
   const columns = [
     {
       title: t("COMMON.SURNAME_NAME_THIRD_NAME"),
       key: "participant_fullname",
-      render: (_, { first_name, second_name, third_name, is_verified }) => (
+      render: (_, { first_name, second_name, third_name, is_verified, creator_id }) => (
         <>
           <Typography.Text>{`${second_name} ${first_name} ${third_name} `}</Typography.Text>
           {is_verified ? (
@@ -39,6 +49,16 @@ function ParticipantsTable({ ParticipantData, getParticipant }) {
             </Tooltip>
           ) : (
             ""
+          )}
+          {isForeign(creator_id) && (
+            <Tooltip
+              title={t("COMMON.CREATED_BY_OTHER_USER")}
+              placement="right"
+            >
+              <Tag color="orange" style={{ marginInlineStart: 8 }}>
+                {t("COMMON.CREATED_BY_OTHER_USER_SHORT")}
+              </Tag>
+            </Tooltip>
           )}
         </>
       ),

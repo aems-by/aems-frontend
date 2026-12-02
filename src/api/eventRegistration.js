@@ -1,4 +1,5 @@
 import { instance } from ".";
+import qs from "qs";
 
 // Регистрация на мероприятии (событие без компетенций):
 // манифест формы и заявки.
@@ -46,6 +47,15 @@ export const eventRegistrationApi = {
       })
       .then((response) => response.data),
 
+  // отмена заявки самим участником (без входа): доступна, пока статус
+  // «новая» или «подтверждена»
+  cancelRegistration: (eventId, email) =>
+    instance
+      .post("/event_registration/cancel_registration", null, {
+        params: { event_id: eventId, email },
+      })
+      .then((response) => response.data),
+
   // --- заявки -----------------------------------------------------------
   // публичный приём (гость): event_id — query-параметр
   createRegistration: (eventId, body) =>
@@ -76,12 +86,30 @@ export const eventRegistrationApi = {
       })
       .then((response) => response.data),
 
-  // выгрузка заявок в Excel (по умолчанию — подтверждённые)
-  exportRegistrations: (eventId, status = "confirmed") =>
-    instance
+  // выгрузка заявок в Excel
+  // statuses — массив статусов (пустой/["all"] → все заявки; без параметра —
+  // подтверждённые), fields — массив ключей доп. полей (null → все;
+  // системные колонки в выгрузке всегда), decorate — «украсить» таблицу
+  // (шапка с данными мероприятия над таблицей заявок)
+  exportRegistrations: (eventId, statuses, fields, decorate = false) => {
+    const params = { event_id: eventId };
+    if (Array.isArray(statuses) && statuses.length) {
+      params.status = statuses;
+    }
+    if (Array.isArray(fields) && fields.length) {
+      params.fields = fields;
+    }
+    if (decorate) {
+      params.decorate = true;
+    }
+    return instance
       .get("/event_registration/export", {
-        params: { event_id: eventId, status },
+        params,
+        // массивы → повторяемые status=a&status=b (дефолт axios даёт
+        // status[]=a, FastAPI такое не понимает)
+        paramsSerializer: (p) => qs.stringify(p, { indices: false }),
         responseType: "blob",
       })
-      .then((response) => response.data),
+      .then((response) => response.data);
+  },
 };

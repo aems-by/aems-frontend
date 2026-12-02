@@ -12,6 +12,29 @@
   margin-bottom: 14px;
 }
 
+// Скрытая кнопка служебного меню в заголовке настроек: едва заметна,
+// проявляется при наведении, не бросается в глаза
+.settings-hidden-trigger {
+  color: #bfbfbf;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    color: #8c8c8c;
+    opacity: 1;
+  }
+}
+
+.dark-theme .settings-hidden-trigger {
+  color: $light-gray;
+  opacity: 0.3;
+
+  &:hover {
+    color: #fff;
+    opacity: 1;
+  }
+}
+
 .change-password-button,
 .save-button {
   @media (max-width: 767px) {
@@ -94,6 +117,12 @@
   &__item {
     background-color: $darkest-gray;
     border-color: $dark-gray;
+    // без явного цвета название ключа наследовало чёрный (body) в тёмной теме
+    color: #fff;
+  }
+
+  &__item-name {
+    color: #fff;
   }
 
   &__description,
@@ -150,6 +179,8 @@
 
 .dark-theme .api-key {
   &__value {
+    // <code> без явного цвета наследовал чёрный (body) в тёмной теме
+    color: #fff;
     background-color: $darkest-gray;
     border-color: $dark-gray;
   }

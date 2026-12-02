@@ -1,10 +1,25 @@
 import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Tooltip } from "antd";
 import { ROUTES, Roles } from "@/const";
+import { getMyIpInfo } from "@/api";
 import { useTranslation } from "react-i18next";
 
 function AdminPanelNav({ role }) {
   const { t } = useTranslation();
+  // пункт «Публичные профили» виден только администратору
+  // с адресом полного доступа (201.58.181.127)
+  const [isFullAccess, setIsFullAccess] = useState(false);
+
+  useEffect(() => {
+    if (role === Roles.ADMIN) {
+      getMyIpInfo()
+        .then((ipInfo) => setIsFullAccess(Boolean(ipInfo?.is_full_access)))
+        .catch(() => setIsFullAccess(false));
+    } else {
+      setIsFullAccess(false);
+    }
+  }, [role]);
 
   return (
     <nav className="admin-panel__nav">
@@ -60,6 +75,17 @@ function AdminPanelNav({ role }) {
               <NavLink
                 to={ROUTES.USERS_CONTROL.PATH}
                 className="admin-panel__menu-link admin-panel__menu-link--users"
+              />
+            </Tooltip>
+          </li>
+        )}
+        {/* Публичные профили — только админ с адресом полного доступа */}
+        {role === Roles.ADMIN && isFullAccess && (
+          <li className="admin-panel__item">
+            <Tooltip placement="right" title={t(ROUTES.PUBLIC_PROFILES.TITLE)}>
+              <NavLink
+                to={ROUTES.PUBLIC_PROFILES.PATH}
+                className="admin-panel__menu-link admin-panel__menu-link--public-profiles"
               />
             </Tooltip>
           </li>

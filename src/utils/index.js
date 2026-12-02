@@ -734,12 +734,17 @@ export const getPlace = (index, maxPlace) => {
   return index + (maxPlace ? maxPlace - 1 : 0);
 };
 
-export const transformParticipantsInSystemData = (data) => {
+export const transformParticipantsInSystemData = (data, currentUserId) => {
   return data?.map((item) => {
     const fullName = `${item.second_name} ${item.first_name} ${item.third_name}`;
     const birthDate = item.birth_date;
     return {
       value: item.id,
+      // чужой участник — запись создана другим пользователем
+      isForeign:
+        item.creator_id != null &&
+        currentUserId != null &&
+        item.creator_id !== currentUserId,
       label: `${fullName}, ${changeDateFormat(birthDate)}`,
     };
   });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getUsersSelector, getUserSelector, setUser, getUsers } from "@/store/users";
-import { ModalType } from "@/const";
+import { ModalType, Roles } from "@/const";
 import UserEmailInput from "@/modules/user/UserEmailInput";
 import UserFirstnameInput from "@/modules/user/UserFirstnameInput";
 import UserLastnameInput from "@/modules/user/UserLastnameInput";
@@ -10,6 +10,7 @@ import UserPasswordInput from "@/modules/user/UserPasswordInput";
 import UserPatronymicInput from "@/modules/user/UserPatronymicInput";
 import UserPhoneInput from "@/modules/user/UserPhoneInput";
 import UserRoleInput from "@/modules/user/UserRoleInput";
+import Select from "@/components/Select";
 import BlockUserModal from "@/components/usersControl/BlockUserModal";
 import { Button, Descriptions, Flex, Form, message, Modal, Space, Tag, Typography } from "antd";
 import { LockOutlined, UnlockOutlined } from "@ant-design/icons";
@@ -17,6 +18,22 @@ import FormItem from "antd/es/form/FormItem";
 import { userApi } from "@/api";
 import { changeDateFormat } from "@/utils";
 import { useTranslation } from "react-i18next";
+
+// подписи и описания рангов — ключи общего словаря (COMMON.*)
+const ROLE_LABELS = {
+  [Roles.ADMIN]: "COMMON.ADMIN",
+  [Roles.JUDGE]: "COMMON.JUDGE",
+  [Roles.SPECIALIST]: "COMMON.MANAGER",
+};
+const ROLE_DESCRIPTIONS = {
+  [Roles.ADMIN]: "COMMON.ADMIN_DESCRIPTION",
+  [Roles.JUDGE]: "COMMON.JUDGE_DESCRIPTION",
+  [Roles.SPECIALIST]: "COMMON.MANAGER_DESCRIPTION",
+};
+const ROLE_OPTIONS = Object.values(Roles).map((value) => ({
+  value,
+  labelKey: ROLE_LABELS[value],
+}));
 
 function UserModal({ isOpen, onOk, onCancel, type, userId }) {
   const { t } = useTranslation();
@@ -26,6 +43,9 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
   const [isLoading, setLoading] = useState(false);
   const [userData, setUserData] = useState();
   const [blockModal, setBlockModal] = useState({ open: false, mode: "block" });
+  // отдельное действие «Изменить ранг»: выбранный ранг + подтверждение
+  const [rankValue, setRankValue] = useState();
+  const [isRankLoading, setIsRankLoading] = useState(false);
   const [form] = Form.useForm();
   const dispatch = useDispatch();
 
@@ -42,10 +62,10 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
           email: data.email,
           phone: data.phone,
           organization: data.educational_institution,
-          role: data.role,
         });
         setOldEmail(data.email);
         setUserData(data);
+        setRankValue(data.role);
       });
     }
   }, [userId, form]);
@@ -94,12 +114,13 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
       onOk();
       form.resetFields();
     } else if (type == ModalType.EDIT) {
+      // PATCH /user/user_data (EditUserSchema) поле role не принимает —
+      // ранг меняется отдельным действием через changeUserRole
       const body = {
         first_name: form.getFieldValue("first_name"),
         second_name: form.getFieldValue("second_name"),
         third_name: form.getFieldValue("third_name"),
         phone: form.getFieldValue("phone"),
-        role: form.getFieldValue("role"),
         educational_institution: form.getFieldValue("organization"),
       };
 
@@ -122,6 +143,54 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
 
   const onFinishFailed = () => {
     message.error(t("MESSAGES.CHECK_FIELDS"));
+  };
+
+  // смена ранга: подтверждение (Modal.confirm) → changeUserRole →
+  // обновление локальных данных и таблицы
+  const confirmRankChange = () => {
+    if (!rankValue || rankValue === userData?.role) return;
+
+    const userName = `${userData.second_name} ${userData.first_name} ${userData.third_name}`;
+    const fromLabel = t(ROLE_LABELS[userData.role] || "COMMON.ROLE");
+    const toLabel = t(ROLE_LABELS[rankValue]);
+
+    Modal.confirm({
+      title: t("RANK.CONFIRM_TITLE"),
+      content: (
+        <div className="user-control__rank-confirm">
+          <Typography.Paragraph>
+            {t("RANK.CONFIRM_TEXT", {
+              name: userName,
+              from: fromLabel,
+              to: toLabel,
+            })}
+          </Typography.Paragraph>
+          <Typography.Text type="secondary">
+            <Typography.Text strong>{toLabel}</Typography.Text>{" "}
+            {t(ROLE_DESCRIPTIONS[rankValue])}
+          </Typography.Text>
+        </div>
+      ),
+      okText: t("RANK.APPLY"),
+      cancelText: t("COMMON.CANCEL"),
+      onOk: async () => {
+        setIsRankLoading(true);
+        try {
+          await userApi.changeUserRole({
+            user_id: userData.id,
+            role: rankValue,
+          });
+          message.success(t("RANK.SUCCESS"));
+          // обновляем данные модалки и таблицы без перезагрузки страницы
+          setUserData((prev) => ({ ...prev, role: rankValue }));
+          dispatch(getUsers());
+        } catch {
+          // ошибку уже показал глобальный interceptor (message.error)
+        } finally {
+          setIsRankLoading(false);
+        }
+      },
+    });
   };
 
   const isBlocked = !!userData?.is_blocked;
@@ -184,6 +253,39 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
           )}
         </Flex>
       )}
+
+      {/* отдельное явное действие: смена ранга с подтверждением */}
+      {type === ModalType.EDIT && userData && (
+        <div className="user-control__rank">
+          <Typography.Text strong>{t("RANK.TITLE")}</Typography.Text>
+          <Flex gap={8} align="center" wrap>
+            <Select
+              className="user-control__rank-select"
+              value={rankValue}
+              onChange={setRankValue}
+              placeholder={t("COMMON.CHOOSE_ROLE")}
+              options={ROLE_OPTIONS.map(({ value, labelKey }) => ({
+                value,
+                label: t(labelKey),
+              }))}
+            />
+            <Button
+              type="primary"
+              loading={isRankLoading}
+              disabled={!rankValue || rankValue === userData.role}
+              onClick={confirmRankChange}
+            >
+              {t("RANK.APPLY")}
+            </Button>
+          </Flex>
+          <Typography.Text type="secondary">
+            {t("RANK.CURRENT")}:{" "}
+            <Typography.Text strong>
+              {t(ROLE_LABELS[userData.role] || "COMMON.ROLE")}
+            </Typography.Text>
+          </Typography.Text>
+        </div>
+      )}
       <Form
         form={form}
         layout="vertical"
@@ -196,7 +298,7 @@ function UserModal({ isOpen, onOk, onCancel, type, userId }) {
         <UserFirstnameInput name="first_name" />
         <UserPatronymicInput name="third_name" />
 
-        <UserRoleInput name="role" />
+        {type === ModalType.ADD && <UserRoleInput name="role" />}
 
         <UserEmailInput name="email" />
         <UserPasswordInput name="password" disabled={type == ModalType.EDIT} />

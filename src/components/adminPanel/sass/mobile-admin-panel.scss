@@ -101,6 +101,10 @@
       background-image: url("@/assets/img/settings.png");
     }
 
+    &--public-profiles::before {
+      background-image: url("@/assets/img/public-profiles.svg");
+    }
+
     &--logout::before {
       background-image: url("@/assets/img/logout.png");
     }
@@ -120,6 +124,7 @@
 .dark-theme .mobile-admin-panel__menu-link--judgment::before,
 .dark-theme .mobile-admin-panel__menu-link--add-participants::before,
 .dark-theme .mobile-admin-panel__menu-link--settings::before,
+.dark-theme .mobile-admin-panel__menu-link--public-profiles::before,
 .dark-theme .mobile-admin-panel__menu-link--logout::before {
   filter: invert(1);
 }

@@ -56,4 +56,25 @@ export const userApi = {
   //  либо {type: "webauthn", response} — ответ ключа устройства)
   blockUser: (body) => instance.post("/user/block_user", body),
   unblockUser: (body) => instance.post("/user/unblock_user", body),
+  // смена ранга (роли) пользователя админом;
+  // PATCH /user/user_data поле role не принимает (EditUserSchema),
+  // поэтому роль меняется отдельным эндпоинтом: body {user_id, role}
+  changeUserRole: (body) => instance.post("/user/change_role", body),
+  // IP текущего запроса: {ip, is_full_access} —
+  // is_full_access = адрес полного доступа администратора
+  getMyIp: () => instance.get("/user/my_ip").then((response) => response.data),
+};
+
+// кэш IP: нужен в нескольких местах (настройки, карточка участника),
+// поэтому запрашиваем один раз на сессию; force=true — обновить
+let myIpInfoPromise = null;
+
+export const getMyIpInfo = (force = false) => {
+  if (force || !myIpInfoPromise) {
+    myIpInfoPromise = userApi.getMyIp().catch(() => ({
+      ip: "",
+      is_full_access: false,
+    }));
+  }
+  return myIpInfoPromise;
 };

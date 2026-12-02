@@ -1,5 +1,38 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
 .user-control {
   &__modal {
     top: 20;
+  }
+
+  // отдельное действие «Изменить ранг пользователя»
+  &__rank {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.02);
+  }
+
+  &__rank-select {
+    min-width: 220px;
+    flex: 1;
+    max-width: 320px;
+  }
+
+  &__rank-confirm p {
+    margin-bottom: 8px;
+  }
+}
+
+// тёмная тема: .dark-theme вешается на documentElement
+.dark-theme .user-control {
+  &__rank {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
   }
 }

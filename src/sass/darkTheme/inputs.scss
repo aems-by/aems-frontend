@@ -114,32 +114,48 @@
   color: #b5b5b5 !important;
 }
 
-// Segmented (выбор типа мероприятия): antd отдаёт светлые токены,
-// в .darkTheme для него стилей не было — трек, метки и выбранный
-// элемент перекрашиваем здесь
+// Segmented (выбор типа отображения на главной): antd в светлых токенах
+// красит метки в rgba(0,0,0,.65/.88) и переопределяет цвет с transition —
+// при переключении текст успевал «мигнуть» чёрным. Селекторы намеренно
+// вложенные (`.dark-theme .ant-segmented .ant-…`), чтобы специфичность
+// была выше, чем у cssinjs-правил antd (спецификация вставляется в head
+// позже и побеждает при равенстве).
 .dark-theme .ant-segmented {
   background: #2f2f2f;
   color: rgba(255, 255, 255, 0.65);
 }
 
-.dark-theme .ant-segmented-item {
+.dark-theme .ant-segmented .ant-segmented-item {
   color: rgba(255, 255, 255, 0.65);
 }
 
-.dark-theme .ant-segmented-item:hover {
+// hover: antd красит невыбранный пункт в rgba(0,0,0,.88) селектором
+// с двумя :not() (спецификация 0,5,0) — простой `.dark-theme …:hover`
+// (0,4,0) проигрывал и текст становился чёрным. Повторяем :not(),
+// чтобы набрать 0,6,0, и гасим чёрную подсветку ::after.
+.dark-theme
+  .ant-segmented
+  .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(
+    .ant-segmented-item-disabled
+  ) {
   color: #fff;
+
+  &::after {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
 }
 
-.dark-theme .ant-segmented-item-selected {
+.dark-theme .ant-segmented .ant-segmented-item-selected {
   background-color: #3679ff;
   color: #fff;
 }
 
-.dark-theme .ant-segmented-thumb {
+.dark-theme .ant-segmented .ant-segmented-thumb {
   background: #3679ff;
+  color: #fff;
 }
 
-.dark-theme .ant-segmented-item-label {
+.dark-theme .ant-segmented .ant-segmented-item-label {
   color: inherit;
 }
 

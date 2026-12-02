@@ -20,6 +20,14 @@
   color: #b0b0b0 !important;
 }
 
+// текст индикатора статуса («Сервер отвечает · 66 мс» и т.п.):
+// antd красит его тёмным цветом светлой темы — в тёмной теме
+// получался чёрный текст на тёмном фоне; селект повторяет
+// antd-цепочку, иначе его правило специфичнее и перебивает цвет
+.dark-theme .ant-badge.ant-badge-status .ant-badge-status-text {
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .dark-theme .ant-list-empty-text {
   color: $disabled-color;
 }

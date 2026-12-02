@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { FloatButton, Tooltip } from "antd";
 import {
   ArrowLeftOutlined,
+  BookOutlined,
   CommentOutlined,
   EllipsisOutlined,
   FileProtectOutlined,
@@ -133,6 +134,12 @@ function FloatMenu() {
   const renderSupport = () => (
     <>
       {renderBackButton(t("COMMON.BACK"))}
+      <Tooltip placement="left" title={t("WIKI.TITLE")}>
+        <FloatButton
+          icon={<BookOutlined />}
+          onClick={navigateTo(ROUTES.WIKI.PATH)}
+        />
+      </Tooltip>
       <Tooltip placement="left" title={t("USER_SUPPORT.ABOUT_SITE")}>
         <FloatButton
           icon={<FileTextOutlined />}

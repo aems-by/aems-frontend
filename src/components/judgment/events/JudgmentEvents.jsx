@@ -51,7 +51,17 @@ function JudgmentEvents() {
       })
       .then((data) => (eventsData = [...eventsData, ...data]));
 
-    setEvents(eventsData);
+    // при полном доступе администратора список «своих» уже содержит
+    // и чужие мероприятия — убираем дубли из второго запроса
+    const seen = new Set();
+    const uniqueEvents = eventsData.filter(({ event }) => {
+      const id = event?.id;
+      if (id == null || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+
+    setEvents(uniqueEvents);
     setIsLoading(false);
   };
 

@@ -21,6 +21,8 @@ import {
   message,
 } from "antd";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { getUserSelector } from "@/store/users";
 import { getTranslation } from "@/utils";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -28,6 +30,14 @@ import dayjs from "dayjs";
 function JudgmentEventsTable({ EventsData, onDelete }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: userProfile } = useSelector(getUserSelector);
+
+  // чужое мероприятие — создано другим пользователем (видно
+  // администратору с адреса полного доступа)
+  const isForeign = (owner_id) =>
+    owner_id != null &&
+    userProfile?.id != null &&
+    owner_id !== userProfile.id;
 
   const columns = [
     {
@@ -38,6 +48,11 @@ function JudgmentEventsTable({ EventsData, onDelete }) {
           <Typography.Text>{event?.name}</Typography.Text>
           {event?.event_type === "registration" && (
             <Tag color="blue">{t("EVENTS.TYPE_REGISTRATION_ONLY")}</Tag>
+          )}
+          {isForeign(event?.owner_id) && (
+            <Tooltip title={t("COMMON.CREATED_BY_OTHER_USER")}>
+              <Tag color="orange">{t("COMMON.CREATED_BY_OTHER_USER_SHORT")}</Tag>
+            </Tooltip>
           )}
         </Space>
       ),

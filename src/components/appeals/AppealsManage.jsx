@@ -207,7 +207,9 @@ function AppealsManage() {
     <div className="appeals">
       <Flex
         justify="space-between"
-        align="center"
+        // селект фильтра выравниваем по нижней линии заголовка —
+        // при center он визуально прилипал к верху строки
+        align="end"
         className="appeals__header"
         wrap="wrap"
       >

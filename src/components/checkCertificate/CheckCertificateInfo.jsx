@@ -50,7 +50,7 @@ function CheckCertificateInfo({ certificateId }) {
 
   if (isLoading)
     return (
-      <Card bordered={false} className={styles.content}>
+      <Card bordered={false} className={`${styles.content} ${styles.resultEnter}`}>
         <Skeleton active paragraph={{ rows: 3 }} />
       </Card>
     );
@@ -60,7 +60,7 @@ function CheckCertificateInfo({ certificateId }) {
       <Alert
         type="warning"
         showIcon
-        className={styles.content}
+        className={`${styles.content} ${styles.resultEnter}`}
         message={t("CHECK_CERTIFICATE.NOT_FOUND")}
         description={t("CHECK_CERTIFICATE.NOT_FOUND_HINT")}
       />
@@ -85,19 +85,19 @@ function CheckCertificateInfo({ certificateId }) {
     .join(" — ");
 
   return (
-    <Card bordered={false} className={styles.content}>
+    <Card bordered={false} className={`${styles.content} ${styles.resultEnter}`}>
       {/* плашка под заголовком — на телефоне не вызывает переносов */}
       <Flex vertical gap={6} align="start" className={styles.header}>
         <Typography.Title level={4} className={styles.heading}>
           {t("CHECK_CERTIFICATE.TITLE")}
         </Typography.Title>
-        <Tag icon={<CheckCircleFilled />} color="success" className={styles.badge}>
+        <Tag icon={<CheckCircleFilled />} color="success" className={`${styles.badge} ${styles.statusTag}`}>
           {t("CHECK_CERTIFICATE.VERIFIED")}
         </Tag>
       </Flex>
 
       <div className={styles.details}>
-        <div className={styles.nameBlock}>
+        <div className={`${styles.nameBlock} ${styles.field}`}>
           <Typography.Text type="secondary" className={styles.fieldLabel}>
             {t("CHECK_CERTIFICATE.FULL_NAME")}
           </Typography.Text>

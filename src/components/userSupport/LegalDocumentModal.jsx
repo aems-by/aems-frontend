@@ -22,6 +22,12 @@ function LegalDocumentModal({ open, doc, onClose }) {
       introKey: "LEGAL.PERSONAL_DATA_INTRO",
       bodyKey: "LEGAL.PERSONAL_DATA",
     },
+    // правила портала — ссылка в согласии при регистрации на мероприятие
+    "portal-rules": {
+      titleKey: "LEGAL.TAB_RULES",
+      introKey: "LEGAL.RULES_INTRO",
+      bodyKey: "LEGAL.RULES",
+    },
   };
 
   const document = documents[doc];

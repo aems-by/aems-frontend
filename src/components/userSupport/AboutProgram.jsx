@@ -107,10 +107,13 @@ function AboutProgram() {
               {" — "}
               {t("USER_SUPPORT.RESURS_IS")}
             </Typography.Paragraph>
-            {/* Руководство пользователя временно недоступно:
-                вместо ссылки показываем подпись-заглушку */}
-            <Button disabled icon={<BookOutlined />}>
-              {t("USER_SUPPORT.RESOURCE_UNAVAILABLE")}
+            {/* Руководство пользователя → пошаговый WIKI (/wiki) */}
+            <Button
+              type="primary"
+              icon={<BookOutlined />}
+              onClick={() => navigate(ROUTES.WIKI.PATH)}
+            >
+              {t("WIKI.OPEN_BUTTON")}
             </Button>
           </Card>
         </Col>

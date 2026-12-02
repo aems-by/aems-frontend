@@ -1,8 +1,17 @@
 import {
+  CloseCircleOutlined,
+  CloseOutlined,
+  ColumnWidthOutlined,
+  DownloadOutlined,
+  FilePdfOutlined,
   FormOutlined,
+  FullscreenExitOutlined,
+  FullscreenOutlined,
   InfoCircleOutlined,
   LinkOutlined,
   SendOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
 } from "@ant-design/icons";
 import { competenciesApi, eventApi, organizerApi } from "@/api";
 import noLogo from "@/assets/img/auth-background.png";
@@ -24,15 +33,18 @@ import {
   Button,
   Col,
   Divider,
+  Empty,
   message,
   Modal,
   Row,
   Space,
   Table,
+  Tag,
+  Tooltip,
   Typography,
   Flex,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -41,6 +53,12 @@ import AppealForm from "@/components/appeals/AppealForm";
 import { useSelector } from "react-redux";
 
 import "./sass/event-information.scss";
+
+// параметры зума просмотрщика PDF
+const RULES_ZOOM_MIN = 50;
+const RULES_ZOOM_MAX = 300;
+const RULES_ZOOM_STEP = 25;
+const RULES_ZOOM_DEFAULT = 100;
 
 function EventInformation() {
   const { t } = useTranslation();
@@ -59,6 +77,14 @@ function EventInformation() {
     dataEvent.event_rules && dataEvent.event_rules !== "/"
       ? `${API_URL}/${dataEvent.event_rules}`
       : null;
+
+  // просмотрщик PDF: зум, полный экран, перетаскивание за шапку
+  const [rulesZoom, setRulesZoom] = useState(RULES_ZOOM_DEFAULT);
+  const [isRulesFullscreen, setIsRulesFullscreen] = useState(false);
+  const [isRulesDownloading, setIsRulesDownloading] = useState(false);
+  const [rulesOffset, setRulesOffset] = useState({ x: 0, y: 0 });
+  const [isRulesDragging, setIsRulesDragging] = useState(false);
+  const rulesDragRef = useRef(null);
 
   // Доступ к судейским разделам (иконка «Итоги» ведёт именно туда)
   const canJudge =
@@ -178,6 +204,117 @@ function EventInformation() {
     });
   };
 
+  // сброс параметров просмотрщика при закрытии модального окна
+  useEffect(() => {
+    if (!isRulesOpen) {
+      setRulesZoom(RULES_ZOOM_DEFAULT);
+      setRulesOffset({ x: 0, y: 0 });
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+  }, [isRulesOpen]);
+
+  // кнопка «во весь экран» синхронизируется с состоянием браузера
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fullscreenElement = document.fullscreenElement;
+      setIsRulesFullscreen(
+        !!fullscreenElement &&
+          fullscreenElement.classList.contains("regulation-frame-modal")
+      );
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  const changeRulesZoom = (delta) => {
+    setRulesZoom((zoom) =>
+      Math.min(RULES_ZOOM_MAX, Math.max(RULES_ZOOM_MIN, zoom + delta))
+    );
+  };
+
+  const toggleRulesFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+      return;
+    }
+
+    const modalElement = document.querySelector(".regulation-frame-modal");
+    if (modalElement) {
+      setRulesOffset({ x: 0, y: 0 });
+      modalElement.requestFullscreen?.().catch(() => {});
+    }
+  };
+
+  // скачивание положения: fetch → blob → ссылка с download
+  const downloadRules = async () => {
+    if (!rulesUrl) return;
+
+    setIsRulesDownloading(true);
+    try {
+      const response = await fetch(rulesUrl, { credentials: "include" });
+      if (!response.ok) {
+        throw new Error(`Regulation download failed: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+
+      const rulesFileName = decodeURIComponent(
+        (dataEvent.event_rules || "").split("/").pop() || ""
+      );
+      link.download = rulesFileName || "regulation.pdf";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      message.error(t("MESSAGES.DOWNLOAD_ERROR"));
+    } finally {
+      setIsRulesDownloading(false);
+    }
+  };
+
+  // перетаскивание модального окна за шапку (указателем, работает и на тач-экранах)
+  const onRulesDragStart = (event) => {
+    if (event.button !== 0 || event.target.closest?.("button")) return;
+
+    rulesDragRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: rulesOffset.x,
+      originY: rulesOffset.y,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setIsRulesDragging(true);
+  };
+
+  const onRulesDragMove = (event) => {
+    const drag = rulesDragRef.current;
+    if (!drag) return;
+
+    setRulesOffset({
+      x: drag.originX + event.clientX - drag.startX,
+      y: drag.originY + event.clientY - drag.startY,
+    });
+  };
+
+  const onRulesDragEnd = (event) => {
+    if (!rulesDragRef.current) return;
+
+    rulesDragRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setIsRulesDragging(false);
+  };
+
   const finishDate = dayjs(dataEvent.registration_finish_date);
   const startDate = dayjs(dataEvent.registration_start_date);
   const now = dayjs();
@@ -185,6 +322,11 @@ function EventInformation() {
   // мероприятие (событие без компетенций): только регистрация участников
   const isRegistrationEvent =
     (dataEvent.event_type || "competition") === "registration";
+
+  // название документа в шапке просмотрщика
+  const regulationTitle = dataEvent.name
+    ? `${dataEvent.name} — ${t("COMMON.REGULATION")}`
+    : t("EVENTS.EVENT_REGULATION");
 
   return (
     <div className="events__event-information__container">
@@ -221,38 +363,184 @@ function EventInformation() {
           onSuccess={() => setIsAppealOpen(false)}
         />
       </Modal>
-      {/* положение о проведении — PDF в модальном окне */}
+      {/* положение о проведении — просмотрщик PDF в модальном окне */}
       <Modal
         open={isRulesOpen}
-        title={t("EVENTS.EVENT_REGULATION")}
-        width="min(960px, 96vw)"
+        width="min(1100px, 96vw)"
         className="regulation-frame-modal"
         destroyOnClose
+        footer={null}
+        closable={false}
         onCancel={() => setIsRulesOpen(false)}
-        footer={[
-          <Button
-            key="new-tab"
-            icon={<LinkOutlined />}
-            disabled={!rulesUrl}
-            onClick={() => openPdf(dataEvent.event_rules)}
+        title={
+          <div
+            className="regulation-frame-modal__header"
+            onPointerDown={onRulesDragStart}
+            onPointerMove={onRulesDragMove}
+            onPointerUp={onRulesDragEnd}
+            onPointerCancel={onRulesDragEnd}
+            onLostPointerCapture={onRulesDragEnd}
           >
-            {t("EVENTS.OPEN_IN_NEW_TAB")}
-          </Button>,
-          <Button key="close" onClick={() => setIsRulesOpen(false)}>
-            {t("COMMON.CLOSE")}
-          </Button>,
-        ]}
+            <FilePdfOutlined className="regulation-frame-modal__header-icon" />
+            <Typography.Text
+              className="regulation-frame-modal__header-name"
+              ellipsis
+              title={regulationTitle}
+            >
+              {regulationTitle}
+            </Typography.Text>
+            <Tooltip title={t("COMMON.CLOSE")}>
+              <Button
+                type="text"
+                size="small"
+                className="regulation-frame-modal__header-close"
+                icon={<CloseOutlined />}
+                aria-label={t("COMMON.CLOSE")}
+                onClick={() => setIsRulesOpen(false)}
+              />
+            </Tooltip>
+          </div>
+        }
+        modalRender={(node) => (
+          <div
+            className={`regulation-frame-modal__drag${
+              isRulesDragging ? " regulation-frame-modal__drag--active" : ""
+            }`}
+            style={
+              rulesOffset.x === 0 && rulesOffset.y === 0
+                ? undefined
+                : {
+                    transform: `translate(${rulesOffset.x}px, ${rulesOffset.y}px)`,
+                  }
+            }
+          >
+            {node}
+          </div>
+        )}
       >
+        {rulesUrl && (
+          <Flex
+            className="regulation-frame-toolbar"
+            justify="space-between"
+            align="center"
+            gap={8}
+            wrap="wrap"
+          >
+            <Space size={4} wrap>
+              <Tooltip title={t("EVENTS.ZOOM_OUT")}>
+                <Button
+                  type="text"
+                  icon={<ZoomOutOutlined />}
+                  aria-label={t("EVENTS.ZOOM_OUT")}
+                  disabled={rulesZoom <= RULES_ZOOM_MIN}
+                  onClick={() => changeRulesZoom(-RULES_ZOOM_STEP)}
+                />
+              </Tooltip>
+              <Typography.Text className="regulation-frame-toolbar__zoom">
+                {rulesZoom}%
+              </Typography.Text>
+              <Tooltip title={t("EVENTS.ZOOM_IN")}>
+                <Button
+                  type="text"
+                  icon={<ZoomInOutlined />}
+                  aria-label={t("EVENTS.ZOOM_IN")}
+                  disabled={rulesZoom >= RULES_ZOOM_MAX}
+                  onClick={() => changeRulesZoom(RULES_ZOOM_STEP)}
+                />
+              </Tooltip>
+              <Tooltip title={t("EVENTS.FIT_TO_WIDTH")}>
+                <Button
+                  type="text"
+                  icon={<ColumnWidthOutlined />}
+                  aria-label={t("EVENTS.FIT_TO_WIDTH")}
+                  onClick={() => setRulesZoom(RULES_ZOOM_DEFAULT)}
+                >
+                  <span className="regulation-frame-toolbar__label">
+                    {t("EVENTS.FIT_TO_WIDTH")}
+                  </span>
+                </Button>
+              </Tooltip>
+              <Tooltip
+                title={
+                  isRulesFullscreen
+                    ? t("EVENTS.EXIT_FULLSCREEN")
+                    : t("EVENTS.FULLSCREEN")
+                }
+              >
+                <Button
+                  type="text"
+                  icon={
+                    isRulesFullscreen ? (
+                      <FullscreenExitOutlined />
+                    ) : (
+                      <FullscreenOutlined />
+                    )
+                  }
+                  aria-label={
+                    isRulesFullscreen
+                      ? t("EVENTS.EXIT_FULLSCREEN")
+                      : t("EVENTS.FULLSCREEN")
+                  }
+                  onClick={toggleRulesFullscreen}
+                >
+                  <span className="regulation-frame-toolbar__label">
+                    {isRulesFullscreen
+                      ? t("EVENTS.EXIT_FULLSCREEN")
+                      : t("EVENTS.FULLSCREEN")}
+                  </span>
+                </Button>
+              </Tooltip>
+            </Space>
+            <Space size={4} wrap>
+              <Tooltip title={t("EVENTS.DOWNLOAD")}>
+                <Button
+                  type="text"
+                  icon={<DownloadOutlined />}
+                  aria-label={t("EVENTS.DOWNLOAD")}
+                  loading={isRulesDownloading}
+                  onClick={downloadRules}
+                >
+                  <span className="regulation-frame-toolbar__label">
+                    {t("EVENTS.DOWNLOAD")}
+                  </span>
+                </Button>
+              </Tooltip>
+              <Tooltip title={t("EVENTS.OPEN_IN_NEW_TAB")}>
+                <Button
+                  type="text"
+                  icon={<LinkOutlined />}
+                  aria-label={t("EVENTS.OPEN_IN_NEW_TAB")}
+                  onClick={() => openPdf(dataEvent.event_rules)}
+                >
+                  <span className="regulation-frame-toolbar__label">
+                    {t("EVENTS.OPEN_IN_NEW_TAB")}
+                  </span>
+                </Button>
+              </Tooltip>
+            </Space>
+          </Flex>
+        )}
         {rulesUrl ? (
-          <iframe
-            className="regulation-frame"
-            src={rulesUrl}
-            title={t("EVENTS.EVENT_REGULATION")}
-          />
+          <div className="regulation-frame-viewport">
+            <div
+              className="regulation-frame-scaler"
+              style={{ width: `${rulesZoom}%`, height: `${rulesZoom}%` }}
+            >
+              <iframe
+                className="regulation-frame"
+                src={rulesUrl}
+                title={t("EVENTS.EVENT_REGULATION")}
+              />
+            </div>
+          </div>
         ) : (
-          <Typography.Text type="secondary">
-            {t("EVENTS.REGULATION_MISSING")}
-          </Typography.Text>
+          <Flex
+            className="regulation-frame-empty"
+            align="center"
+            justify="center"
+          >
+            <Empty description={t("EVENTS.REGULATION_MISSING")} />
+          </Flex>
         )}
       </Modal>
       <Row className="events__event-information__flex-container">
@@ -389,9 +677,13 @@ function EventInformation() {
                     {t("EVENTS.REGISTRATION_NOT_STARTED")}
                   </Typography.Text>
                 ) : (
-                  <Typography.Text>
+                  <Tag
+                    color="red"
+                    className="events__registration-closed-badge"
+                    icon={<CloseCircleOutlined />}
+                  >
                     {t("EVENTS.REGISTRATION_CLOSED")}
-                  </Typography.Text>
+                  </Tag>
                 )
               ) : finishDate > now && startDate < now ? (
                 canRegister ? (
@@ -415,9 +707,13 @@ function EventInformation() {
                   {t("EVENTS.REGISTRATION_NOT_STARTED")}
                 </Typography.Text>
               ) : (
-                <Typography.Text>
+                <Tag
+                  color="red"
+                  className="events__registration-closed-badge"
+                  icon={<CloseCircleOutlined />}
+                >
                   {t("EVENTS.REGISTRATION_CLOSED")}
-                </Typography.Text>
+                </Tag>
               )}
             </Col>
             <Col

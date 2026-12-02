@@ -1,3 +1,6 @@
+@import "@/sass/darkTheme/variables.scss";
+@import "@/sass/lightTheme/variables.scss";
+
 .participants {
   &__modal {
     top: 20;
@@ -102,6 +105,16 @@
     word-break: break-word;
   }
 
+  // служебный бейдж-иконка после отчества/галочки верификации
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 8px;
+    color: #3679ff;
+    font-size: 16px;
+    cursor: default;
+  }
+
   &__info.ant-descriptions .ant-descriptions-item-label {
     color: #6a778e;
 
@@ -111,6 +124,70 @@
       margin-inline-start: 0;
     }
   }
+
+  // --- блок «Ключевые показатели»: мини-карточки показателей ----------
+  &__metric {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(54, 121, 255, 0.28);
+    border-radius: 10px;
+    background-color: rgba(54, 121, 255, 0.06);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+    .ant-statistic {
+      display: block;
+    }
+
+    .ant-statistic-title {
+      margin-bottom: 2px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #6a778e;
+      white-space: normal;
+    }
+
+    .ant-statistic-content {
+      font-size: 26px;
+      line-height: 1.3;
+
+      .ant-statistic-prefix {
+        margin-inline-end: 6px;
+        font-size: 18px;
+        color: $dark-blue;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  }
+
+  &__metric-note {
+    display: block;
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #6a778e;
+  }
+
+  // --- печатные шапка и футер: на экране их нет, в PDF они видны -----
+  &__print-header,
+  &__print-footer {
+    display: none;
+  }
+}
+
+// тёмная тема: мини-карточки показателей — акцентный фон и светлые подписи
+.dark-theme .participant-card__metric {
+  border-color: rgba(126, 167, 249, 0.4);
+  background-color: rgba(54, 121, 255, 0.16);
+
+  .ant-statistic-title,
+  .participant-card__metric-note {
+    color: #b0b0b0;
+  }
 }
 
 .dark-theme .participant-card__photo {
@@ -118,12 +195,28 @@
 }
 
 // экспорт карточки участника в PDF (печать браузера → «Сохранить как PDF»):
-// печатаем только карточку — без меню, шапки и плавающих кнопок
+// печатаем только карточку — без меню, шапки, кнопок и плавающих элементов,
+// с фирменной печатной шапкой/футером и аккуратной разбивкой на страницы
+@page {
+  margin: 16mm 14mm 20mm;
+}
+
 @media print {
-  body {
+  // печать всегда на светлом листе — тёмная тема не должна попадать в PDF
+  html,
+  body,
+  .wrap {
     height: auto !important;
+    background: #fff !important;
+    color: $black !important;
   }
 
+  body {
+    // запас снизу, чтобы контент последней страницы не залез под футер
+    padding-bottom: 10mm !important;
+  }
+
+  // всё лишнее: меню, шапка страницы, крошки, кнопки, всплывающие слои
   #sidebar,
   #mobile-menu,
   .admin-panel__menu,
@@ -131,7 +224,19 @@
   .ant-float-btn-group,
   .ant-float-btn,
   .participant-card__header,
-  .participant-card__breadcrumb {
+  .participant-card__breadcrumb,
+  .ant-divider,
+  .ant-btn,
+  .ant-card-extra,
+  .ant-card-actions,
+  .ant-dropdown,
+  .ant-tooltip,
+  .ant-popover,
+  .ant-message,
+  .ant-modal-root,
+  .ant-image-preview,
+  .ant-typography-edit,
+  .ant-typography-copy {
     display: none !important;
   }
 
@@ -140,13 +245,223 @@
     overflow: visible !important;
   }
 
-  .participant-card__card {
+  // --- печатная шапка (на экране скрыта) --------------------------------
+  .participant-card__print-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 3px solid $dark-blue;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .participant-card__print-logo {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+  }
+
+  .participant-card__print-heading {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .participant-card__print-brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $dark-blue;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .participant-card__print-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $black;
+  }
+
+  .participant-card__print-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 45%;
+    text-align: right;
+  }
+
+  .participant-card__print-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: $black;
+    word-break: break-word;
+  }
+
+  .participant-card__print-date {
+    font-size: 12px;
+    color: #6a778e;
+  }
+
+  // --- печатный футер: fixed → выводится внизу каждой страницы ----------
+  .participant-card__print-footer {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 4px;
+    border-top: 1px solid $light-gray;
+    background: #fff;
+    font-size: 10px;
+    line-height: 1.4;
+    color: #6a778e;
+    text-align: center;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  // --- карточки: тонкая сетка, без теней, без разрывов внутри ----------
+  .participant-card__card,
+  .dark-theme .participant-card__card {
     break-inside: avoid;
     box-shadow: none;
+    background: #fff !important;
+    color: $black !important;
+    border: 1px solid $light-gray !important;
+  }
+
+  .participant-card__card .ant-card-head {
+    break-inside: avoid;
+    border-bottom: 1px solid $light-gray;
+  }
+
+  // заголовок секции — с фирменной акцентной засечкой слева
+  .participant-card__card .ant-card-head-title {
+    position: relative;
+    padding-left: 12px;
+    font-weight: 700;
+    color: $black !important;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: $dark-blue;
+      transform: translateY(-50%);
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+
+  .participant-card__info-row,
+  .participant-card__metric,
+  .ant-table-row,
+  .ant-descriptions-row {
+    break-inside: avoid;
+  }
+
+  // колонка «Скачать» в печати не нужна — убираем вместе с заголовком
+  .participant-card__col-download {
+    display: none !important;
+  }
+
+  // --- блок «Ключевые показатели» ---------------------------------------
+  .participant-card__metric,
+  .dark-theme .participant-card__metric {
+    background: rgba(54, 121, 255, 0.08) !important;
+    border-color: rgba(54, 121, 255, 0.35) !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .participant-card__metric .ant-statistic-title,
+  .participant-card__metric .participant-card__metric-note,
+  .dark-theme .participant-card__metric .ant-statistic-title,
+  .dark-theme .participant-card__metric .participant-card__metric-note {
+    color: #6a778e !important;
+  }
+
+  // --- сведения об участнике --------------------------------------------
+  .participant-card__card .ant-descriptions {
+    color: $black !important;
+  }
+
+  .participant-card__card .ant-descriptions-item-label,
+  .dark-theme .participant-card__card .ant-descriptions-item-label {
+    color: #6a778e !important;
+  }
+
+  .dark-theme .ant-typography,
+  .dark-theme .ant-typography h1,
+  .dark-theme .ant-typography h2,
+  .dark-theme .ant-typography h3,
+  .dark-theme .ant-typography h4,
+  .dark-theme .ant-typography h5,
+  .dark-theme .ant-typography h6 {
+    color: $black !important;
+  }
+
+  .dark-theme .ant-typography-secondary {
+    color: #6a778e !important;
   }
 
   .participant-card__photo {
     max-width: 180px;
+    background: #f0f2f5 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  // --- таблицы: тонкая сетка, синяя шапка, печать без обрезки ----------
+  .participant-card__card .ant-table {
+    background: #fff !important;
+    color: $black !important;
+  }
+
+  .participant-card__card .ant-table-container,
+  .participant-card__card .ant-table-content,
+  .participant-card__card .ant-table-body {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .participant-card__card .ant-table-thead {
+    display: table-header-group;
+  }
+
+  .participant-card__card .ant-table-thead > tr > th,
+  .participant-card__card .ant-table-thead > tr > td {
+    background: $dark-blue !important;
+    color: $white !important;
+    border: none !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .participant-card__card .ant-table-tbody,
+  .dark-theme .participant-card__card .ant-table-tbody,
+  .participant-card__card .ant-table-tbody > tr,
+  .dark-theme .participant-card__card .ant-table-tbody > tr {
+    background: #fff !important;
+    color: $black !important;
+  }
+
+  .participant-card__card .ant-table-tbody > tr > td {
+    color: $black !important;
+    border-color: $light-gray !important;
   }
 
   a {

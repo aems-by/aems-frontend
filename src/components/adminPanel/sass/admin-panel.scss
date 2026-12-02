@@ -192,6 +192,10 @@ $transition: $timing ease all;
       background-image: url("@/assets/img/settings.png");
     }
 
+    &--public-profiles::before {
+      background-image: url("@/assets/img/public-profiles.svg");
+    }
+
     &--logout {
       &:hover {
         background-color: $dark-blue;
@@ -258,6 +262,7 @@ $transition: $timing ease all;
 .dark-theme .admin-panel__menu-link--add-participants::before,
 .dark-theme .admin-panel__menu-link--analytics::before,
 .dark-theme .admin-panel__menu-link--settings::before,
+.dark-theme .admin-panel__menu-link--public-profiles::before,
 .dark-theme .admin-panel__menu-link--logout::before {
   filter: invert(1);
 }

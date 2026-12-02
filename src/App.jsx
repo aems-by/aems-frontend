@@ -32,6 +32,10 @@ import AboutProgram from "@/components/userSupport/AboutProgram";
 import LegalDocument from "@/components/userSupport/LegalDocument";
 import LegalDocuments from "@/components/userSupport/LegalDocuments";
 import ApiDocs from "@/components/apiDocs/ApiDocs";
+import Wiki from "@/components/wiki/Wiki";
+import PublicProfile from "@/components/publicProfile/PublicProfile";
+import PublicProfilesList from "@/components/publicProfiles/PublicProfilesList";
+import PublicProfileEditor from "@/components/publicProfiles/PublicProfileEditor";
 import Feedback from "@/components/userSupport/Feedback";
 import AppealsManage from "@/components/appeals/AppealsManage";
 import FloatMenu from "@/components/floatMenu/FloatMenu";
@@ -126,6 +130,31 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                {/* публичные профили — только админ с полным доступом по IP */}
+                <Route
+                  path={ROUTER_ROUTES.PUBLIC_PROFILES}
+                  element={
+                    <ProtectedRoute allowedRoles={[Roles.ADMIN]}>
+                      <PublicProfilesList />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path={`${ROUTER_ROUTES.PUBLIC_PROFILES}/${ROUTER_ROUTES.PUBLIC_PROFILE_CREATE}`}
+                  element={
+                    <ProtectedRoute allowedRoles={[Roles.ADMIN]}>
+                      <PublicProfileEditor />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path={`${ROUTER_ROUTES.PUBLIC_PROFILES}/${ROUTER_ROUTES.PUBLIC_PROFILE_ITEM}`}
+                  element={
+                    <ProtectedRoute allowedRoles={[Roles.ADMIN]}>
+                      <PublicProfileEditor />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route
                   path={ROUTER_ROUTES.USER_SETTINGS}
                   element={
@@ -159,6 +188,13 @@ function App() {
                 />
                 {/* открытая документация API и вебхуков (без входа) */}
                 <Route path={ROUTER_ROUTES.API_DOCS} element={<ApiDocs />} />
+                {/* пошаговое руководство для участников и организаторов */}
+                <Route path={ROUTER_ROUTES.WIKI} element={<Wiki />} />
+                {/* публичный профиль участника: aems.by/{slug} */}
+                <Route
+                  path={ROUTER_ROUTES.PUBLIC_PROFILE}
+                  element={<PublicProfile />}
+                />
                 <Route
                   path={ROUTER_ROUTES.AGREEMENT}
                   element={

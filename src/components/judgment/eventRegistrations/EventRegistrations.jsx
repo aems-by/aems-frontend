@@ -3,6 +3,7 @@ import {
   Breadcrumb,
   Button,
   Card,
+  Checkbox,
   Divider,
   Flex,
   message,
@@ -35,6 +36,7 @@ const STATUS_TAG = {
   new: { color: "processing", key: "EVENTS.STATUS_NEW" },
   confirmed: { color: "success", key: "EVENTS.STATUS_CONFIRMED" },
   rejected: { color: "error", key: "EVENTS.STATUS_REJECTED" },
+  cancelled: { color: "warning", key: "EVENTS.STATUS_CANCELLED" },
 };
 
 // Страница создателя мероприятия: заявки участников
@@ -51,6 +53,12 @@ function EventRegistrations() {
   const [statusFilter, setStatusFilter] = useState("");
   const [isAnswersOpen, setIsAnswersOpen] = useState(false);
   const [selected, setSelected] = useState(null);
+  // экспорт: выбор статусов и полей (системные — всегда)
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [exportStatuses, setExportStatuses] = useState(["confirmed"]);
+  const [exportFields, setExportFields] = useState([]);
+  // «украсить» таблицу: шапка с данными мероприятия + оформление
+  const [exportDecorate, setExportDecorate] = useState(true);
 
   const loadRegistrations = useCallback(async () => {
     try {
@@ -170,21 +178,63 @@ function EventRegistrations() {
     setIsAnswersOpen(true);
   };
 
-  // выгрузка подтверждённых заявок в Excel (xlsx отдаёт бэкенд)
+  // доп. поля формы (без системных и без почты — почта всегда отдельной
+  // колонкой в выгрузке)
+  const customExportFields = useMemo(
+    () => fields.filter((f) => !f.is_system && f.key !== "email"),
+    [fields]
+  );
+
+  // системные колонки выгрузки: всегда включены, снять нельзя
+  const systemColumnLabels = useMemo(() => {
+    const base = [
+      t("APPEALS.FULL_NAME"),
+      t("COMMON.EMAIL"),
+      t("EVENTS.REGISTRATION_STATUS"),
+      t("EVENTS.CREATED_AT"),
+    ];
+    fields
+      .filter((f) => f.is_system && f.key !== "email")
+      .forEach((f) => base.push(f.label));
+    return base;
+  }, [fields, t]);
+
+  const openExport = () => {
+    // статусы — по текущему фильтру списка (без фильтра — подтверждённые)
+    setExportStatuses(statusFilter ? [statusFilter] : ["confirmed"]);
+    // доп. поля — все включены по умолчанию
+    setExportFields(customExportFields.map((f) => f.key));
+    setIsExportOpen(true);
+  };
+
+  // выгрузка заявок в Excel (xlsx отдаёт бэкенд)
   const onExport = async () => {
     try {
+      // пустой выбор статусов → все заявки; «все поля» → параметр не шлём,
+      // «ни одного доп. поля» → fields= (пустая строка)
+      const statuses = exportStatuses.length ? exportStatuses : ["all"];
+      const selectedKeys = customExportFields
+        .map((f) => f.key)
+        .filter((key) => exportFields.includes(key));
+      let fieldParam = null;
+      if (selectedKeys.length !== customExportFields.length) {
+        fieldParam = selectedKeys.length ? selectedKeys : [""];
+      }
       const blob = await eventRegistrationApi.exportRegistrations(
         eventID,
-        "confirmed"
+        statuses,
+        fieldParam,
+        exportDecorate
       );
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `registrations_${eventID}_confirmed.xlsx`;
+      link.download = `registrations_${eventID}.xlsx`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      setIsExportOpen(false);
       message.success(t("EVENTS.EXPORT_SUCCESS"));
     } catch (error) {
       // ошибка уже показана глобальным интерцептором
@@ -330,13 +380,14 @@ function EventRegistrations() {
               { value: "new", label: t("EVENTS.STATUS_NEW") },
               { value: "confirmed", label: t("EVENTS.STATUS_CONFIRMED") },
               { value: "rejected", label: t("EVENTS.STATUS_REJECTED") },
+              { value: "cancelled", label: t("EVENTS.STATUS_CANCELLED") },
             ]}
           />
           <Tooltip title={t("EVENTS.EXPORT_EXCEL_HINT")}>
             <Button
               icon={<DownloadOutlined />}
               loading={isLoading}
-              onClick={onExport}
+              onClick={openExport}
             >
               {t("EVENTS.EXPORT_EXCEL")}
             </Button>
@@ -415,6 +466,92 @@ function EventRegistrations() {
             </Card>
           </Space>
         )}
+      </Modal>
+      <Modal
+        open={isExportOpen}
+        title={t("EVENTS.EXPORT_MODAL_TITLE")}
+        okText={t("EVENTS.EXPORT_DOWNLOAD")}
+        cancelText={t("COMMON.CANCEL")}
+        onOk={onExport}
+        onCancel={() => setIsExportOpen(false)}
+        width={480}
+      >
+        <Typography.Paragraph type="secondary">
+          {t("EVENTS.EXPORT_FILTER_HINT")}
+        </Typography.Paragraph>
+
+        <Typography.Text strong>{t("EVENTS.EXPORT_STATUSES")}</Typography.Text>
+        <div style={{ margin: "8px 0 16px" }}>
+          <Checkbox.Group
+            value={exportStatuses}
+            onChange={setExportStatuses}
+            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+            options={[
+              { value: "new", label: t("EVENTS.STATUS_NEW") },
+              { value: "confirmed", label: t("EVENTS.STATUS_CONFIRMED") },
+              { value: "rejected", label: t("EVENTS.STATUS_REJECTED") },
+              { value: "cancelled", label: t("EVENTS.STATUS_CANCELLED") },
+            ]}
+          />
+          <div>
+            <Typography.Text type="secondary">
+              {t("EVENTS.EXPORT_ALL_IF_NONE")}
+            </Typography.Text>
+          </div>
+        </div>
+
+        <Typography.Text strong>
+          {t("EVENTS.EXPORT_SYSTEM_COLUMNS")}
+        </Typography.Text>
+        <div style={{ margin: "8px 0 16px" }}>
+          {systemColumnLabels.map((label) => (
+            <div key={label}>
+              <Checkbox checked disabled>
+                {label}
+              </Checkbox>
+            </div>
+          ))}
+        </div>
+
+        <Typography.Text strong>
+          {t("EVENTS.EXPORT_EXTRA_COLUMNS")}
+        </Typography.Text>
+        <div style={{ marginTop: 8 }}>
+          {customExportFields.length === 0 ? (
+            <Typography.Text type="secondary">
+              {t("EVENTS.EXPORT_NO_EXTRA_FIELDS")}
+            </Typography.Text>
+          ) : (
+            <Checkbox.Group
+              value={exportFields}
+              onChange={setExportFields}
+              style={{ display: "flex", flexDirection: "column", gap: 8 }}
+              options={customExportFields.map((f) => ({
+                value: f.key,
+                label: f.label,
+              }))}
+            />
+          )}
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <Typography.Text strong>
+            {t("EVENTS.EXPORT_DECORATE")}
+          </Typography.Text>
+          <div style={{ marginTop: 8 }}>
+            <Checkbox
+              checked={exportDecorate}
+              onChange={(e) => setExportDecorate(e.target.checked)}
+            >
+              {t("EVENTS.EXPORT_DECORATE_CHECKBOX")}
+            </Checkbox>
+            <div>
+              <Typography.Text type="secondary">
+                {t("EVENTS.EXPORT_DECORATE_HINT")}
+              </Typography.Text>
+            </div>
+          </div>
+        </div>
       </Modal>
     </div>
   );

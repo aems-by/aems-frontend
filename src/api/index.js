@@ -23,6 +23,7 @@ export * from "./webauthn";
 export * from "./eventRegistration";
 export * from "./apiKey";
 export * from "./webhook";
+export * from "./publicProfile";
 
 // /user/profile — проверка авторизации при загрузке (401 для гостя — норма);
 // get_certificate_by_id — 404 показывается локальным блоком на странице
@@ -31,13 +32,20 @@ export * from "./webhook";
 // webauthn/login — ошибки входа по ключу показывает сама страница входа
 // (message.error), глобальный тост дублировал бы их;
 // check_status — страница «Проверка регистрации» рисует своё состояние
-// (заявка не найдена / лимит запросов), глобальный тост дублировал бы его
+// (заявка не найдена / лимит запросов), глобальный тост дублировал бы его;
+// public_profile — раздел публичных профилей и страница профиля
+// рисуют свои состояния (нет прав / профиль не найден), глобальный
+// тост дублировал бы их;
+// my_ip — статус сервера показывает красной точкой скрытое меню
+// настроек, тост дублировал бы индикатор
 const excludedUrls = [
   "/user/profile",
+  "/user/my_ip",
   "get_certificate_by_id",
   "public_card",
   "webauthn/login",
   "check_status",
+  "public_profile",
 ];
 
 export const instance = axios.create({

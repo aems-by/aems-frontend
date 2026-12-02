@@ -36,6 +36,24 @@ function AdminPanel() {
     }
   };
 
+  // высота списка нужна для позиции обводки при наведении; список
+  // меняется асинхронно (пункт «Публичные профили» появляется после
+  // запроса IP), поэтому пересчитываем её при каждом изменении
+  useEffect(() => {
+    const menuList = document.querySelector(".admin-panel__menu-list");
+    if (!menuList || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty(
+        "--menu-list-height",
+        `${menuList.offsetHeight}px`
+      );
+    });
+    observer.observe(menuList);
+    return () => observer.disconnect();
+  }, [role]);
+
   useEffect(() => {
     dispatch(getUserProfile());
 
