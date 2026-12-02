@@ -13,6 +13,7 @@ import { userApi } from "@/api";
 import FormItem from "antd/es/form/FormItem";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import UserPasswordModal from "./UserPasswordChange";
 import WebauthnKeys from "./WebauthnKeys";
 import ApiKeyBlock from "./ApiKeyBlock";
@@ -35,6 +36,20 @@ function UsersSettings() {
   const [serverStatus, setServerStatus] = useState(null);
   const [isStatusChecking, setIsStatusChecking] = useState(false);
   const [form] = Form.useForm();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // прямая ссылка aems.by/settings?r=open_dev_menu открывает
+  // служебное меню; параметр убираем из адресной строки, чтобы
+  // не светился в логах/скриншотах при следующих переходах
+  useEffect(() => {
+    if (searchParams.get("r") === "open_dev_menu") {
+      setIsHiddenMenuOpen(true);
+      const rest = new URLSearchParams(searchParams);
+      rest.delete("r");
+      setSearchParams(rest, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // проверка живости сервера: меряем время ответа /my_ip;
   // запускается при открытии меню и по кнопке обновления
