@@ -73,14 +73,20 @@ function ApiKeyBlock() {
       {isLoading ? null : apiKey ? (
         <>
           <div className="api-key__row">
-            <code className="api-key__value">{apiKey.api_key}</code>
+            <code className="api-key__value">
+              {/* ключ показывается один раз при выпуске; дальше в БД
+                  остаётся только хэш и отдать его повторно нельзя */}
+              {apiKey.api_key || "••••••••••••••••••••••••"}
+            </code>
             <Space size={8} wrap>
-              <Button
-                icon={<CopyOutlined />}
-                onClick={handleCopy}
-              >
-                {t("USER_SETTINGS.COPY")}
-              </Button>
+              {apiKey.api_key && (
+                <Button
+                  icon={<CopyOutlined />}
+                  onClick={handleCopy}
+                >
+                  {t("USER_SETTINGS.COPY")}
+                </Button>
+              )}
               <Popconfirm
                 title={t("USER_SETTINGS.API_KEY_ROTATE_CONFIRM")}
                 okText={t("USER_SETTINGS.CONFIRM")}
@@ -98,10 +104,14 @@ function ApiKeyBlock() {
             </Space>
           </div>
           <Alert
-            type="warning"
+            type={apiKey.api_key ? "warning" : "info"}
             showIcon
             className="api-key__warning"
-            message={t("USER_SETTINGS.API_KEY_ROTATE_WARNING")}
+            message={t(
+              apiKey.api_key
+                ? "USER_SETTINGS.API_KEY_ROTATE_WARNING"
+                : "USER_SETTINGS.API_KEY_HIDDEN_HINT"
+            )}
           />
         </>
       ) : (

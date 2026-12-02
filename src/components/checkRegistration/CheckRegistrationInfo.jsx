@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { eventRegistrationApi } from "@/api";
+import Captcha from "@/components/auth/Captcha";
 import { Locale } from "@/const";
 import dayjs from "dayjs";
 
@@ -56,6 +57,9 @@ function CheckRegistrationInfo({ query }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  // капча на отмену: токен одноразовый, после каждой попытки виджет сбрасывается
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   useEffect(() => {
     if (!query) return;
@@ -151,7 +155,8 @@ function CheckRegistrationInfo({ query }) {
     try {
       const updatedResult = await eventRegistrationApi.cancelRegistration(
         query.eventID,
-        query.email
+        query.email,
+        captchaToken
       );
       setResult({ ...result, ...updatedResult });
       message.success(t("CHECK_REGISTRATION.CANCEL_SUCCESS"));
@@ -178,6 +183,9 @@ function CheckRegistrationInfo({ query }) {
       }
     } finally {
       setIsCancelling(false);
+      // токен капчи израсходован — сбрасываем виджет для следующей попытки
+      setCaptchaToken("");
+      setCaptchaResetKey((key) => key + 1);
     }
   };
 
@@ -237,11 +245,33 @@ function CheckRegistrationInfo({ query }) {
       {canCancel && (
         <Flex justify="end" className={s.cancelRow}>
           <Popconfirm
-            title={t("CHECK_REGISTRATION.CANCEL_CONFIRM")}
+            title={
+              <div style={{ maxWidth: 340 }}>
+                <div>{t("CHECK_REGISTRATION.CANCEL_CONFIRM")}</div>
+                <div style={{ marginTop: 8 }}>
+                  <Captcha
+                    action="cancel_registration"
+                    onSuccess={setCaptchaToken}
+                    resetKey={captchaResetKey}
+                  />
+                </div>
+              </div>
+            }
             okText={t("COMMON.YES")}
             cancelText={t("COMMON.NO")}
-            okButtonProps={{ danger: true, loading: isCancelling }}
+            okButtonProps={{
+              danger: true,
+              loading: isCancelling,
+              // без пройденной капчи отмена не отправляется
+              disabled: !captchaToken,
+            }}
             onConfirm={handleCancel}
+            onOpenChange={(open) => {
+              if (!open) {
+                setCaptchaToken("");
+                setCaptchaResetKey((key) => key + 1);
+              }
+            }}
           >
             <Button danger icon={<StopOutlined />} loading={isCancelling}>
               {t("CHECK_REGISTRATION.CANCEL_BUTTON")}

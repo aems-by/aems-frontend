@@ -48,11 +48,11 @@ export const eventRegistrationApi = {
       .then((response) => response.data),
 
   // отмена заявки самим участником (без входа): доступна, пока статус
-  // «новая» или «подтверждена»
-  cancelRegistration: (eventId, email) =>
+  // «новая» или «подтверждена»; captcha_token — одноразовый токен Turnstile
+  cancelRegistration: (eventId, email, captchaToken) =>
     instance
       .post("/event_registration/cancel_registration", null, {
-        params: { event_id: eventId, email },
+        params: { event_id: eventId, email, captcha_token: captchaToken },
       })
       .then((response) => response.data),
 
