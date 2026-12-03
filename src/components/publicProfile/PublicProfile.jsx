@@ -37,7 +37,9 @@ const YM_POLL_MS = 15000;
 function YandexMusicBlock({ profileId, title }) {
   const { t } = useTranslation();
   const [track, setTrack] = useState(null);
-  const [now, setNow] = useState(() => Date.now());
+  // URL обложки, которая не скачалась (сбрасывается само при смене трека:
+  // адрес обложки новый) — иначе старый display:none прятал бы и новую
+  const [brokenCover, setBrokenCover] = useState(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -46,7 +48,7 @@ function YandexMusicBlock({ profileId, title }) {
       publicProfileApi
         .getYandexTrack(profileId)
         .then((data) => {
-          if (!isCancelled) setTrack({ ...data, fetchedAt: Date.now() });
+          if (!isCancelled) setTrack(data);
         })
         .catch(() => {}); // таймаут/сеть — оставляем предыдущий трек
     };
@@ -58,13 +60,6 @@ function YandexMusicBlock({ profileId, title }) {
       clearInterval(timer);
     };
   }, [profileId]);
-
-  // локальные секунды: пока сервер молчит, полоса прогресса идёт сама
-  useEffect(() => {
-    if (!track?.playing) return undefined;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [track?.playing]);
 
   if (!track) return null;
 
@@ -82,30 +77,21 @@ function YandexMusicBlock({ profileId, title }) {
   }
 
   const artists = (track.artists || []).filter(Boolean).join(", ");
-  const duration = track.duration_ms || 0;
-  const elapsed = Math.min(
-    duration,
-    Math.max(
-      0,
-      track.progress_ms +
-        (track.playing ? Math.max(0, now - (track.fetchedAt || now)) : 0)
-    )
-  );
-  const percent = duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
-  const coverUrl = publicProfileApi.yandexCoverUrl(profileId);
+  // обложка отдаётся одним и тем же URL — без версии браузер показывает
+  // кэш прошлого трека; версия = адрес трека, меняется вместе с ним
+  const coverVersion = encodeURIComponent(track.track_url || track.title || "");
+  const coverUrl = `${publicProfileApi.yandexCoverUrl(profileId)}?v=${coverVersion}`;
 
   return (
     <Card title={title} className="public-profile__card">
       <Flex gap={16} align="center" wrap>
-        {track.has_cover ? (
+        {track.has_cover && coverUrl !== brokenCover ? (
           <img
+            key={coverUrl}
             src={coverUrl}
             alt=""
             className="public-profile__ym-cover"
-            onError={(event) => {
-              // обложка не скачалась — прячем, трек остаётся
-              event.currentTarget.style.display = "none";
-            }}
+            onError={() => setBrokenCover(coverUrl)}
           />
         ) : (
           <div className="public-profile__ym-cover public-profile__ym-cover--empty">
@@ -129,23 +115,13 @@ function YandexMusicBlock({ profileId, title }) {
             <Typography.Text type="secondary">{artists}</Typography.Text>
           )}
           <Space size={8} wrap>
-            <Tag color={track.playing ? "green" : "default"}>
-              {track.playing
-                ? t("PUBLIC_PROFILE.YM_PLAYING")
-                : t("PUBLIC_PROFILE.YM_PAUSED")}
-            </Tag>
+            {track.playing && (
+              <Tag color="green">{t("PUBLIC_PROFILE.YM_PLAYING")}</Tag>
+            )}
             {track.device && (
               <Typography.Text type="secondary">{track.device}</Typography.Text>
             )}
           </Space>
-          {duration > 0 && (
-            <div className="public-profile__ym-progress">
-              <div
-                className="public-profile__ym-progress-bar"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-          )}
         </Flex>
       </Flex>
     </Card>

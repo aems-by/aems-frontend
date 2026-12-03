@@ -164,23 +164,6 @@
   &__ym-link:hover {
     text-decoration: underline;
   }
-
-  &__ym-progress {
-    width: 100%;
-    max-width: 360px;
-    height: 6px;
-    margin-top: 4px;
-    overflow: hidden;
-    background-color: rgba(54, 121, 255, 0.15);
-    border-radius: 3px;
-  }
-
-  &__ym-progress-bar {
-    height: 100%;
-    background-color: $dark-blue;
-    border-radius: 3px;
-    transition: width 0.9s linear;
-  }
 }
 
 // ── мобильные экраны ────────────────────────────────────────
@@ -247,9 +230,5 @@
 
   &__ym-cover {
     background-color: $dark-gray;
-  }
-
-  &__ym-progress {
-    background-color: rgba(126, 167, 249, 0.2);
   }
 }
