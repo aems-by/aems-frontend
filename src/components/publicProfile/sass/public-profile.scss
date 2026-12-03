@@ -138,6 +138,49 @@
     justify-content: center;
     margin-top: 32px;
   }
+
+  // ── блок «Яндекс Музыка» ────────────────────────────────────
+  &__ym-cover {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 10px;
+    background-color: #f0f2f5;
+    flex: 0 0 auto;
+  }
+
+  &__ym-cover--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    color: #b0b6c3;
+  }
+
+  &__ym-link {
+    text-decoration: none;
+  }
+
+  &__ym-link:hover {
+    text-decoration: underline;
+  }
+
+  &__ym-progress {
+    width: 100%;
+    max-width: 360px;
+    height: 6px;
+    margin-top: 4px;
+    overflow: hidden;
+    background-color: rgba(54, 121, 255, 0.15);
+    border-radius: 3px;
+  }
+
+  &__ym-progress-bar {
+    height: 100%;
+    background-color: $dark-blue;
+    border-radius: 3px;
+    transition: width 0.9s linear;
+  }
 }
 
 // ── мобильные экраны ────────────────────────────────────────
@@ -200,5 +243,13 @@
 
   &__badge {
     color: $light-blue;
+  }
+
+  &__ym-cover {
+    background-color: $dark-gray;
+  }
+
+  &__ym-progress {
+    background-color: rgba(126, 167, 249, 0.2);
   }
 }

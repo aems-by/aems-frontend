@@ -42,11 +42,10 @@ import {
   ROUTES,
   API_URL,
   Locale,
-  Roles,
   tableLocale,
   getParticipantBadges,
 } from "@/const";
-import { participantApi, certificateApi, getMyIpInfo } from "@/api";
+import { participantApi, certificateApi } from "@/api";
 import { changeDateFormat, getTranslation } from "@/utils";
 import noPhoto from "@/assets/img/participant.jpg";
 import logo from "@/assets/img/logo.png";
@@ -76,18 +75,8 @@ function ParticipantInformation() {
   const isAuthorized = Boolean(user?.data);
   const email = participantData?.email;
 
-  // бейджи-иконки — только для администратора
-  // с адресом полного доступа (201.58.181.127)
-  const [ipInfo, setIpInfo] = useState(null);
-
-  useEffect(() => {
-    if (isAuthorized) {
-      getMyIpInfo().then(setIpInfo);
-    }
-  }, [isAuthorized]);
-
-  const canManageProfile =
-    user?.data?.role === Roles.ADMIN && Boolean(ipInfo?.is_full_access);
+  // служебные бейджи участника: карточка публичная, поэтому иконки
+  // показываем всем посетителям (ставка/смена — только админ с полного адреса)
   const participantBadges = getParticipantBadges(participantData?.badges);
 
   const participantsBreadcrumb = {
@@ -432,16 +421,14 @@ function ParticipantInformation() {
                       style={{ color: "#52c41a", marginLeft: 8 }}
                     />
                   )}
-                  {/* служебные бейджи — видны только администратору
-                      с адресом полного доступа */}
-                  {canManageProfile &&
-                    participantBadges.map((badge) => (
-                      <Tooltip key={badge.value} title={t(badge.labelKey)}>
-                        <span className="participant-card__badge">
-                          {badge.icon}
-                        </span>
-                      </Tooltip>
-                    ))}
+                  {/* служебные бейджи: карточка публичная — видны всем */}
+                  {participantBadges.map((badge) => (
+                    <Tooltip key={badge.value} title={t(badge.labelKey)}>
+                      <span className="participant-card__badge">
+                        {badge.icon}
+                      </span>
+                    </Tooltip>
+                  ))}
                   {participantData.creator_id != null &&
                     user?.data?.id != null &&
                     participantData.creator_id !== user.data.id && (

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -6,6 +6,7 @@ import {
   Flex,
   Image,
   Input,
+  Popconfirm,
   Space,
   Typography,
   Upload,
@@ -22,7 +23,14 @@ import {
 import { publicProfileApi } from "@/api";
 import { API_URL } from "@/const";
 
-const BLOCK_TYPES = ["text", "metrics", "table", "photos", "achievements"];
+const BLOCK_TYPES = [
+  "text",
+  "metrics",
+  "table",
+  "photos",
+  "achievements",
+  "yandex_music",
+];
 
 // пустой блок выбранного типа
 const createBlock = (type) => {
@@ -35,6 +43,9 @@ const createBlock = (type) => {
       return { type: "photos", title: "", images: [] };
     case "achievements":
       return { type: "achievements", title: "", items: [] };
+    case "yandex_music":
+      // токен сюда не попадает: content публичный, токен живёт на сервере
+      return { type: "yandex_music", title: "" };
     case "text":
     default:
       return { type: "text", title: "", body: "" };
@@ -132,6 +143,70 @@ function ProfileContentEditor({ content, onChange, profileId, canUpload }) {
   // ── «Достижения» ────────────────────────────────────────────
   const updateAchievementItems = (block, index, items) =>
     updateBlock(index, { items });
+
+  // ── «Яндекс Музыка» ─────────────────────────────────────────
+  // Токен — отдельное поле, а не содержимое блока: content публичный,
+  // токен хранится только на сервере (см. yandex_music_tokens).
+  const [ymTokenStatus, setYmTokenStatus] = useState("unknown"); // unknown | saved | missing
+  const [ymTokenInput, setYmTokenInput] = useState("");
+  const [ymTokenBusy, setYmTokenBusy] = useState(false);
+
+  useEffect(() => {
+    if (!profileId) {
+      setYmTokenStatus("missing");
+      return;
+    }
+    let isCancelled = false;
+    publicProfileApi
+      .getYandexToken(profileId)
+      .then((data) => {
+        if (!isCancelled) setYmTokenStatus(data.has_token ? "saved" : "missing");
+      })
+      .catch(() => {
+        if (!isCancelled) setYmTokenStatus("unknown");
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, [profileId]);
+
+  const saveYandexToken = async () => {
+    if (!profileId) {
+      message.warning(t("PUBLIC_PROFILES.SAVE_FIRST"));
+      return;
+    }
+    const value = ymTokenInput.trim();
+    if (!value) return;
+    setYmTokenBusy(true);
+    try {
+      await publicProfileApi.setYandexToken(profileId, value);
+      setYmTokenStatus("saved");
+      setYmTokenInput("");
+      message.success(t("PUBLIC_PROFILES.YM_TOKEN_SAVED"));
+    } catch (error) {
+      const code = error?.response?.data?.detail?.error;
+      message.error(
+        code === "yandex token invalid"
+          ? t("PUBLIC_PROFILES.YM_TOKEN_INVALID")
+          : t("MESSAGES.ERROR")
+      );
+    } finally {
+      setYmTokenBusy(false);
+    }
+  };
+
+  const deleteYandexToken = async () => {
+    setYmTokenBusy(true);
+    try {
+      await publicProfileApi.deleteYandexToken(profileId);
+      setYmTokenStatus("missing");
+      message.success(t("PUBLIC_PROFILES.YM_TOKEN_REMOVED"));
+    } catch {
+      message.error(t("MESSAGES.ERROR"));
+    } finally {
+      setYmTokenBusy(false);
+    }
+  };
 
   const renderBlockHeader = (block, index) => (
     <Flex
@@ -470,6 +545,48 @@ function ProfileContentEditor({ content, onChange, profileId, canUpload }) {
               >
                 {t("PUBLIC_PROFILES.ACHIEVEMENT_ADD")}
               </Button>
+            </Flex>
+          );
+
+        case "yandex_music":
+          return (
+            <Flex vertical gap="small">
+              <Typography.Text type="secondary">
+                {t("PUBLIC_PROFILES.YM_HINT")}
+              </Typography.Text>
+              <Space wrap>
+                <Input.Password
+                  size="small"
+                  style={{ width: 320 }}
+                  value={ymTokenInput}
+                  placeholder={t("PUBLIC_PROFILES.YM_TOKEN_PLACEHOLDER")}
+                  onChange={(e) => setYmTokenInput(e.target.value)}
+                  onPressEnter={saveYandexToken}
+                />
+                <Button
+                  size="small"
+                  type="primary"
+                  loading={ymTokenBusy}
+                  onClick={saveYandexToken}
+                >
+                  {t("PUBLIC_PROFILES.YM_TOKEN_SAVE")}
+                </Button>
+                {ymTokenStatus === "saved" && (
+                  <Popconfirm
+                    title={t("PUBLIC_PROFILES.YM_TOKEN_REMOVE_CONFIRM")}
+                    onConfirm={deleteYandexToken}
+                  >
+                    <Button size="small" danger type="text">
+                      {t("PUBLIC_PROFILES.YM_TOKEN_REMOVE")}
+                    </Button>
+                  </Popconfirm>
+                )}
+              </Space>
+              {ymTokenStatus === "saved" && (
+                <Typography.Text type="success">
+                  {t("PUBLIC_PROFILES.YM_TOKEN_STATUS_SAVED")}
+                </Typography.Text>
+              )}
             </Flex>
           );
 

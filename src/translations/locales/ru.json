@@ -428,6 +428,7 @@
     "BADGE_LEAD": "Lead",
     "BADGE_TROPHY": "Champion",
     "BADGE_STAR": "Star",
+    "BADGE_MEH": "Душнила",
     "BADGES_LABEL": "Бейджи",
     "BADGES_NONE": "Без бейджей"
   },
@@ -1229,7 +1230,10 @@
   "PUBLIC_PROFILE": {
     "TITLE": "Профиль пользователя",
     "NOT_FOUND": "Профиль не найден",
-    "NO_CONTENT": "Страница пока пуста"
+    "NO_CONTENT": "Страница пока пуста",
+    "YM_NOTHING": "Сейчас ничего не играет",
+    "YM_PLAYING": "Играет",
+    "YM_PAUSED": "Пауза"
   },
   "PUBLIC_PROFILES": {
     "MENU_TITLE": "Публичные профили",
@@ -1267,6 +1271,7 @@
     "BLOCK_TABLE": "Таблица",
     "BLOCK_PHOTOS": "Фото",
     "BLOCK_ACHIEVEMENTS": "Достижения",
+    "BLOCK_YANDEX_MUSIC": "Яндекс Музыка",
     "TEXT_BODY": "Текст блока (каждая строка — отдельный абзац)",
     "METRIC_LABEL": "Показатель",
     "METRIC_VALUE": "Значение",
@@ -1279,6 +1284,15 @@
     "ACHIEVEMENT_TITLE": "Название",
     "ACHIEVEMENT_DESCRIPTION": "Описание",
     "ACHIEVEMENT_YEAR": "Год",
-    "ACHIEVEMENT_ADD": "Добавить достижение"
+    "ACHIEVEMENT_ADD": "Добавить достижение",
+    "YM_HINT": "Токен хранится только на сервере и никогда не отображается. Публичная страница покажет посетителям текущий трек, автора и обложку.",
+    "YM_TOKEN_PLACEHOLDER": "OAuth-токен Яндекс Музыки",
+    "YM_TOKEN_SAVE": "Сохранить токен",
+    "YM_TOKEN_SAVED": "Токен сохранён",
+    "YM_TOKEN_INVALID": "Токен не принят — проверьте его у Яндекса",
+    "YM_TOKEN_STATUS_SAVED": "Токен сохранён — блок показывает текущий трек",
+    "YM_TOKEN_REMOVE": "Удалить токен",
+    "YM_TOKEN_REMOVE_CONFIRM": "Удалить токен Яндекс Музыки?",
+    "YM_TOKEN_REMOVED": "Токен удалён"
   }
 }

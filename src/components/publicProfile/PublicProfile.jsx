@@ -1,6 +1,10 @@
 import Loader from "@/components/loader/Loader";
 import NotFound from "@/components/notFound/Notfound";
-import { GlobalOutlined, UserOutlined } from "@ant-design/icons";
+import {
+  CustomerServiceOutlined,
+  GlobalOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import {
   Card,
   Empty,
@@ -20,6 +24,133 @@ import { publicProfileApi } from "@/api";
 import { useTranslation } from "react-i18next";
 
 import "./sass/public-profile.scss";
+
+// опрос текущего трека: сервер кэширует ответ на 30 секунд,
+// чаще раза в 15 секунд спрашивать незачем
+const YM_POLL_MS = 15000;
+
+/**
+ * Блок «Яндекс Музыка»: текущий трек, автор, обложка.
+ * Данные приходят только с нашего сервера (токен на бэке);
+ * обложка тоже грузится через прокси — браузер не ходит в Яндекс.
+ */
+function YandexMusicBlock({ profileId, title }) {
+  const { t } = useTranslation();
+  const [track, setTrack] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const load = () => {
+      publicProfileApi
+        .getYandexTrack(profileId)
+        .then((data) => {
+          if (!isCancelled) setTrack({ ...data, fetchedAt: Date.now() });
+        })
+        .catch(() => {}); // таймаут/сеть — оставляем предыдущий трек
+    };
+
+    load();
+    const timer = setInterval(load, YM_POLL_MS);
+    return () => {
+      isCancelled = true;
+      clearInterval(timer);
+    };
+  }, [profileId]);
+
+  // локальные секунды: пока сервер молчит, полоса прогресса идёт сама
+  useEffect(() => {
+    if (!track?.playing) return undefined;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [track?.playing]);
+
+  if (!track) return null;
+
+  // токена нет / Яндекс недоступен — блок молчит, а не пугает гостей
+  if (!track.available && track.reason !== "nothing_playing") return null;
+
+  if (!track.available) {
+    return (
+      <Card title={title} className="public-profile__card">
+        <Typography.Text type="secondary">
+          {t("PUBLIC_PROFILE.YM_NOTHING")}
+        </Typography.Text>
+      </Card>
+    );
+  }
+
+  const artists = (track.artists || []).filter(Boolean).join(", ");
+  const duration = track.duration_ms || 0;
+  const elapsed = Math.min(
+    duration,
+    Math.max(
+      0,
+      track.progress_ms +
+        (track.playing ? Math.max(0, now - (track.fetchedAt || now)) : 0)
+    )
+  );
+  const percent = duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
+  const coverUrl = publicProfileApi.yandexCoverUrl(profileId);
+
+  return (
+    <Card title={title} className="public-profile__card">
+      <Flex gap={16} align="center" wrap>
+        {track.has_cover ? (
+          <img
+            src={coverUrl}
+            alt=""
+            className="public-profile__ym-cover"
+            onError={(event) => {
+              // обложка не скачалась — прячем, трек остаётся
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        ) : (
+          <div className="public-profile__ym-cover public-profile__ym-cover--empty">
+            <CustomerServiceOutlined />
+          </div>
+        )}
+        <Flex vertical gap={4} style={{ minWidth: 0, flex: 1 }}>
+          {track.track_url ? (
+            <a
+              href={track.track_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="public-profile__ym-link"
+            >
+              <Typography.Text strong>{track.title}</Typography.Text>
+            </a>
+          ) : (
+            <Typography.Text strong>{track.title}</Typography.Text>
+          )}
+          {artists && (
+            <Typography.Text type="secondary">{artists}</Typography.Text>
+          )}
+          <Space size={8} wrap>
+            <Tag color={track.playing ? "green" : "default"}>
+              {track.playing
+                ? t("PUBLIC_PROFILE.YM_PLAYING")
+                : t("PUBLIC_PROFILE.YM_PAUSED")}
+            </Tag>
+            {track.device && (
+              <Typography.Text type="secondary">{track.device}</Typography.Text>
+            )}
+          </Space>
+          {duration > 0 && (
+            <div className="public-profile__ym-progress">
+              <div
+                className="public-profile__ym-progress-bar"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+          )}
+        </Flex>
+      </Flex>
+    </Card>
+  );
+}
 
 /**
  * Публичный профиль: aems.by/{slug}.
@@ -95,6 +226,18 @@ function PublicProfile() {
   };
 
   const renderBlock = (block, index) => {
+    // «Яндекс Музыка» рендерит себя сама: без токена или когда
+    // ничего не играет — блок может ничего не показать
+    if (block.type === "yandex_music") {
+      return (
+        <YandexMusicBlock
+          key={index}
+          profileId={profile.id}
+          title={block.title || t("PUBLIC_PROFILES.BLOCK_YANDEX_MUSIC")}
+        />
+      );
+    }
+
     const cardTitle = block.title || undefined;
 
     let body = null;

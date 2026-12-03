@@ -4,6 +4,7 @@ import {
   CodeOutlined,
   CrownOutlined,
   HeartOutlined,
+  MehOutlined,
   SafetyCertificateOutlined,
   StarFilled,
   TeamOutlined,
@@ -52,6 +53,11 @@ export const ParticipantBadges = [
     value: "star",
     icon: <StarFilled />,
     labelKey: "PARTICIPANTS.BADGE_STAR",
+  },
+  {
+    value: "meh",
+    icon: <MehOutlined />,
+    labelKey: "PARTICIPANTS.BADGE_MEH",
   },
 ];
 

@@ -1,4 +1,5 @@
 import { instance } from ".";
+import { API_URL } from "@/const";
 
 // Публичные профили (aems.by/{slug}) — отдельная сущность:
 // страница создаётся с нуля (шапка + контент-блоки).
@@ -29,4 +30,28 @@ export const publicProfileApi = {
       })
       .then((res) => res.data);
   },
+
+  // ── блок «Яндекс Музыка» ────────────────────────────────────
+  // Токен хранится только на сервере: здесь доступен лишь статус
+  // (сохранён/нет), сам токен бэкенд наружу никогда не отдаёт.
+  getYandexToken: (profileId) =>
+    instance
+      .get(`/public_profile/${profileId}/yandex_music/token`)
+      .then((res) => res.data),
+  setYandexToken: (profileId, token) =>
+    instance
+      .put(`/public_profile/${profileId}/yandex_music/token`, { token })
+      .then((res) => res.data),
+  deleteYandexToken: (profileId) =>
+    instance
+      .delete(`/public_profile/${profileId}/yandex_music/token`)
+      .then((res) => res.data),
+  // текущий трек для публичной страницы (без авторизации)
+  getYandexTrack: (profileId) =>
+    instance
+      .get(`/public_profile/${profileId}/yandex_music/track`)
+      .then((res) => res.data),
+  // обложка идёт через наш сервер: браузер не ходит в Яндекс напрямую
+  yandexCoverUrl: (profileId) =>
+    `${API_URL}/api/public_profile/${profileId}/yandex_music/cover`,
 };
