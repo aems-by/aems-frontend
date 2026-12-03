@@ -12,6 +12,7 @@ import ParticipantPatronymicInput from "@/modules/participant/ParticipantPatrony
 import ParticipantRegionSelect from "@/modules/participant/ParticipantRegionSelect.jsx";
 import ParticipantPhotoUpload from "@/modules/participant/ParticipantPhotoUpload";
 import { participantApi, getMyIpInfo } from "@/api";
+import ParticipantTransferModal from "@/components/participants/ParticipantTransferModal";
 import { ParticipantBadges, Roles } from "@/const";
 import { useTranslation } from "react-i18next";
 
@@ -32,6 +33,8 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
   // бейджи реально загружены с бэка — без этого не отправляем их
   // при сохранении, чтобы не затереть существующие значением по умолчанию
   const [badgesLoaded, setBadgesLoaded] = useState(false);
+  // окно передачи участника другому пользователю
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
 
   useEffect(() => {
     getMyIpInfo().then((ipInfo) => {
@@ -157,6 +160,7 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
   }, [isOpen]);
 
   return (
+    <>
     <Modal
       title={
         isEdit
@@ -251,10 +255,30 @@ function ParticipantModal({ isOpen, onOk, onCancel, data, isEdit }) {
           >
             {t("COMMON.SAVE")}
           </Button>
+          {/* передача участника другому пользователю — только при
+              редактировании существующей записи */}
+          {isEdit && (
+            <Button onClick={() => setIsTransferOpen(true)}>
+              {t("PARTICIPANTS.TRANSFER_BUTTON")}
+            </Button>
+          )}
           <Button onClick={onCancel}>{t("COMMON.CANCEL")}</Button>
         </Flex>
       </Form>
     </Modal>
+
+    {/* передача участника другому пользователю (3 шага) */}
+    <ParticipantTransferModal
+      isOpen={isTransferOpen}
+      onCancel={() => setIsTransferOpen(false)}
+      participant={data}
+      onTransferred={() => {
+        setIsTransferOpen(false);
+        // закрываем форму редактирования и обновляем список
+        onOk();
+      }}
+    />
+    </>
   );
 }
 

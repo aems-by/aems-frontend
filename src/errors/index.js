@@ -143,6 +143,15 @@ export const ERRORS = {
   "captcha required": "ERRORS.CAPTCHA_REQUIRED",
   "captcha verification failed": "ERRORS.CAPTCHA_FAILED",
 
+  // передача участника другому пользователю
+  // (общие ошибки кода — verification code expired / invalid code / too many
+  // attempts / code was sent recently — уже описаны выше и переиспользуются)
+  "recipient user does not exist": "ERRORS.TRANSFER_RECIPIENT_NOT_FOUND",
+  "recipient is the current user": "ERRORS.TRANSFER_RECIPIENT_IS_SELF",
+  "recipient user is blocked": "ERRORS.TRANSFER_RECIPIENT_BLOCKED",
+  "code is not verified": "ERRORS.TRANSFER_CODE_NOT_VERIFIED",
+  "participant does not belongs to owner": "ERRORS.TRANSFER_NOT_OWNER",
+
   // вход по ключу (WebAuthn / passkey)
   "webauthn not available": "ERRORS.WEBAUTHN_NOT_AVAILABLE",
   "webauthn verification failed": "ERRORS.WEBAUTHN_VERIFICATION_FAILED",

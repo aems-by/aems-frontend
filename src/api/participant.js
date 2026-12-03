@@ -99,6 +99,13 @@ export const participantApi = {
   },
   emailVerification: (params) =>
     instance.post("/participant/email_verification", null, { params }),
+  // передача участника другому пользователю (3 шага)
+  transferCheck: (body) =>
+    instance.post(`/participant/transfer_check`, body).then((res) => res.data),
+  transferVerify: (body) =>
+    instance.post(`/participant/transfer_verify`, body).then((res) => res.data),
+  transferConfirm: (body) =>
+    instance.post(`/participant/transfer_confirm`, body).then((res) => res.data),
   uploadExcel: (formData) => {
     return instance.post(`/participant/create_excel_participants`, formData, {
       headers: {
