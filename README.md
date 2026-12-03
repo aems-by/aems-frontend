@@ -125,6 +125,12 @@ docker run -p 3000:80 aems-frontend
 - **Мета-теги** — `<title>` и `og:*` обновляются динамически
   (`TitleAndMeta.jsx`) в зависимости от маршрута.
 
+## Документация
+
+Полное описание системы (архитектура, API, домены, инфраструктура,
+безопасность, деплой) — `DOCUMENTATION.md` в репозитории
+[aems-by/aems-backend](https://github.com/aems-by/aems-backend/blob/AEMS-1/DOCUMENTATION.md).
+
 ## Лицензия
 
 Проприетарное программное обеспечение. Все права защищены.
